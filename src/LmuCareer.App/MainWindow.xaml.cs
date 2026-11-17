@@ -45,7 +45,9 @@ public partial class MainWindow : Window, IAppWindow
         }
 
         var dataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LmuCareer", "WebView2");
-        var environment = await CoreWebView2Environment.CreateAsync(null, dataFolder);
+        // The opening fly-by plays before the player has clicked anything.
+        var options = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required");
+        var environment = await CoreWebView2Environment.CreateAsync(null, dataFolder, options);
         await Web.EnsureCoreWebView2Async(environment);
 
         var core = Web.CoreWebView2;

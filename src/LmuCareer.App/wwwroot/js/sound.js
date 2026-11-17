@@ -1,4 +1,4 @@
-// Interface sounds, synthesized with Web Audio so the app ships no sound files.
+// Interface sounds, synthesized with Web Audio. The only recorded sound is the opening fly-by (index.html).
 
 let ctx = null;
 let volume = 0.6;
@@ -7,6 +7,10 @@ let muted = false;
 export function configureSound(settings) {
   volume = settings.soundVolume ?? 0.6;
   muted = !!settings.muted;
+  // The opening animation runs before the settings load, so it reads the last values from here.
+  try { localStorage.setItem("fs.sound", JSON.stringify({ volume, muted })); } catch {}
+  const fly = window.introSound;
+  if (fly) fly.gain.gain.setTargetAtTime(muted ? 0 : volume, fly.ctx.currentTime, 0.05);
 }
 
 function audio() {

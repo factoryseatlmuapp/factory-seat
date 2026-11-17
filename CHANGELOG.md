@@ -4,6 +4,7 @@
 
 - A test day or guest drive accepted before 1.5 at an ELMS venue now gets the ELMS car too. The 1.5.0 fix (#30) only covered ones made after it, so an older LMP2 test at Silverstone's ELMS layout still asked for the WEC Oreca and its laps didn't count. Opening the career sets it right; finished rounds are left as they were. Thanks to Hendrix27x for the report.
 - Hungarian: four spelling fixes. Thanks to NegÆntropie.
+- **The opening animation has sound:** a real Aston Martin Valkyrie flying past, with the lap finishing as it goes by. It follows the Settings volume and mute; a click or key still skips it.
 
 ## 1.5.0 "White Flag"
 

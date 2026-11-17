@@ -50,14 +50,17 @@
   <script>
     (function () {
       const intro = document.getElementById("intro");
-      const LAP = 850, HOLD = 1700;
-      let done = false;
+      // The lap ends on the loudest moment of the Valkyrie fly-by (1.1 s into sounds/intro.mp3); the name
+      // comes up as it fades away, and the intro lasts as long as the clip.
+      const LAP = 1100, HOLD = 4000;
+      let done = false, fly = null;
       const finish = () => {
         if (done) return;
         done = true;
         removeEventListener("keydown", finish);
         intro.classList.add("out");
-        setTimeout(() => intro.remove(), 300);
+        if (fly) fly.gain.setTargetAtTime(0, fly.ctx.currentTime, 0.12);   // skipped: fade the sound out with the picture
+        setTimeout(() => intro.remove(), 450);
       };
       addEventListener("keydown", finish);
       intro.addEventListener("pointerdown", finish);
@@ -74,6 +77,24 @@
       path.style.strokeDashoffset = len;
       const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
       const start = performance.now();
+      // Sound follows the Settings volume and mute, remembered by sound.js (the settings themselves
+      // load after this runs). Started late if decoding took a moment, so it stays in step with the lap.
+      let pref = { volume: 0.6, muted: false };
+      try { pref = { ...pref, ...JSON.parse(localStorage.getItem("fs.sound") || "{}") }; } catch {}
+      if (!pref.muted && pref.volume > 0) {
+        fetch("sounds/intro.mp3").then((r) => r.arrayBuffer()).then((data) => {
+          const ctx = new AudioContext();
+          return ctx.decodeAudioData(data).then((buffer) => {
+            if (done) return;
+            const src = ctx.createBufferSource(), gain = ctx.createGain();
+            gain.gain.value = pref.volume;
+            src.buffer = buffer;
+            src.connect(gain).connect(ctx.destination);
+            src.start(0, Math.min((performance.now() - start) / 1000, buffer.duration));
+            fly = window.introSound = { ctx, gain };
+          });
+        }).catch(() => {});
+      }
       (function step(now) {
         if (done) return;
         const t = Math.min(1, (now - start) / LAP), at = len * ease(t), p = path.getPointAtLength(at);
