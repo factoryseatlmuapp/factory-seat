@@ -689,7 +689,8 @@ public sealed class ApiHost
         var career = Load(args);
         var sponsors = Sponsorship.EnsureOffers(career, _catalog, _settings.BuiltLiveries,
             _settings.CustomSponsors.Select(s => s.ToSponsor()).ToList(), language: Language);
-        var guests = GuestDrives.EnsureOffers(career, _catalog, _install);
+        var guests = VenueCars.Fix(career, _catalog);
+        guests |= GuestDrives.EnsureOffers(career, _catalog, _install);
         guests |= TestDays.EnsureOffers(career, _catalog, _install);
         var customTeam = CareerActions.RecognizeCustomTeam(career);
         var phrases = CareerActions.AddPhrases(career);

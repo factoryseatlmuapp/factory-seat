@@ -216,3 +216,60 @@ public class TestDayTests
         Assert.Equal(3, next.Number);
     }
 }
+
+public class VenueCarsTests
+{
+    private static readonly ContentCatalog Catalog = ContentCatalog.Default;
+
+    /// <summary>A test day as 1.4 made it: the WEC Oreca, whatever the layout.</summary>
+    private static Round OldTest(int number, string eventId, RoundState state = RoundState.Upcoming)
+    {
+        var venue = Catalog.Event(eventId)!;
+        return new Round
+        {
+            Number = number,
+            EventName = "Test",
+            TrackFolder = venue.Folder,
+            LayoutFile = venue.Layout,
+            Guest = true,
+            State = state,
+            GuestCar = new CareerCar("Oreca 07", "LMP2", "", "Some Team") { Folder = "Oreca_07_LM_2023" },
+            Test = new TestDay { TeamName = "Some Team", CarClass = "LMP2" },
+        };
+    }
+
+    [Fact]
+    public void A_test_day_made_before_the_30_fix_gets_the_elms_oreca_at_an_elms_layout()
+    {
+        // Hendrix27x, 1.5.0: an LMP2 test accepted under 1.4 at Silverstone's ELMS layout still asked for the WEC car.
+        var career = ProgressionTests.CareerWith(40, "GT3", OldTest(1, "silverstone-4"));
+
+        Assert.True(VenueCars.Fix(career, Catalog));
+        var car = career.CurrentSeason.Rounds[0].GuestCar!;
+        Assert.Equal("Oreca_07_ELMS_2023", car.Folder);
+        Assert.Equal("Some Team", car.TeamName);
+        Assert.False(VenueCars.Fix(career, Catalog));
+    }
+
+    [Fact]
+    public void Finished_tests_and_layouts_the_wec_car_can_run_are_left_alone()
+    {
+        var career = ProgressionTests.CareerWith(40, "GT3",
+            OldTest(1, "silverstone-4", RoundState.Completed),
+            OldTest(2, "monza-4"),       // Monza's layout is in the WEC calendar too
+            OldTest(3, "silverstone-6"));
+
+        Assert.False(VenueCars.Fix(career, Catalog));
+        Assert.All(career.CurrentSeason.Rounds, r => Assert.Equal("Oreca_07_LM_2023", r.GuestCar!.Folder));
+    }
+
+    [Fact]
+    public void An_open_test_offer_from_before_the_fix_gets_the_right_car_too()
+    {
+        var career = ProgressionTests.CareerWith(40, "GT3");
+        career.CurrentSeason.TestOffers = [new TestOffer { Id = "t1-1", CarClass = "LMP2", CarFolder = "Oreca_07_LM_2023", VenueEventId = "silverstone-4" }];
+
+        Assert.True(VenueCars.Fix(career, Catalog));
+        Assert.Equal("Oreca_07_ELMS_2023", career.CurrentSeason.TestOffers[0].CarFolder);
+    }
+}
