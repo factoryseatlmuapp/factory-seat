@@ -3,7 +3,7 @@
     "language": "ko",
     "name": "한국어 (Korean)",
     "app": "Factory Seat 1.1",
-    "note": "키(왼쪽)는 영어 원문, 값(오른쪽)은 한국어입니다. {이름} 형태는 프로그램이 숫자/이름을 채워 넣는 자리이므로 그대로 두세요. 팀·트랙·차량·스폰서 이름은 고유명사라 번역하지 않습니다. 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome."
+    "note": "키(왼쪽)는 영어 원문, 값(오른쪽)은 한국어입니다. {이름} 형태는 프로그램이 숫자/이름을 채워 넣는 자리이므로 그대로 두세요. 팀·트랙·차량·스폰서 이름은 고유명사라 번역하지 않습니다. 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome."
   },
   "Common": {
     "Not set": "설정되지 않음",
@@ -370,6 +370,7 @@
     "Before each race: the championship maths, your record at this track, and what your practice says about AI Strength.": "매 레이스 전 확인: 챔피언십 포인트 계산, 해당 트랙 기록, 연습 주행 기반 권장 AI 난이도.",
     "Full results": "전체 결과",
     "Every counted round on the Calendar opens its full results, and a lap-by-lap analysis of your race.": "일정 탭에서 반영된 라운드마다 전체 결과와 내 레이스의 랩별 분석을 볼 수 있습니다.",
+    "LMU doesn't list this car in the {championship}, so it can't race this layout.": "LMU에서는 이 차량이 {championship}에 없어서 이 레이아웃을 달릴 수 없습니다.",
     "In LMU, pick it from the {season} season.": "LMU에서 {season} 시즌을 골라 찾으세요.",
     "{team} · any number": "{team} · 번호 자유",
     "Custom team": "커스텀 팀",
@@ -461,6 +462,8 @@
     "When the race ends, the result pops up here. Long race? Save it in LMU and finish it another day.": "레이스가 끝나면 결과가 여기에 표시됩니다. 긴 레이스라면 LMU에서 저장하고 다른 날 마저 달리세요.",
     "Your {team} car, any number you like (last raced as #{n}).": "{team} 소속 내 차량, 번호는 자유입니다 (마지막 번호: #{n}).",
     "custom team": "커스텀 팀",
+    "Your #{n} isn't on the {championship} grid: any livery of this car counts here, and your number stays #{n}.": "#{n} 번호는 {championship} 그리드에 없습니다. 여기서는 이 차량의 아무 리버리나 인정되며, 번호는 #{n}로 유지됩니다.",
+    "Your number comes from the other championship's grid: any livery of this car counts here.": "번호가 다른 챔피언십 그리드에서 정해졌습니다. 여기서는 이 차량의 아무 리버리나 인정됩니다.",
     "Racing for {team}": "{team} 소속으로 출전",
     "Same number as your last race": "지난 레이스와 같은 번호",
     "Pick the {team} livery. Your first race sets your number for the season.": "{team} 리버리를 고르세요. 첫 레이스에서 이번 시즌 번호가 정해집니다.",

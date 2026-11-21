@@ -65,7 +65,9 @@ public sealed record BriefingFile(
         var prep = Preparation.For(career, round, strengthNow);
         var track = catalog.Track(round.TrackFolder);
         var car = season.CarFor(round);
-        var numbers = round.Guest ? round.GuestNumbers : (season.SeriesOf(round)?.Contract ?? season.Contract)?.Numbers ?? [];
+        // 1.5.1: in the other championship than the number's, the number isn't on LMU's grid: any livery counts.
+        var anyLivery = Championships.AnyLivery(season, round, catalog);
+        var numbers = anyLivery ? [] : round.Guest ? round.GuestNumbers : (season.SeriesOf(round)?.Contract ?? season.Contract)?.Numbers ?? [];
         var stintMinutes = (int)Math.Round(round.RaceMinutes / (double)Math.Max(1, round.Stints));
 
         return new BriefingRound(
@@ -81,7 +83,7 @@ public sealed record BriefingFile(
                 car.Folder.Length > 0 ? car.Folder : car.CarType.Length > 0 ? catalog.CarByType(car.CarType)?.Folder : null,
                 new[] { car.CarType }.Concat(car.OtherCarTypes).Where(t => t.Length > 0).Distinct().ToList(),
                 catalog.CarByType(car.CarType)?.Name ?? car.CarType,
-                car.CarNumber.Length > 0 ? car.CarNumber : null,
+                car.CarNumber.Length > 0 && !anyLivery ? car.CarNumber : null,
                 car.CustomTeam,
                 car.TeamName.Length > 0 ? car.TeamName : null,
                 numbers),

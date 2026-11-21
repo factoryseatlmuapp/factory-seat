@@ -3,6 +3,7 @@
 ## 1.5.1
 
 - A test day or guest drive accepted before 1.5 at an ELMS venue now gets the ELMS car too. The 1.5.0 fix (#30) only covered ones made after it, so an older LMP2 test at Silverstone's ELMS layout still asked for the WEC Oreca and its laps didn't count. Opening the career sets it right; finished rounds are left as they were. Thanks to Hendrix27x for the report.
+- **Seasons that mix WEC and ELMS rounds.** In LMU each championship's season has its own layouts and its own grid, so the briefing now says which season to pick the car from at each round (ELMS 2026 at Le Castellet, WEC 2026 at Spa's WEC layout), or warns when LMU doesn't list the car in that championship. Your car's number is from one grid only (the WEC's for LMGT3 and Hypercar, the ELMS's for LMP3 and LMP2), so in the other championship any livery of your car counts, and racing there doesn't change your number. Before, an LMGT3 at an ELMS round was asked for a WEC number that isn't on the ELMS grid. Thanks to Low_Alternative425 for the report.
 - Hungarian: four spelling fixes. Thanks to NegÆntropie.
 - **The opening animation has sound:** a real Aston Martin Valkyrie flying past, with the lap finishing as it goes by. It follows the Settings volume and mute; a click or key still skips it.
 

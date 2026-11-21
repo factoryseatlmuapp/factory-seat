@@ -785,6 +785,14 @@ public sealed class ApiHost
             : Teams.Status(career.CurrentSeason, career.CurrentSeason.Contract?.TeamName is { Length: > 0 } team ? team : career.CurrentSeason.Car.TeamName,
                 career.CurrentSeason.Car.CarClass, career.CurrentSeason.Contract?.Tier ?? 2),
         carName = _catalog.CarByType(career.CurrentSeason.Car.CarType)?.Name ?? career.CurrentSeason.Car.CarType,
+        // 1.5.1: each round's championship (WEC, ELMS or null) for LMU's season to pick, and whether
+        // the car's number is from the other one's grid, so any livery counts there.
+        roundChampionships = career.CurrentSeason.Rounds.Select(r => new
+        {
+            r.Number,
+            championship = Championships.Of(r, _catalog),
+            anyLivery = Championships.AnyLivery(career.CurrentSeason, r, _catalog),
+        }),
         resultsFolder = _install?.ResultsFolder,
         ladder = LadderView(career),
         unread = Inbox.Unread(career),

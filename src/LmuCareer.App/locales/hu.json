@@ -2,7 +2,7 @@
   "_meta": {
     "language": "hu",
     "name": "Magyar",
-    "note": "First draft by the developer; needs a native speaker's review. LMU has no Hungarian, so LMU's menu labels stay in English. 1.4 strings (achievements, trophy room, New Game+, etc.): native speaker's translation by NegAEntropie, 11/5. 3 post-beta 1.5 strings (calendar name, raced layout, test already run): AI draft 11/16, pending the translator's review."
+    "note": "First draft by the developer; needs a native speaker's review. LMU has no Hungarian, so LMU's menu labels stay in English. 1.4 strings (achievements, trophy room, New Game+, etc.): native speaker's translation by NegAEntropie, 11/5. 3 post-beta 1.5 strings (calendar name, raced layout, test already run): AI draft 11/16, pending the translator's review. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome."
   },
   "Common": {
     "Not set": "Nincs megadva",
@@ -369,6 +369,7 @@
     "Before each race: the championship maths, your record at this track, and what your practice says about AI Strength.": "Minden verseny előtt: a bajnoki számítások, az eddigi eredményeid ezen a pályán, és amit az edzésed az AI Strength beállításról elárul.",
     "Full results": "Teljes eredmények",
     "Every counted round on the Calendar opens its full results, and a lap-by-lap analysis of your race.": "A Naptárban minden beszámított forduló megnyitja a teljes eredményeket és a versenyed körről körre elemzését.",
+    "LMU doesn't list this car in the {championship}, so it can't race this layout.": "Az LMU ezt az autót nem kínálja a {championship} bajnokságban, így ezen a vonalvezetésen nem versenyezhet.",
     "In LMU, pick it from the {season} season.": "Az LMU-ban a {season} szezonban találod.",
     "{team} · any number": "{team} · bármilyen rajtszám",
     "Custom team": "Egyéni csapat",
@@ -460,6 +461,8 @@
     "When the race ends, the result pops up here. Long race? Save it in LMU and finish it another day.": "A verseny végén az eredmény itt jelenik meg. Hosszú verseny? Mentsd el az LMU-ban, és fejezd be egy másik napon.",
     "Your {team} car, any number you like (last raced as #{n}).": "Az autód ({team}), bármilyen rajtszámmal (legutóbb #{n}).",
     "custom team": "egyéni csapat",
+    "Your #{n} isn't on the {championship} grid: any livery of this car counts here, and your number stays #{n}.": "A #{n} rajtszámod nincs a {championship} mezőnyében: itt ennek az autónak bármilyen festése számít, a rajtszámod pedig #{n} marad.",
+    "Your number comes from the other championship's grid: any livery of this car counts here.": "A rajtszámod a másik bajnokság mezőnyéből származik: itt ennek az autónak bármilyen festése számít.",
     "Racing for {team}": "Csapatod: {team}",
     "Same number as your last race": "Ugyanaz a rajtszám, mint a legutóbbi versenyen",
     "Pick the {team} livery. Your first race sets your number for the season.": "Válaszd a(z) {team} festést. Az első versenyed határozza meg a rajtszámodat a szezonra.",

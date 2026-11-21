@@ -145,9 +145,7 @@ public sealed record ContentCatalog(
     /// </summary>
     public CarInfo ForEvent(CarInfo car, EventInfo e)
     {
-        var championship = e.Layout.Contains("ELMS", StringComparison.OrdinalIgnoreCase) || e.Series.StartsWith("european") ? "ELMS"
-            : e.Series.StartsWith("world") ? "WEC"
-            : null;
+        var championship = Careers.Championships.Of(e, this);
         if (championship is null || car.Seasons is null || car.Seasons.ContainsKey(championship)) return car;
         return Cars.FirstOrDefault(c => c.Class == car.Class && c.Seasons?.ContainsKey(championship) == true
             && c.CarTypes.Intersect(car.CarTypes).Any()) ?? car;

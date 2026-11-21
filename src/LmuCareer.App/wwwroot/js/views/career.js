@@ -228,16 +228,31 @@ export async function careerView(view, id, tab) {
     return cat.cars.find((c) => c.carTypes.includes(carType))?.name ?? (carType || t("Your car"));
   }
 
-  /** Where LMU's Race Weekend lists the car: the newest season of each championship it races in. */
-  function lmuSeason(car) {
+  /** 1.5.1: a round's championship (WEC, ELMS or null) and whether any livery of the car counts there. */
+  function roundChampionship(round) {
+    return round ? data.roundChampionships?.find((x) => x.number === round.number) ?? null : null;
+  }
+
+  /**
+   * Where LMU's Race Weekend lists the car: at a WEC or ELMS round, that championship's newest season
+   * (its twin's, as the Oreca has one per championship), else the newest season of each it races in.
+   */
+  function lmuSeason(car, round) {
     const info = cat.cars.find((c) => c.folder === car.folder) ?? cat.cars.find((c) => c.carTypes.includes(car.carType));
+    const here = roundChampionship(round)?.championship;
+    if (here && info?.seasons) {
+      const listed = info.seasons[here] ? info
+        : cat.cars.find((c) => c.class === info.class && c.seasons?.[here] && c.carTypes.some((x) => info.carTypes.includes(x)));
+      if (!listed) return t("LMU doesn't list this car in the {championship}, so it can't race this layout.", { championship: here });
+      return t("In LMU, pick it from the {season} season.", { season: `${here} ${Math.max(...listed.seasons[here])}` });
+    }
     const where = Object.entries(info?.seasons ?? {}).map(([series, years]) => `${series} ${Math.max(...years)}`);
     return where.length ? t("In LMU, pick it from the {season} season.", { season: where.join(" / ") }) : "";
   }
 
   /** A car row's hint with the LMU season on a line of its own under it. */
-  function withSeason(hint, car) {
-    const where = lmuSeason(car);
+  function withSeason(hint, car, round) {
+    const where = lmuSeason(car, round);
     return where ? [hint, h("br"), where] : hint;
   }
 
@@ -355,7 +370,7 @@ export async function careerView(view, id, tab) {
             setting(lmu("Circuit"), track?.name ?? round.trackCourse, { big: true, tick: tick("circuit") }),
             setting(lmu("Layout"), layoutLmuName(round) ?? layoutName(round), { big: true, tick: tick("layout"), hint: calendarName(round) })),
           h("div", { class: "lmu-path" }, lmu("Car")),
-          h("div", { class: "rows", style: { marginBottom: "16px" } }, round.guest ? guestCarRow(round, tick("car")) : carRow(car, tick("car"))),
+          h("div", { class: "rows", style: { marginBottom: "16px" } }, round.guest ? guestCarRow(round, tick("car")) : carRow(car, tick("car"), round)),
           h("div", { class: "lmu-path" }, lmu("Event settings")),
           h("div", { class: "rows" },
             setting(lmu("Practice"), t("Optional"), { hint: t("Run as much or as little as you like. After you start the weekend, your engineer reads it for pace."), untickable: true }),
@@ -577,21 +592,29 @@ export async function careerView(view, id, tab) {
     return card;
   }
 
-  function carRow(car, tick) {
+  function carRow(car, tick, round) {
     const numbers = season().contract?.numbers ?? [];
     const name = data.carName || car.carType || t("Your car");
     if (car.customTeam) {
       return setting(name, t("Custom team"), { big: true, tick,
-        hint: withSeason(t("Your {team} car, any number you like (last raced as #{n}).", { team: car.teamName || t("custom team"), n: car.carNumber }), car) });
+        hint: withSeason(t("Your {team} car, any number you like (last raced as #{n}).", { team: car.teamName || t("custom team"), n: car.carNumber }), car, round) });
+    }
+    if (roundChampionship(round)?.anyLivery) {
+      // 1.5.1: the number is on the other championship's grid, not this one's.
+      const here = roundChampionship(round).championship;
+      return setting(name, t("Any livery"), { big: true, tick,
+        hint: withSeason(car.carNumber
+          ? t("Your #{n} isn't on the {championship} grid: any livery of this car counts here, and your number stays #{n}.", { n: car.carNumber, championship: here })
+          : t("Your number comes from the other championship's grid: any livery of this car counts here.", {}), car, round) });
     }
     if (car.carNumber) {
       return setting(name, `#${car.carNumber}`, { big: true, tick,
-        hint: withSeason(car.teamName ? t("Racing for {team}", { team: car.teamName }) : t("Same number as your last race"), car) });
+        hint: withSeason(car.teamName ? t("Racing for {team}", { team: car.teamName }) : t("Same number as your last race"), car, round) });
     }
     return setting(name, numbers.length ? carNumbers(numbers) : t("Any livery"), { big: true, tick,
       hint: withSeason(numbers.length
         ? t("Pick the {team} livery. Your first race sets your number for the season.", { team: teamName() })
-        : t("Pick any livery for this car. Your first race sets your number and team for the season."), car) });
+        : t("Pick any livery for this car. Your first race sets your number and team for the season."), car, round) });
   }
 
   /** A guest drive is in the guest team's car, not the season's. */
@@ -600,7 +623,7 @@ export async function careerView(view, id, tab) {
     const numbers = round.guestNumbers ?? [];
     const value = car.carNumber ? `#${car.carNumber}` : numbers.length ? carNumbers(numbers) : t("Any livery");
     return setting(carName(car.carType), value, { big: true, tick,
-      hint: withSeason(numbers.length || car.carNumber ? t("Pick the {team} livery.", { team: car.teamName }) : t("Any livery: you're guesting for {team}.", { team: car.teamName }), car) });
+      hint: withSeason(numbers.length || car.carNumber ? t("Pick the {team} livery.", { team: car.teamName }) : t("Any livery: you're guesting for {team}.", { team: car.teamName }), car, round) });
   }
 
   function guestNotice(round) {

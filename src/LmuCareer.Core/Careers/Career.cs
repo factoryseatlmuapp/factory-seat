@@ -25,6 +25,12 @@ public sealed record CareerCar(string CarType, string CarClass, string CarNumber
     /// <summary>The car's folder under LMU's Installed\Vehicles, e.g. BMW_M4_LMGT3_2023; empty on saves from before 1.1.</summary>
     public string Folder { get; init; } = "";
 
+    /// <summary>
+    /// 1.5.1: the championship (WEC or ELMS) whose grid <see cref="CarNumber"/> is from, set when a race
+    /// teaches the career the number. Null on older saves: see <see cref="Championships.NumberHome"/>.
+    /// </summary>
+    public string? NumberChampionship { get; init; }
+
     public bool IsCarType(string carType) =>
         carType.Equals(CarType, StringComparison.OrdinalIgnoreCase)
         || OtherCarTypes.Contains(carType, StringComparer.OrdinalIgnoreCase);

@@ -2,7 +2,7 @@
   "_meta": {
     "language": "fr",
     "name": "Français",
-    "note": "First draft by the developer; needs a native speaker's review. LMU's menu labels checked against the game (10/9). 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome."
+    "note": "First draft by the developer; needs a native speaker's review. LMU's menu labels checked against the game (10/9). 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome."
   },
   "Common": {
     "Not set": "Non défini",
@@ -369,6 +369,7 @@
     "Before each race: the championship maths, your record at this track, and what your practice says about AI Strength.": "Avant chaque course : les calculs du championnat, votre historique sur ce circuit et ce que vos essais disent de la difficulté de l'adversaire.",
     "Full results": "Résultats complets",
     "Every counted round on the Calendar opens its full results, and a lap-by-lap analysis of your race.": "Chaque manche comptée du Calendrier ouvre ses résultats complets et une analyse tour par tour de votre course.",
+    "LMU doesn't list this car in the {championship}, so it can't race this layout.": "LMU ne propose pas cette voiture en {championship} : elle ne peut pas rouler sur ce tracé.",
     "In LMU, pick it from the {season} season.": "Dans LMU, choisissez-la dans la saison {season}.",
     "{team} · any number": "{team} · n'importe quel numéro",
     "Custom team": "Équipe personnalisée",
@@ -460,6 +461,8 @@
     "When the race ends, the result pops up here. Long race? Save it in LMU and finish it another day.": "À la fin de la course, le résultat s'affiche ici. Course longue ? Sauvegardez-la dans LMU et finissez-la un autre jour.",
     "Your {team} car, any number you like (last raced as #{n}).": "Votre voiture {team}, avec le numéro de votre choix (dernière course avec le #{n}).",
     "custom team": "d'équipe personnalisée",
+    "Your #{n} isn't on the {championship} grid: any livery of this car counts here, and your number stays #{n}.": "Votre n°{n} n'existe pas dans la grille {championship} : n'importe quelle livrée de cette voiture compte ici, et votre numéro reste le n°{n}.",
+    "Your number comes from the other championship's grid: any livery of this car counts here.": "Votre numéro vient de la grille de l'autre championnat : n'importe quelle livrée de cette voiture compte ici.",
     "Racing for {team}": "Vous courez pour {team}",
     "Same number as your last race": "Même numéro qu'à votre dernière course",
     "Pick the {team} livery. Your first race sets your number for the season.": "Choisissez la livrée {team}. Votre première course fixe votre numéro pour la saison.",

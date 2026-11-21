@@ -121,7 +121,8 @@ public static class CareerActions
             checks.Add(counted.TryGetValue(file.Name, out var countedFor)
                 ? new SessionCheck(session, writtenAt, MatchVerdict.Ignored,
                     [Phrase.Of("already counted for round {number} ({event})", ("number", countedFor.Number), ("event", countedFor.EventName))])
-                : RoundMatcher.Check(session, writtenAt, round, season.CarFor(round), store.ClaimedByOther(file.Name, career.Id), startedAt: from));
+                : RoundMatcher.Check(session, writtenAt, round, season.CarFor(round), store.ClaimedByOther(file.Name, career.Id), startedAt: from,
+                    anyLivery: Championships.AnyLivery(season, round, Content.ContentCatalog.Default)));
         }
         return checks;
     }
@@ -189,6 +190,10 @@ public static class CareerActions
     {
         var season = career.CurrentSeason;
         var round = season.ArmedRound ?? throw new InvalidOperationException("No round is armed.");
+        // 1.5.1: worked out before the round counts, since a counted round can tell where the number is from.
+        var catalog = Content.ContentCatalog.Default;
+        var keepNumber = Championships.AnyLivery(season, round, catalog);
+        var home = round.Guest ? null : Championships.NumberHome(season, season.CarFor(round), catalog);
         var scored = RoundFlow.Accept(round, evaluation, now, takeDnf, acceptDifferences);
         round.AiStrength = FloorChecks.Proof(round, install).Strength;
         FloorChecks.AfterRace(career, round, scored.Race, evaluation.Qualifying?.Session, now, install);
@@ -196,9 +201,11 @@ public static class CareerActions
         if (scored.Race.Player is { } player)
         {
             // A guest drive or another series' round learns about its own car; the season's stays as it was.
-            if (round.GuestCar is { } guest) round.GuestCar = Learn(guest, player);
-            else if (season.SeriesOf(round) is { } series) series.Car = Learn(series.Car, player);
-            else season.Car = Learn(season.Car, player);
+            // 1.5.1: a round in the other championship than the number's (WEC or ELMS) keeps the number.
+            var championship = Championships.Of(round, catalog);
+            if (round.GuestCar is { } guest) round.GuestCar = Learn(guest, player, false, championship, null);
+            else if (season.SeriesOf(round) is { } series) series.Car = Learn(series.Car, player, keepNumber, championship, home);
+            else season.Car = Learn(season.Car, player, keepNumber, championship, home);
         }
 
         Inbox.AfterRace(career, round, now);
@@ -208,11 +215,14 @@ public static class CareerActions
         return scored;
     }
 
-    private static CareerCar Learn(CareerCar car, Results.EntryResult player)
+    /// <param name="keepNumber">1.5.1: raced in the other championship than the number's: the number stays, pinned to <paramref name="home"/>.</param>
+    private static CareerCar Learn(CareerCar car, Results.EntryResult player, bool keepNumber, string? championship, string? home)
     {
         if (car.CarType.Length == 0) car = car with { CarType = player.CarType };
+        if (keepNumber) return car.NumberChampionship is null && home is not null ? car with { NumberChampionship = home } : car;
         if (player.CarNumber != car.CarNumber || player.IsCustomTeam != car.CustomTeam)
-            return car with { CarNumber = player.CarNumber, TeamName = player.TeamName, CustomTeam = player.IsCustomTeam };
+            return car with { CarNumber = player.CarNumber, TeamName = player.TeamName, CustomTeam = player.IsCustomTeam, NumberChampionship = championship };
+        if (car.NumberChampionship is null && championship is not null) car = car with { NumberChampionship = championship };
         return car.TeamName.Length == 0 ? car with { TeamName = player.TeamName } : car;
     }
 

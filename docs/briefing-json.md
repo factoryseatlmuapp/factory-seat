@@ -191,7 +191,9 @@ the first race decides it); `targetPosition` is the team's target in the class s
   LMU names the car in results files (a car can have more than one; empty
   until a race shows it). `number` is the number to race, or `null` when any livery will do and the
   first race decides. `customTeam` means a Race Control custom team car, where any number counts.
-  `liveryNumbers` are the team's numbers on LMU's grid, to find its livery.
+  `liveryNumbers` are the team's numbers on LMU's grid, to find its livery. Since 1.5.1, at a round in
+  the other championship than the number's (an ELMS round for an LMGT3 numbered on the WEC grid),
+  `number` is `null` and `liveryNumbers` empty: that grid doesn't have the number, so any livery counts.
 - `settings`: `raceMinutes` is one of LMU's race length steps. `fuelUsage` and `tyreWear`: 1 is
   Real, 2 is x2, 3 is x3. `timeScale`: 1 is Normal, otherwise Xn. `startTime` is the race start as
   `HH:mm`, or `null` for LMU's default.

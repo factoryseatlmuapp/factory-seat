@@ -41,9 +41,10 @@ public static class RoundMatcher
     /// <param name="writtenAt">When the results file was written (its last-modified time).</param>
     /// <param name="claimedBy">Name of another career that already counted this file, if any.</param>
     /// <param name="startedAt">When the weekend counts from, if not when the round was started (a race run just before it).</param>
+    /// <param name="anyLivery">1.5.1: the round is in the other championship than the car's number is from (<see cref="Championships.AnyLivery"/>), so any livery of the car counts.</param>
     public static SessionCheck Check(
         SessionResult session, DateTimeOffset writtenAt, Round round, CareerCar car, string? claimedBy = null,
-        DateTimeOffset? startedAt = null)
+        DateTimeOffset? startedAt = null, bool anyLivery = false)
     {
         SessionCheck Ignored(Phrase reason) => new(session, writtenAt, MatchVerdict.Ignored, [reason]);
 
@@ -99,7 +100,11 @@ public static class RoundMatcher
         var number = ("number", (object?)player.CarNumber);
         var team = ("team", (object?)player.TeamName);
         var hasTeam = player.TeamName.Length > 0;
-        if (round.Guest && car.CarNumber.Length == 0 && round.GuestNumbers.Count > 0)
+        if (anyLivery && !car.CustomTeam)
+        {
+            // The car's number is on the other championship's grid: any livery of it is right here.
+        }
+        else if (round.Guest && car.CarNumber.Length == 0 && round.GuestNumbers.Count > 0)
         {
             // A guest drive is in a real team's car: any of its numbers on LMU's grid is the right livery.
             if (!round.GuestNumbers.Contains(player.CarNumber))
