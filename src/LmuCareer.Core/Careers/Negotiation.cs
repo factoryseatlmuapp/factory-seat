@@ -217,7 +217,7 @@ public static class Negotiation
         var season = career.CurrentSeason;
         var carClass = season.Car.CarClass;
         var gone = career.Offers.Select(o => (o.TeamName, o.CarClass)).ToHashSet();
-        var pick = catalog.Teams
+        var pick = RealLineups.Teams(catalog, career)
             .Where(t => t.Class == carClass && !gone.Contains((t.Name, t.Class)))
             .OrderByDescending(t => t.Tier)
             .Select(t => (Team: t, Car: (t.Cars.Count > 0 ? t.Cars.Select(catalog.Car) : catalog.Cars.Where(c => c.Class == t.Class))

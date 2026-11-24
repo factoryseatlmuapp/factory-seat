@@ -7,6 +7,7 @@ import { careerGuide } from "./guide.js";
 import { t, lmu, mark } from "../i18n.js";
 import { HEAD_STARTS, floorRules, unlockedBy } from "../newGamePlus.js";
 import { WEATHER_MODES } from "../weather.js";
+import { LINEUPS } from "../lineups.js";
 
 // New career: Driver (and how to play), Content (DLC owned), Path (a career's road to Hypercar),
 // Car, then the season builder.
@@ -61,6 +62,8 @@ export async function newCareerView(view) {
     legacy: latest?.careerId ?? null,
     // 1.5.1: random weather, Off, Simplified or Complete.
     weather: "Off",
+    // 1.5.1: who can call, Open or TrueToLife (a career's only).
+    lineups: "Open",
   };
   let tab = "driver";
 
@@ -127,6 +130,12 @@ export async function newCareerView(view) {
           h("div", { class: "grid-3" }, WEATHER_MODES.map(([value, title, text]) => h("div", {
             class: "card quiet clickable" + (draft.weather === value ? " selected" : ""),
             onclick: () => { draft.weather = value; redraw(); },
+          }, h("h3", {}, t(title)), h("div", { class: "faint", style: { marginTop: "6px" } }, t(text))))),
+          h("small", { class: "faint" }, t("You can change it later on the Career tab."))),
+        draft.mode !== "career" ? null : h("div", { class: "field" }, h("label", {}, t("Teams and cars")),
+          h("div", { class: "grid-2" }, LINEUPS.map(([value, title, text]) => h("div", {
+            class: "card quiet clickable" + (draft.lineups === value ? " selected" : ""),
+            onclick: () => { draft.lineups = value; redraw(); },
           }, h("h3", {}, t(title)), h("div", { class: "faint", style: { marginTop: "6px" } }, t(text))))),
           h("small", { class: "faint" }, t("You can change it later on the Career tab."))),
         draft.mode === "championship" || !hall.entries.length ? null : newGamePlusField(),
@@ -307,6 +316,7 @@ export async function newCareerView(view) {
       path: draft.mode === "career" ? draft.path : null,
       ownedPacks: draft.ownedPacks,
       weather: draft.weather,
+      lineups: draft.mode === "career" ? draft.lineups : "Open",
       carClass: draft.carClass,
       carFolder: draft.carFolder,
       carNumber: draft.carNumber,

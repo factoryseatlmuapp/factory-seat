@@ -45,6 +45,9 @@ public static class CalendarBuilder
         return Number(events.OrderBy(e => e.Month).Select(e => RoundFor(catalog, e, carClass, rating)));
     }
 
+    /// <summary>The month a round runs in: its catalog event's, or a custom event's own; null for neither (test days).</summary>
+    public static int? MonthOf(Round round, ContentCatalog catalog) => catalog.Event(round.EventId)?.Month ?? round.Month;
+
     /// <summary>A round for a catalog event, at its default length unless <paramref name="minutes"/> says otherwise.</summary>
     public static Round RoundFor(ContentCatalog catalog, EventInfo e, string carClass, DriverRating rating, int? minutes = null)
     {
@@ -56,6 +59,7 @@ public static class CalendarBuilder
             LayoutFile = e.Layout,
             TrackCourse = catalog.Track(e.Folder)?.Name ?? e.Folder,
             StartTime = e.StartTime,
+            Month = e.Id.Length == 0 && e.Month is >= 1 and <= 12 ? e.Month : null,
             RealDurationHours = e.Hours,
             PointsWeight = RaceFormats.DefaultWeight(e.Hours),
             MinimumDriveShare = Features.AiDriverSwaps ? RaceFormats.MinimumDriveShare(carClass, rating, e.Hours) : 0,

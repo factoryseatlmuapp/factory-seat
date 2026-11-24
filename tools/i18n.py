@@ -49,6 +49,7 @@ GROUPS = [
     ("career.js", "Career"),
     ("garage.js", "Career"),
     ("weather.js", "Career"),
+    ("lineups.js", "Career"),
     ("achievements.js", "Achievements"),
     ("trophyRoom.js", "Achievements"),
     ("trophies.js", "Achievements"),

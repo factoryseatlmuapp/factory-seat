@@ -15,6 +15,7 @@ import { openRecapCard } from "../recapCard.js";
 import { setGarage } from "../garage.js";
 import { t, tn, lmu, mark, number, dateTime, capitalize, midSentence, countryName, currentLanguage } from "../i18n.js";
 import { WEATHER_MODES, isWet, weatherSlots } from "../weather.js";
+import { LINEUPS } from "../lineups.js";
 
 let stopListening = null;
 
@@ -337,7 +338,7 @@ export async function careerView(view, id, tab) {
     const fuel = round.fuelMultiplier > 1 ? `x${round.fuelMultiplier}` : lmu("Real");
     const tyres = round.tireMultiplier > 1 ? `x${round.tireMultiplier}` : lmu("Real");
     const isArmed = round.state === "Armed";
-    const month = events.get(round.eventId)?.month;
+    const month = events.get(round.eventId)?.month ?? round.month;
     const map = mapFor(round);
     setBackdropTrack(map);
 
@@ -1642,6 +1643,22 @@ export async function careerView(view, id, tab) {
       nationality ? h("div", { class: "faint", style: { fontSize: "12px", marginTop: "4px" } }, t("A change applies to offers made after it.")) : null);
   }
 
+  /** 1.5.1: who can call, any team in any car or only the real grid's. Offers already made stay. */
+  function lineupsCard() {
+    const current = data.career.lineups ?? "Open";
+    const pick = async (value) => {
+      if (value === current) return;
+      const updated = await attempt(call("setLineups", { id, lineups: value }));
+      if (updated) { data = updated; show("career"); }
+    };
+    return h("div", { class: "card quiet" },
+      h("div", { class: "muted" }, t(LINEUPS.find(([v]) => v === current)?.[2] ?? LINEUPS[0][2])),
+      h("div", { class: "wx-modes" }, LINEUPS.map(([value, label]) =>
+        h("button", { class: "btn small" + (value === current ? "" : " ghost"), "aria-pressed": String(value === current), onclick: () => pick(value) }, t(label)))),
+      h("div", { class: "faint", style: { fontSize: "12px", marginTop: "6px" } },
+        t("Offers already on the table stay; the next ones follow the new choice.")));
+  }
+
   /** 1.5.1: random weather for the career: off, simplified or complete. Rounds still to start roll again. */
   function weatherCard() {
     const current = data.career.weather ?? "Off";
@@ -2084,6 +2101,10 @@ export async function careerView(view, id, tab) {
             nationalityCard()],
           h("div", { class: "section-title", style: { marginTop: "24px" } }, t("Weather")),
           weatherCard(),
+          // Who can call: a career's offers only (GTE Classic is the 2023 grid already).
+          data.career.championshipOnly || data.career.gteClassic ? null : [
+            h("div", { class: "section-title", style: { marginTop: "24px" } }, t("Teams and cars")),
+            lineupsCard()],
           achievementsCard(),
           h("div", { class: "section-title", style: { marginTop: "24px" } }, t("Your content")),
           h("div", { class: "card quiet" },
@@ -2218,7 +2239,7 @@ export async function careerView(view, id, tab) {
       h("div", { class: "card quiet", style: { padding: 0 } },
         season().rounds.map((r) => {
           const me = playerEntry(r);
-          const month = events.get(r.eventId)?.month;
+          const month = events.get(r.eventId)?.month ?? r.month;
           const map = mapFor(r);
           const pace = paceOf(r);
           const results = h("div", { class: "round-results", hidden: true });

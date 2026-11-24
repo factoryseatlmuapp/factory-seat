@@ -99,7 +99,7 @@ public static class TestDays
         var name = season.Contract?.TeamName is { Length: > 0 } contracted ? contracted : season.Car.TeamName;
         var own = catalog.Teams.FirstOrDefault(t => t.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && t.Class == season.Car.CarClass);
         var brand = catalog.CarByType(season.Car.CarType)?.Brand;
-        var pool = catalog.Teams
+        var pool = RealLineups.Teams(catalog, career)
             .Where(t => t.Class == carClass)
             .Select(t => (Team: t, Car: (t.Cars.Count > 0 ? t.Cars.Select(catalog.Car).OfType<CarInfo>() : catalog.Cars.Where(c => c.Class == t.Class))
                 .FirstOrDefault(c => Progression.CanOffer(c, career, install))))
@@ -304,7 +304,7 @@ public static class TestDays
     private static (TeamInfo Team, CarInfo Car)? Seat(Career career, ContentCatalog catalog, LmuInstall? install, string carClass, Random random)
     {
         var tier = Progression.BestTier(career.Reputation, carClass);
-        var pool = catalog.Teams
+        var pool = RealLineups.Teams(catalog, career)
             .Where(t => t.Class == carClass && t.Tier >= tier)
             .Select(t => (Team: t, Car: (t.Cars.Count > 0 ? t.Cars.Select(catalog.Car).OfType<CarInfo>() : catalog.Cars.Where(c => c.Class == t.Class))
                 .FirstOrDefault(c => Progression.CanOffer(c, career, install))))

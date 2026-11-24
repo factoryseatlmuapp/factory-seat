@@ -172,6 +172,7 @@
     "Championship only": "",
     "Seasons and points, nothing else. Pick any car for each season. Can't be changed later.": "",
     "You can change it later on the Career tab.": "",
+    "Teams and cars": "",
     "Nationality": "",
     "Local sponsors come from your home country. You can change it later on the Career tab.": "",
     "New Game+": "",
@@ -752,6 +753,7 @@
     "Local sponsors come from {country}.": "",
     "Local sponsors come from your home country. Until it's set, they follow the app's language.": "",
     "A change applies to offers made after it.": "",
+    "Offers already on the table stay; the next ones follow the new choice.": "",
     "A change rolls the rounds still to start again; a weekend already started keeps its forecast.": "",
     "Your content": "",
     "Next season's offers, guest drives and default calendar only use what's ticked here. Rounds already on this season's calendar stay as they are.": "",
@@ -930,7 +932,11 @@
     "Overcast & Rain": "",
     "Overcast & Heavy Rain": "",
     "Overcast & Storm": "",
-    "Part {n} of {total}": ""
+    "Part {n} of {total}": "",
+    "Open": "",
+    "Any team on LMU's grids can call, in any car LMU has for it, whatever the year.": "",
+    "True to life": "",
+    "Only the real grid: teams and cars that raced this year. Guest drives at IMSA races come in cars that ran in IMSA.": ""
   },
   "Achievements": {
     "Rook": "",

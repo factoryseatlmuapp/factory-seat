@@ -52,13 +52,13 @@ public static class Imsa
 
         foreach (var round in rounds.Where(r => !season.Rounds.Any(s => s.EventId.Length > 0 && s.EventId == r.EventId)))
         {
-            var month = catalog.Event(round.EventId)?.Month ?? 12;
-            // Rounds with no catalog month (custom events, test days) keep their place behind the round before them.
+            var month = CalendarBuilder.MonthOf(round, catalog) ?? 12;
+            // Rounds with no month (test days, custom events made before 1.5.1) keep their place behind the round before them.
             var at = season.Rounds.Count;
             var current = 0;
             for (var i = 0; i < season.Rounds.Count; i++)
             {
-                current = catalog.Event(season.Rounds[i].EventId)?.Month ?? current;
+                current = CalendarBuilder.MonthOf(season.Rounds[i], catalog) ?? current;
                 if (current > month) { at = i; break; }
             }
             TestDays.Insert(season, round, at);

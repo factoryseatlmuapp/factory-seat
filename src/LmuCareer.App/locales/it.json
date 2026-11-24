@@ -2,7 +2,7 @@
   "_meta": {
     "language": "it",
     "name": "Italiano",
-    "note": "Traduzione italiana per Factory Seat 1.3. Nomi propri e segnaposto conservati; alcune etichette dei menu LMU restano da verificare nel gioco. 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome. 1.5.1 random weather strings: AI draft, 11/24; LMU's sky names in this language not checked in-game; corrections welcome."
+    "note": "Traduzione italiana per Factory Seat 1.3. Nomi propri e segnaposto conservati; alcune etichette dei menu LMU restano da verificare nel gioco. 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome. 1.5.1 random weather strings: AI draft, 11/24; LMU's sky names in this language not checked in-game; corrections welcome. 1.5.1 Teams and cars (open / true to life) strings: AI draft, 11/24; corrections welcome."
   },
   "Common": {
     "Not set": "Non impostato",
@@ -172,6 +172,7 @@
     "Championship only": "Solo campionato",
     "Seasons and points, nothing else. Pick any car for each season. Can't be changed later.": "Solo stagioni e punti. Scegli qualsiasi auto per ogni stagione. Questa modalità non potrà essere cambiata in seguito.",
     "You can change it later on the Career tab.": "Potrai cambiarlo nella scheda Carriera.",
+    "Teams and cars": "Team e auto",
     "Nationality": "Nazionalità",
     "Local sponsors come from your home country. You can change it later on the Career tab.": "Gli sponsor locali provengono dal tuo paese. Potrai cambiarlo nella scheda Carriera.",
     "New Game+": "New Game+",
@@ -752,6 +753,7 @@
     "Local sponsors come from {country}.": "Gli sponsor locali provengono da {country}.",
     "Local sponsors come from your home country. Until it's set, they follow the app's language.": "Gli sponsor locali provengono dal tuo paese. Finché non lo imposti, vengono scelti in base alla lingua dell'app.",
     "A change applies to offers made after it.": "La modifica si applica alle offerte ricevute successivamente.",
+    "Offers already on the table stay; the next ones follow the new choice.": "Le offerte già sul tavolo restano; le prossime seguono la nuova scelta.",
     "A change rolls the rounds still to start again; a weekend already started keeps its forecast.": "Un cambio rimescola i round ancora da iniziare; un weekend già iniziato mantiene la sua previsione.",
     "Your content": "I tuoi contenuti",
     "Next season's offers, guest drives and default calendar only use what's ticked here. Rounds already on this season's calendar stay as they are.": "Le offerte della prossima stagione, le partecipazioni extra e il calendario predefinito useranno solo i contenuti selezionati qui. Le gare già nel calendario di questa stagione restano invariate.",
@@ -930,7 +932,11 @@
     "Overcast & Rain": "Coperto e pioggia",
     "Overcast & Heavy Rain": "Coperto e pioggia forte",
     "Overcast & Storm": "Coperto e temporale",
-    "Part {n} of {total}": "Parte {n} di {total}"
+    "Part {n} of {total}": "Parte {n} di {total}",
+    "Open": "Aperto",
+    "Any team on LMU's grids can call, in any car LMU has for it, whatever the year.": "Può chiamarti qualsiasi team delle griglie di LMU, con qualsiasi auto che LMU ha per lui, di qualunque anno.",
+    "True to life": "Fedele alla realtà",
+    "Only the real grid: teams and cars that raced this year. Guest drives at IMSA races come in cars that ran in IMSA.": "Solo la griglia reale: team e auto che hanno corso quest'anno. Le gare da ospite IMSA sono su auto che hanno corso in IMSA."
   },
   "Achievements": {
     "Rook": "Esordiente",

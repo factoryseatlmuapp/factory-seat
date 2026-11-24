@@ -3,7 +3,7 @@
     "language": "ko",
     "name": "한국어 (Korean)",
     "app": "Factory Seat 1.1",
-    "note": "키(왼쪽)는 영어 원문, 값(오른쪽)은 한국어입니다. {이름} 형태는 프로그램이 숫자/이름을 채워 넣는 자리이므로 그대로 두세요. 팀·트랙·차량·스폰서 이름은 고유명사라 번역하지 않습니다. 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome. 1.5.1 random weather strings: AI draft, 11/24; LMU's sky names in this language not checked in-game; corrections welcome."
+    "note": "키(왼쪽)는 영어 원문, 값(오른쪽)은 한국어입니다. {이름} 형태는 프로그램이 숫자/이름을 채워 넣는 자리이므로 그대로 두세요. 팀·트랙·차량·스폰서 이름은 고유명사라 번역하지 않습니다. 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome. 1.5.1 random weather strings: AI draft, 11/24; LMU's sky names in this language not checked in-game; corrections welcome. 1.5.1 Teams and cars (open / true to life) strings: AI draft, 11/24; corrections welcome."
   },
   "Common": {
     "Not set": "설정되지 않음",
@@ -173,6 +173,7 @@
     "Championship only": "챔피언십 전용",
     "Seasons and points, nothing else. Pick any car for each season. Can't be changed later.": "시즌과 점수뿐입니다. 시즌마다 원하는 차량을 고릅니다. 나중에 바꿀 수 없습니다.",
     "You can change it later on the Career tab.": "나중에 커리어 탭에서 바꿀 수 있습니다.",
+    "Teams and cars": "팀과 차",
     "Nationality": "국적",
     "Local sponsors come from your home country. You can change it later on the Career tab.": "지역 스폰서는 출신 국가에서 배정됩니다. 나중에 커리어 탭에서 바꿀 수 있습니다.",
     "New Game+": "New Game+",
@@ -753,6 +754,7 @@
     "Local sponsors come from {country}.": "지역 스폰서 국가: {country}.",
     "Local sponsors come from your home country. Until it's set, they follow the app's language.": "출신 국가의 지역 스폰서가 배정됩니다. 설정 전까지는 앱 언어를 기준으로 결정됩니다.",
     "A change applies to offers made after it.": "변경은 이후 제안부터 적용됩니다.",
+    "Offers already on the table stay; the next ones follow the new choice.": "이미 받은 제안은 그대로 유지되고, 다음 제안부터 새 선택을 따릅니다.",
     "A change rolls the rounds still to start again; a weekend already started keeps its forecast.": "변경하면 아직 시작하지 않은 라운드의 날씨를 다시 정합니다. 이미 시작한 주말은 예보를 유지합니다.",
     "Your content": "보유 콘텐츠",
     "Next season's offers, guest drives and default calendar only use what's ticked here. Rounds already on this season's calendar stay as they are.": "다음 시즌의 제안, 게스트 드라이브, 기본 일정은 여기서 체크한 콘텐츠만 사용합니다. 이미 이번 시즌 일정에 있는 라운드는 그대로입니다.",
@@ -931,7 +933,11 @@
     "Overcast & Rain": "잔뜩 흐리고 비",
     "Overcast & Heavy Rain": "잔뜩 흐리고 강한 비",
     "Overcast & Storm": "잔뜩 흐리고 폭풍",
-    "Part {n} of {total}": "{total}구간 중 {n}구간"
+    "Part {n} of {total}": "{total}구간 중 {n}구간",
+    "Open": "자유",
+    "Any team on LMU's grids can call, in any car LMU has for it, whatever the year.": "LMU 그리드의 어느 팀이든, LMU에 있는 그 팀의 어떤 차로든, 연도와 상관없이 연락할 수 있습니다.",
+    "True to life": "실제 그대로",
+    "Only the real grid: teams and cars that raced this year. Guest drives at IMSA races come in cars that ran in IMSA.": "실제 그리드만: 올해 실제로 달린 팀과 차만 나옵니다. IMSA 레이스 게스트 드라이브는 IMSA에 실제로 출전한 차로만 제안됩니다."
   },
   "Achievements": {
     "Rook": "루키",

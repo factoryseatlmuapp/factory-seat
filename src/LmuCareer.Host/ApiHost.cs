@@ -250,6 +250,7 @@ public sealed class ApiHost
         "answerApproach" => Change(args, c => Sponsorship.AnswerApproach(c, Str(args, "messageId"),
             args.TryGetProperty("sign", out var sign) && sign.GetBoolean())),
         "setWeather" => Change(args, c => Weather.SetMode(c, WeatherModeOf(Str(args, "weather")))),
+        "setLineups" => Change(args, c => c.Lineups = LineupsOf(Str(args, "lineups"))),
         "setNationality" => Change(args, c => c.Nationality = Nationality(Str(args, "nationality"))),
         "signSponsor" => Change(args, c => Sponsorship.Sign(c.CurrentSeason, Str(args, "sponsorId"))),
         "dropSponsor" => Change(args, c => Sponsorship.Drop(c.CurrentSeason, Str(args, "sponsorId"))),
@@ -533,6 +534,7 @@ public sealed class ApiHost
             ChampionshipOnly = args.TryGetProperty("championshipOnly", out var championshipOnly) && championshipOnly.GetBoolean(),
             GteClassic = carClass == "GTE" && args.TryGetProperty("gteClassic", out var gteClassic) && gteClassic.GetBoolean(),
             Weather = args.TryGetProperty("weather", out var weather) && weather.ValueKind == JsonValueKind.String ? WeatherModeOf(weather.GetString() ?? "") : WeatherMode.Off,
+            Lineups = args.TryGetProperty("lineups", out var lineups) && lineups.ValueKind == JsonValueKind.String ? LineupsOf(lineups.GetString() ?? "") : Lineups.Open,
             Path = args.TryGetProperty("path", out var path) ? path.GetString() switch
             {
                 "gt" => CareerPath.Gt,
@@ -847,6 +849,9 @@ public sealed class ApiHost
         var round = RoundFlow.Arm(career.CurrentSeason, DateTimeOffset.Now);
         if (_install is not null) round.AiAtStart = AiProof.Settings(_install.SettingsFile);
     }
+
+    private static Lineups LineupsOf(string value) =>
+        Enum.TryParse<Lineups>(value, ignoreCase: true, out var lineups) ? lineups : Lineups.Open;
 
     private static WeatherMode WeatherModeOf(string value) =>
         Enum.TryParse<WeatherMode>(value, ignoreCase: true, out var mode) ? mode : WeatherMode.Off;

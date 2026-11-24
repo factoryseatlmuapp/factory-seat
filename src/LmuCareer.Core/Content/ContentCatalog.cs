@@ -46,6 +46,12 @@ public sealed record CarInfo(
     /// so the briefing can say where to find it. Null when it isn't known.
     /// </summary>
     public IReadOnlyDictionary<string, IReadOnlyList<int>>? Seasons { get; init; }
+
+    /// <summary>
+    /// 1.5.1: the IMSA seasons the real car raced in (GTP, LMP2 or GTD, a one-off included), for a
+    /// true-to-life career's guest drives at Daytona, Sebring and Petit Le Mans. Null: never.
+    /// </summary>
+    public IReadOnlyList<int>? Imsa { get; init; }
 }
 
 /// <summary>A make, or makes under one roof (Chevrolet and Cadillac are both GM).</summary>
@@ -84,6 +90,12 @@ public sealed record TeamInfo(
     /// in LMP3 and LMP2; AO by TF and TF Sport). Null when the team only races under its own name.
     /// </summary>
     public string? Outfit { get; init; }
+
+    /// <summary>
+    /// 1.5.1: the seasons the team raced this entry in, for a true-to-life career. Null when it
+    /// follows its car's (most teams: they ran it every year the car raced).
+    /// </summary>
+    public IReadOnlyList<int>? Years { get; init; }
 
     /// <summary>The outfit, or the team's name for a team that races under its own name only.</summary>
     public string OutfitId => Outfit ?? ContentCatalog.Slug(Name);

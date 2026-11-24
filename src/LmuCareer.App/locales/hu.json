@@ -2,7 +2,7 @@
   "_meta": {
     "language": "hu",
     "name": "Magyar",
-    "note": "First draft by the developer; needs a native speaker's review. LMU has no Hungarian, so LMU's menu labels stay in English. 1.4 strings (achievements, trophy room, New Game+, etc.): native speaker's translation by NegAEntropie, 11/5. 3 post-beta 1.5 strings (calendar name, raced layout, test already run): AI draft 11/16, pending the translator's review. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome. 1.5.1 random weather strings: AI draft, 11/24; LMU's sky names in this language not checked in-game; corrections welcome."
+    "note": "First draft by the developer; needs a native speaker's review. LMU has no Hungarian, so LMU's menu labels stay in English. 1.4 strings (achievements, trophy room, New Game+, etc.): native speaker's translation by NegAEntropie, 11/5. 3 post-beta 1.5 strings (calendar name, raced layout, test already run): AI draft 11/16, pending the translator's review. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome. 1.5.1 random weather strings: AI draft, 11/24; LMU's sky names in this language not checked in-game; corrections welcome. 1.5.1 Teams and cars (open / true to life) strings: AI draft, 11/24; corrections welcome."
   },
   "Common": {
     "Not set": "Nincs megadva",
@@ -172,6 +172,7 @@
     "Championship only": "Csak bajnokság",
     "Seasons and points, nothing else. Pick any car for each season. Can't be changed later.": "Szezonok és pontok, semmi más. Minden szezonban szabadon választhatsz autót. Később nem módosítható.",
     "You can change it later on the Career tab.": "Később a Karrier fülön módosíthatod.",
+    "Teams and cars": "Csapatok és autók",
     "Nationality": "Nemzetiség",
     "Local sponsors come from your home country. You can change it later on the Career tab.": "A helyi szponzorok a hazádból érkeznek. Később a Karrier fülön módosíthatod.",
     "New Game+": "Új Játék+",
@@ -752,6 +753,7 @@
     "Local sponsors come from {country}.": "Helyi szponzorok innen: {country}.",
     "Local sponsors come from your home country. Until it's set, they follow the app's language.": "A helyi szponzorok a hazádból érkeznek. Amíg nincs beállítva, az app nyelvét követik.",
     "A change applies to offers made after it.": "A módosítás az utána érkező ajánlatokra vonatkozik.",
+    "Offers already on the table stay; the next ones follow the new choice.": "A már asztalon lévő ajánlatok maradnak; a következők már az új választást követik.",
     "A change rolls the rounds still to start again; a weekend already started keeps its forecast.": "Egy változtatás újrasorsolja a még el nem kezdett fordulókat; egy már elkezdett hétvége megtartja az előrejelzését.",
     "Your content": "A tartalmaid",
     "Next season's offers, guest drives and default calendar only use what's ticked here. Rounds already on this season's calendar stay as they are.": "A következő szezon ajánlatai, vendégversenyei és alapértelmezett naptára csak azt használják, ami itt be van jelölve. Az idei naptárban már szereplő fordulók nem változnak.",
@@ -930,7 +932,11 @@
     "Overcast & Rain": "Overcast & Rain",
     "Overcast & Heavy Rain": "Overcast & Heavy Rain",
     "Overcast & Storm": "Overcast & Storm",
-    "Part {n} of {total}": "{n}. rész / {total}"
+    "Part {n} of {total}": "{n}. rész / {total}",
+    "Open": "Nyitott",
+    "Any team on LMU's grids can call, in any car LMU has for it, whatever the year.": "Az LMU mezőnyeinek bármelyik csapata hívhat, bármelyik autóban, amit az LMU ad neki, évtől függetlenül.",
+    "True to life": "Valósághű",
+    "Only the real grid: teams and cars that raced this year. Guest drives at IMSA races come in cars that ran in IMSA.": "Csak a valódi mezőny: az idén versenyző csapatok és autók. Az IMSA-versenyeken a vendégversenyzés olyan autóval jár, amely futott az IMSA-ban."
   },
   "Achievements": {
     "Rook": "Zöldfülű",

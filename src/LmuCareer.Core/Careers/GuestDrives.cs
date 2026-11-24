@@ -66,10 +66,10 @@ public static class GuestDrives
             var carClass = audition ? next! : ownClass;
             var tier = Progression.BestTier(reputation, carClass);
 
-            var pool = catalog.Teams
+            var pool = RealLineups.Teams(catalog, career)
                 .Where(t => t.Class == carClass && t.Tier >= tier
                     && !t.Name.Equals(season.Contract?.TeamName ?? season.Car.TeamName, StringComparison.OrdinalIgnoreCase))
-                .Select(t => (Team: t, Car: CarFor(t)))
+                .Select(t => (Team: t, Car: CarFor(t, e)))
                 .Where(x => x.Car is not null)
                 .OrderBy(x => x.Team.Tier)
                 .ToList();
@@ -92,12 +92,12 @@ public static class GuestDrives
         }
         return offers;
 
-        CarInfo? CarFor(TeamInfo team)
+        CarInfo? CarFor(TeamInfo team, EventInfo race)
         {
             var cars = team.Cars.Count > 0
                 ? team.Cars.Select(catalog.Car).OfType<CarInfo>()
                 : catalog.Cars.Where(c => c.Class == team.Class);
-            return cars.FirstOrDefault(c => Progression.CanOffer(c, career, install));
+            return cars.FirstOrDefault(c => Progression.CanOffer(c, career, install) && RealLineups.GuestCarFits(c, race, career));
         }
     }
 
@@ -124,12 +124,12 @@ public static class GuestDrives
         };
         round.GuestNumbers = offer.Numbers;
 
-        // Rounds with no catalog month (custom events, test days) keep their place behind the round before them.
+        // Rounds with no month (test days, custom events made before 1.5.1) keep their place behind the round before them.
         // A season can open late in the year (Bahrain in November, then Silverstone in April): once a round's
         // month drops below the one before it, the calendar has rolled into the next year. A race earlier in
         // the year than the opener then belongs to that next year too. A season inside one year (Qatar first)
         // is left alone, so Daytona in January still goes ahead of it.
-        var months = season.Rounds.Select(r => catalog.Event(r.EventId)?.Month).OfType<int>().ToList();
+        var months = season.Rounds.Select(r => CalendarBuilder.MonthOf(r, catalog)).OfType<int>().ToList();
         var wraps = months.Zip(months.Skip(1)).Any(p => p.Second < p.First);
         var target = wraps && months.Count > 0 && e.Month < months[0] ? e.Month + 12 : e.Month;
         var month = 0;
@@ -137,7 +137,7 @@ public static class GuestDrives
         var at = season.Rounds.Count;
         for (var i = 0; i < season.Rounds.Count; i++)
         {
-            if (catalog.Event(season.Rounds[i].EventId)?.Month is int m)
+            if (CalendarBuilder.MonthOf(season.Rounds[i], catalog) is int m)
             {
                 if (m + year < month) year += 12;
                 month = m + year;

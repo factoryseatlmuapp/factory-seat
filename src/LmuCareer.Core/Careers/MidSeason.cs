@@ -85,7 +85,7 @@ public static class MidSeason
         var currentTeam = season.Contract?.TeamName is { Length: > 0 } contracted ? contracted : season.Car.TeamName;
         foreach (var (carClass, tier) in candidates.OrderBy(_ => random.Next()))
         {
-            var pool = catalog.Teams
+            var pool = RealLineups.Teams(catalog, career)
                 .Where(t => t.Class == carClass && t.Tier == tier
                     && !(t.Name.Equals(currentTeam, StringComparison.OrdinalIgnoreCase) && t.Class == season.Car.CarClass)
                     && !career.EarlyOffers.Any(o => o.TeamName == t.Name && o.CarClass == t.Class))

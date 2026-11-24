@@ -109,6 +109,32 @@ public class GuestDriveTests
     }
 
     [Fact]
+    public void A_custom_event_keeps_its_month_and_guest_races_go_around_it()
+    {
+        // carbdaymau's season: a custom Bahrain 8 Hours opening it in February, ahead of Qatar, in place of November's.
+        var career = Upcoming(50);
+        var season = career.CurrentSeason;
+        season.Rounds.Remove(season.Rounds.Single(r => r.EventId == "bahrain-8"));
+        var custom = CalendarBuilder.RoundFor(Catalog,
+            new EventInfo("", "Bahrain 8 Hours", "custom", 2, "14:00", 8, "BahrainWEC_2023", "layoutBahrain"), "GT3", DriverRating.Silver);
+        season.Rounds.Insert(0, custom);
+        CalendarBuilder.Number(season.Rounds);
+
+        Assert.Equal(2, custom.Month);
+        Assert.Equal(2, CalendarBuilder.MonthOf(custom, Catalog));
+        Assert.Null(season.Rounds[1].Month); // catalog rounds take the catalog's
+        Assert.Equal(Catalog.Event(season.Rounds[1].EventId)!.Month, CalendarBuilder.MonthOf(season.Rounds[1], Catalog));
+
+        GuestDrives.EnsureOffers(career, Catalog, install: null, seed: 1);
+        var daytona = season.GuestOffers!.Single(o => o.EventId == "daytona-24");
+        var round = GuestDrives.Accept(career, daytona.Id, minutes: 60, Catalog);
+
+        // January goes ahead of February; before 1.5.1 the custom round had no month and Daytona went after it.
+        Assert.Same(round, season.Rounds[0]);
+        Assert.Same(custom, season.Rounds[1]);
+    }
+
+    [Fact]
     public void A_guest_race_is_matched_on_the_guest_car_and_leaves_the_season_car_alone()
     {
         var root = Directory.CreateTempSubdirectory("lmucareer-guest-");

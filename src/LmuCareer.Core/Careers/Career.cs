@@ -60,6 +60,14 @@ public sealed class Round
     /// <summary>Time of day the real race starts, "HH:mm", for the briefing.</summary>
     public string StartTime { get; set; } = "";
 
+    /// <summary>
+    /// 1.5.1: a custom event's month (1 to 12), as picked when it was made. Catalog rounds leave it
+    /// null and take the catalog's; use <see cref="Content.CalendarBuilder.MonthOf"/>. Before 1.5.1
+    /// the month was used to place the round, then dropped.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? Month { get; set; }
+
     /// <summary>Length of the real-world race this round stands in for.</summary>
     public double RealDurationHours { get; set; }
 
@@ -605,6 +613,9 @@ public sealed class Career
 
     /// <summary>1.5.1: random weather, rolled for each weekend for the player to set in LMU. Off on older careers.</summary>
     public WeatherMode Weather { get; set; }
+
+    /// <summary>1.5.1: who can call, any team in any car (open) or only the real grid's (true to life). Open on older careers.</summary>
+    public Lineups Lineups { get; set; }
 
     public DriverRating Rating { get; set; } = DriverRating.Silver;
     public decimal Reputation { get; set; }

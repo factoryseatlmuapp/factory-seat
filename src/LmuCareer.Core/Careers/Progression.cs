@@ -392,7 +392,7 @@ public static class Progression
         var currentTeam = season.Contract?.TeamName is { Length: > 0 } contracted ? contracted : season.Car.TeamName;
 
         var random = new Random(Seed(career) ^ round.Number * 104729);
-        var pool = catalog.Teams
+        var pool = RealLineups.Teams(catalog, career)
             .Where(t => t.Class == carClass && t.Tier == tier
                 && !(t.Name.Equals(currentTeam, StringComparison.OrdinalIgnoreCase) && t.Class == season.Car.CarClass)
                 && !career.Interest.Any(i => i.TeamName == t.Name && i.CarClass == t.Class))
@@ -470,7 +470,7 @@ public static class Progression
             {
                 for (var tier = bestTier; tier <= 3; tier++)
                 {
-                    var pool = catalog.Teams
+                    var pool = RealLineups.Teams(catalog, career)
                         .Where(t => t.Class == carClass && t.Tier == tier && !IsCurrentTeam(t)
                             && !offers.Any(o => o.TeamName == t.Name && o.CarClass == t.Class))
                         .Select(t => (Team: t, Car: CarFor(t)))
@@ -551,7 +551,7 @@ public static class Progression
                 foreach (var loyalty in career.Loyalty.Where(l => !l.Burned && Loyalties.Stage(l.Points) == LoyaltyStage.FactoryDriver)
                     .OrderByDescending(l => l.Points).Take(2))
                 {
-                    var seat = catalog.Teams
+                    var seat = RealLineups.Teams(catalog, career)
                         .Where(t => t.Class == "Hyper" && !offers.Any(o => o.TeamName == t.Name && o.CarClass == t.Class))
                         .Select(t => (Team: t, Car: CarFor(t)))
                         .Where(x => x.Car is not null && (loyalty.Kind == LoyaltyKind.Brand ? x.Car.Brand == loyalty.Id : x.Team.OutfitId == loyalty.Id))
@@ -646,13 +646,15 @@ public static class Progression
         && Loyalties.Stage(loyalty.Points) >= LoyaltyStage.OnTheirRadar;
 
     /// <summary>
-    /// Whether a team can offer the player this car: it's installed and in a pack they own. A car
-    /// whose pack isn't known yet may not be theirs to drive, so it's never offered.
+    /// Whether a team can offer the player this car: it's installed and in a pack they own, and in a
+    /// true-to-life career it raced that year. A car whose pack isn't known yet may not be theirs to
+    /// drive, so it's never offered.
     /// </summary>
     public static bool CanOffer(CarInfo car, Career career, LmuInstall? install) =>
         car.Pack is not null
         && ContentCatalog.IsOwned(car.Pack, career.OwnedContent)
-        && (install is null || install.CarFolders.Contains(car.Folder, StringComparer.OrdinalIgnoreCase));
+        && (install is null || install.CarFolders.Contains(car.Folder, StringComparer.OrdinalIgnoreCase))
+        && RealLineups.CarFits(car, career);
 
     /// <summary>
     /// The next class up the player's road they can race, skipping one they own no car for (LMP3
