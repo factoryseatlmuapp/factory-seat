@@ -23,6 +23,9 @@ public sealed partial record LmuInstall(string Root, IReadOnlyList<InstalledTrac
     /// <summary>The player's settings (AI Strength and aggression among them), written when LMU closes.</summary>
     public string SettingsFile => Path.Combine(Root, "UserData", "player", "Settings.JSON");
 
+    /// <summary>1.5.1: where LMU keeps each track's weather (Settings\&lt;Track&gt;\&lt;SCENE&gt;s.wet), written when the player edits it.</summary>
+    public string WeatherFolder => Path.Combine(Root, "UserData", "player", "Settings");
+
     public bool HasLayout(string folder, string layout) =>
         Tracks.Any(t => t.Folder.Equals(folder, StringComparison.OrdinalIgnoreCase)
             && t.Layouts.Contains(layout, StringComparer.OrdinalIgnoreCase));

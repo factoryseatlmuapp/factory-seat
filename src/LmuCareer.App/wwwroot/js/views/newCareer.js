@@ -6,6 +6,7 @@ import { packChecklist } from "./packs.js";
 import { careerGuide } from "./guide.js";
 import { t, lmu, mark } from "../i18n.js";
 import { HEAD_STARTS, floorRules, unlockedBy } from "../newGamePlus.js";
+import { WEATHER_MODES } from "../weather.js";
 
 // New career: Driver (and how to play), Content (DLC owned), Path (a career's road to Hypercar),
 // Car, then the season builder.
@@ -58,6 +59,8 @@ export async function newCareerView(view) {
     newGamePlus: false,
     headStarts: [],
     legacy: latest?.careerId ?? null,
+    // 1.5.1: random weather, Off, Simplified or Complete.
+    weather: "Off",
   };
   let tab = "driver";
 
@@ -120,6 +123,12 @@ export async function newCareerView(view) {
                 class: "card quiet clickable" + (draft.mode === value ? " selected" : ""),
                 onclick: () => setMode(value),
               }, h("h3", {}, title), h("div", { class: "faint", style: { marginTop: "6px" } }, text))))),
+        h("div", { class: "field" }, h("label", {}, t("Weather")),
+          h("div", { class: "grid-3" }, WEATHER_MODES.map(([value, title, text]) => h("div", {
+            class: "card quiet clickable" + (draft.weather === value ? " selected" : ""),
+            onclick: () => { draft.weather = value; redraw(); },
+          }, h("h3", {}, t(title)), h("div", { class: "faint", style: { marginTop: "6px" } }, t(text))))),
+          h("small", { class: "faint" }, t("You can change it later on the Career tab."))),
         draft.mode === "championship" || !hall.entries.length ? null : newGamePlusField(),
         // Nationality only picks local sponsors, which a championship-only career doesn't have.
         draft.mode === "championship" ? null : h("div", { class: "field" }, h("label", {}, t("Nationality")),
@@ -297,6 +306,7 @@ export async function newCareerView(view) {
       gteClassic: draft.mode === "gte",
       path: draft.mode === "career" ? draft.path : null,
       ownedPacks: draft.ownedPacks,
+      weather: draft.weather,
       carClass: draft.carClass,
       carFolder: draft.carFolder,
       carNumber: draft.carNumber,

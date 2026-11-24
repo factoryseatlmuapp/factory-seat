@@ -104,6 +104,9 @@ public sealed class Round
     /// <summary>New Game+: the AI Strength, weather and damage this round must be raced at. Null otherwise.</summary>
     public RoundFloor? Floor { get; set; }
 
+    /// <summary>1.5.1: the weather rolled for the weekend, when the career has random weather on. Null otherwise.</summary>
+    public RoundWeather? Weather { get; set; }
+
     /// <summary>LMU's AI settings as Settings.JSON had them when the weekend started (every career since 1.5; New Game+ only before).</summary>
     public Content.AiSettingsSeen? AiAtStart { get; set; }
 
@@ -174,6 +177,9 @@ public sealed class RoundResult
 {
     /// <summary>New Game+: how the race measured up to the round's floor. Null on a normal career.</summary>
     public FloorCheck? Floor { get; set; }
+
+    /// <summary>1.5.1: how LMU's weather measured up to the briefing's. A note only; null without random weather.</summary>
+    public WeatherCheck? Weather { get; set; }
 
     public string RaceFile { get; set; } = "";
     public string? QualifyingFile { get; set; }
@@ -596,6 +602,9 @@ public sealed class Career
     /// seats to earn; no ladder out of GTE.
     /// </summary>
     public bool GteClassic { get; set; }
+
+    /// <summary>1.5.1: random weather, rolled for each weekend for the player to set in LMU. Off on older careers.</summary>
+    public WeatherMode Weather { get; set; }
 
     public DriverRating Rating { get; set; } = DriverRating.Silver;
     public decimal Reputation { get; set; }

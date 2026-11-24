@@ -107,6 +107,7 @@ public sealed record BriefingFile(
             Floor = career.IsNewGamePlus && round.Floor is { } floor
                 ? new BriefingFloor(floor.AiStrength, Careers.Floor.Aggression, floor.Wet && round.Test is null, floor.MinDamage)
                 : null,
+            Weather = round.Weather,
         };
     }
 
@@ -212,6 +213,13 @@ public sealed record BriefingRound(
 
     /// <summary>Since 1.3: a test day rather than a race (practice laps in the team's car); null for a race.</summary>
     public BriefingTest? Test { get; init; }
+
+    /// <summary>
+    /// Since 1.5.1: the weather to set in LMU, five slots per session, in LMU's own numbers (sky 0–4 dry,
+    /// 5–10 rain; temperature in °C); null when the career has random weather off. Only dry against
+    /// wet is checked.
+    /// </summary>
+    public RoundWeather? Weather { get; init; }
 
     /// <summary>Since 1.4: a New Game+ round's floor; null in a normal career.</summary>
     public BriefingFloor? Floor { get; init; }

@@ -249,6 +249,7 @@ public sealed class ApiHost
             Enum.Parse<InterviewTone>(Str(args, "tone")), _settings.RollAnswers ? Random.Shared : null)),
         "answerApproach" => Change(args, c => Sponsorship.AnswerApproach(c, Str(args, "messageId"),
             args.TryGetProperty("sign", out var sign) && sign.GetBoolean())),
+        "setWeather" => Change(args, c => Weather.SetMode(c, WeatherModeOf(Str(args, "weather")))),
         "setNationality" => Change(args, c => c.Nationality = Nationality(Str(args, "nationality"))),
         "signSponsor" => Change(args, c => Sponsorship.Sign(c.CurrentSeason, Str(args, "sponsorId"))),
         "dropSponsor" => Change(args, c => Sponsorship.Drop(c.CurrentSeason, Str(args, "sponsorId"))),
@@ -531,6 +532,7 @@ public sealed class ApiHost
             Nationality = Nationality(args.TryGetProperty("nationality", out var nationality) ? nationality.GetString() ?? "" : ""),
             ChampionshipOnly = args.TryGetProperty("championshipOnly", out var championshipOnly) && championshipOnly.GetBoolean(),
             GteClassic = carClass == "GTE" && args.TryGetProperty("gteClassic", out var gteClassic) && gteClassic.GetBoolean(),
+            Weather = args.TryGetProperty("weather", out var weather) && weather.ValueKind == JsonValueKind.String ? WeatherModeOf(weather.GetString() ?? "") : WeatherMode.Off,
             Path = args.TryGetProperty("path", out var path) ? path.GetString() switch
             {
                 "gt" => CareerPath.Gt,
@@ -703,8 +705,8 @@ public sealed class ApiHost
     /// <summary>The career for the page, after checking for achievements its latest change earned.</summary>
     private object CareerView(Career career)
     {
-        // A New Game+ season's rounds get their floor as soon as they exist.
-        if ((Achievements.Update(career, _catalog, DateTimeOffset.Now).Count > 0) | Floor.Fill(career)) _store.Save(career);
+        // A New Game+ season's rounds get their floor as soon as they exist; then the weather, which follows the floor's wet rounds.
+        if ((Achievements.Update(career, _catalog, DateTimeOffset.Now).Count > 0) | Floor.Fill(career) | Weather.Fill(career)) _store.Save(career);
         WriteBriefing(career);
         return CareerViewData(career);
     }
@@ -731,6 +733,8 @@ public sealed class ApiHost
         career,
         // Every achievement and progress on the ones still to earn; what's earned is in the career (unseen ones pop up).
         canRetire = Retirement.CanRetire(career),
+        // 1.5.1: the briefing's temperatures in LMU's own units.
+        fahrenheit = _install is not null && WeatherProof.Fahrenheit(_install.SettingsFile) == true,
         atLastResort = Retirement.AtLastResort(career),
         achievements = new
         {
@@ -843,6 +847,9 @@ public sealed class ApiHost
         var round = RoundFlow.Arm(career.CurrentSeason, DateTimeOffset.Now);
         if (_install is not null) round.AiAtStart = AiProof.Settings(_install.SettingsFile);
     }
+
+    private static WeatherMode WeatherModeOf(string value) =>
+        Enum.TryParse<WeatherMode>(value, ignoreCase: true, out var mode) ? mode : WeatherMode.Off;
 
     /// <summary>LMU's AI Strength as of its last exit (Settings.JSON); null when it can't be read.</summary>
     private int? AiStrengthNow() => _install is null ? null : AiProof.Settings(_install.SettingsFile)?.Strength;

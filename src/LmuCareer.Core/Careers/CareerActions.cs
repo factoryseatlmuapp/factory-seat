@@ -197,6 +197,7 @@ public static class CareerActions
         var scored = RoundFlow.Accept(round, evaluation, now, takeDnf, acceptDifferences);
         round.AiStrength = FloorChecks.Proof(round, install).Strength;
         FloorChecks.AfterRace(career, round, scored.Race, evaluation.Qualifying?.Session, now, install);
+        if (round.Result is { } counted) counted.Weather = Weather.Check(round, install, evaluation.Qualifying is not null);
 
         if (scored.Race.Player is { } player)
         {

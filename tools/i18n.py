@@ -48,6 +48,7 @@ GROUPS = [
     ("nextSeason.js", "Season builder"),
     ("career.js", "Career"),
     ("garage.js", "Career"),
+    ("weather.js", "Career"),
     ("achievements.js", "Achievements"),
     ("trophyRoom.js", "Achievements"),
     ("trophies.js", "Achievements"),

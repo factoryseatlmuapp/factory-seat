@@ -14,6 +14,7 @@ import { achievementList, achievementCount, achievementTile, popUnlocks } from "
 import { openRecapCard } from "../recapCard.js";
 import { setGarage } from "../garage.js";
 import { t, tn, lmu, mark, number, dateTime, capitalize, midSentence, countryName, currentLanguage } from "../i18n.js";
+import { WEATHER_MODES, isWet, weatherSlots } from "../weather.js";
 
 let stopListening = null;
 
@@ -24,6 +25,8 @@ const dismissed = new Set();
 let noticed = null;
 // New Game+: a race just counted below its floor, to explain once the standings show.
 let floorNotice = null;
+// 1.5.1: a race just counted whose weather in LMU wasn't the briefing's.
+let weatherNotice = null;
 
 // The message to open when the Inbox tab is reached from the strip on the Next race page.
 let openMessage = null;
@@ -137,6 +140,16 @@ export async function careerView(view, id, tab) {
           : t("The points count, but the race earns no New Game+ credit: no New Game+ achievements, and its trophy plate goes on the normal shelf. Rounds below the floor this season: {n} of {max}.", { n: flaggedRounds(), max: 3 })),
       ] : null,
       check.reputationCost > 0 ? h("p", {}, t("Reputation {cost} for {what}.", { cost: `−${number(check.reputationCost)}`, what: costText(check) })) : null,
+      weatherNotice === round ? weatherNoticeBody(round) : null,
+      h("div", { class: "modal-actions" }, h("button", { class: "btn", onclick: closeModal }, t("Understood"))),
+    ]);
+    weatherNotice = null;
+  } else if (weatherNotice) {
+    const round = weatherNotice;
+    weatherNotice = null;
+    showModal([
+      h("h2", {}, t("Off the forecast")),
+      weatherNoticeBody(round),
       h("div", { class: "modal-actions" }, h("button", { class: "btn", onclick: closeModal }, t("Understood"))),
     ]);
   } else if (noticed) {
@@ -331,8 +344,10 @@ export async function careerView(view, id, tab) {
     const key = ticksKey(id, season().number, round.number);
     const ticks = loadTicks(key);
     const floor = round.floor;
+    const weather = round.weather;
     const items = ["circuit", "layout", "car", "length", "fuel", "tyres", "start", "timeScale",
-      ...(floor ? ["aiStrength", "aggression", "weather", "damage", "failures", "rules"] : [])];
+      ...(weather ? ["weather"] : []),
+      ...(floor ? ["aiStrength", "aggression", ...(weather ? [] : ["weather"]), "damage", "failures", "rules"] : [])];
     const counter = h("span", { class: "faint" });
     const count = () => {
       counter.textContent = t("{done} of {total} set", { done: items.filter((x) => ticks.has(x)).length, total: items.length });
@@ -382,7 +397,8 @@ export async function careerView(view, id, tab) {
             setting(lmu("Tyre Wear"), tyres, { big: true, hint: lmu("Event Settings › Advanced"), tick: tick("tyres") }),
             setting(lmu("Race start time"), round.startTime || lmu("Default"), { big: true, hint: lmu("Event Settings › Sessions"), tick: tick("start") }),
             setting(lmu("Time Scale"), round.timeScale > 1 ? `X${round.timeScale}` : lmu("Normal"), { big: true, hint: lmu("Event Settings › Advanced"), tick: tick("timeScale") })),
-          floor ? floorRows(floor, tick) : null),
+          weather ? weatherRows(weather, floor, tick) : null,
+          floor ? floorRows(floor, tick, !!weather) : null),
         h("div", {},
           h("div", { class: "section-title" }, t("Race weekend")),
           weekendPanel(round, isArmed),
@@ -436,15 +452,52 @@ export async function careerView(view, id, tab) {
     }
   }
 
+  /**
+   * 1.5.1: the weather rolled for the weekend, to set in LMU's weather editor: five parts per
+   * session. Only dry against rain is checked, and a miss is a note, not a lost race.
+   */
+  function weatherRows(weather, floor, tick) {
+    const simple = weather.mode === "Simplified";
+    const kind = (slots) => (isWet(slots[0].sky) ? t("Rain") : t("Dry"));
+    const sessions = [[lmu("Practice"), weather.practice], [lmu("Qualifying"), weather.qualifying], [lmu("Race"), weather.race]];
+    return [
+      h("div", { class: "lmu-path", style: { marginTop: "16px" } }, lmu("Weather")),
+      h("div", { class: "rows" },
+        setting(lmu("Weather"), simple ? t("Dry or rain, by session") : t("Part by part"), { big: true, tick: tick("weather"),
+          hint: simple
+            ? t("Set your own weather for each session: any dry sky (Clear to Overcast) or any rain sky, in all five parts.")
+            : t("Set your own weather for each session, part by part. The sky's kind counts (dry or rain); the temperature is the forecast's.") }),
+        simple
+          ? sessions.map(([label, slots]) => setting(label, kind(slots), { big: true }))
+          : sessions.map(([label, slots]) => h("div", { class: "wx-session" }, h("div", { class: "label" }, label), weatherSlots(slots, data.fahrenheit))),
+        floor?.wet ? h("div", { class: "faint", style: { fontSize: "12px", padding: "6px 2px" } },
+          h("span", { class: "ngp-chip" }, t("NG+")), " ", t("A wet round: it counts as wet once a car runs a lap on wet tyres.")) : null),
+    ];
+  }
+
+  /** Why a race's weather didn't match the briefing, as a few lines: a note, the race counted. */
+  function weatherNoticeBody(round) {
+    const check = round.result.weather;
+    const sessionName = { Practice: lmu("Practice"), Qualifying: lmu("Qualifying"), Race: lmu("Race") };
+    return h("div", { class: "notice info" },
+      h("b", {}, round.eventName),
+      h("ul", { style: { margin: "6px 0 0", paddingLeft: "18px" } },
+        check.notScripted ? h("li", {}, t("LMU's weather wasn't on your own (scripted) weather.")) : null,
+        check.misses.map((m) => h("li", {}, m.wantedWet
+          ? t("{session}, part {n}: the forecast had rain, LMU had a dry sky.", { session: sessionName[m.session] ?? m.session, n: m.slot })
+          : t("{session}, part {n}: the forecast was dry, LMU had rain.", { session: sessionName[m.session] ?? m.session, n: m.slot })))),
+      h("div", { class: "faint", style: { marginTop: "6px" } }, t("The race counts as usual; the weather is a note.")));
+  }
+
   /** New Game+: what this round must be raced at. Factory Seat checks it when the result comes in. */
-  function floorRows(floor, tick) {
+  function floorRows(floor, tick, hasWeather) {
     return [
       h("div", { class: "lmu-path", style: { marginTop: "16px" } }, h("span", { class: "ngp-chip" }, t("NG+")), " ", t("The floor"),
         flaggedRounds() ? h("span", { class: "faint" }, " · ", t("{n} of {max} rounds below it this season", { n: flaggedRounds(), max: 3 })) : null),
       h("div", { class: "rows" },
         setting(t("AI Strength"), `${floor.aiStrength}%`, { big: true, hint: t("Exactly this: set before you start the weekend."), tick: tick("aiStrength") }),
         setting(t("AI Aggression"), t("High"), { big: true, tick: tick("aggression") }),
-        setting(t("Weather"), floor.wet ? t("Rain") : t("Your choice"), { big: true,
+        hasWeather ? null : setting(t("Weather"), floor.wet ? t("Rain") : t("Your choice"), { big: true,
           hint: floor.wet ? t("A wet round: set rain for the race. It counts as wet once a car runs a lap on wet tyres.") : null, tick: tick("weather") }),
         setting(t("Damage"), t("{n}% or more", { n: floor.minDamage }), { big: true, hint: t("Never invulnerable."), tick: tick("damage") }),
         setting(t("Mechanical failures"), t("Normal or more"), { big: true, tick: tick("failures") }),
@@ -1248,6 +1301,8 @@ export async function careerView(view, id, tab) {
     const done = season().rounds.filter((r) => r.state === "Completed").at(-1);
     const check = done?.result?.floor;
     floorNotice = check && (check.flags.length || check.reputationCost > 0 || check.letGo) ? done : null;
+    const weather = done?.result?.weather;
+    weatherNotice = weather && (weather.misses.length || weather.notScripted) ? done : null;
     if (done) saveTicks(ticksKey(id, season().number, done.number), new Set());
     const me = done && playerEntry(done);
     toast(me ? t("{eventName}: {finish}, {points} points.", { eventName: done.eventName, finish: finish(me), points: number(driverPoints(me)) }) : t("Round counted."));
@@ -1585,6 +1640,22 @@ export async function careerView(view, id, tab) {
         : t("Local sponsors come from your home country. Until it's set, they follow the app's language.")),
       h("div", { style: { marginTop: "8px" } }, countryPicker(nationality ?? "", save)),
       nationality ? h("div", { class: "faint", style: { fontSize: "12px", marginTop: "4px" } }, t("A change applies to offers made after it.")) : null);
+  }
+
+  /** 1.5.1: random weather for the career: off, simplified or complete. Rounds still to start roll again. */
+  function weatherCard() {
+    const current = data.career.weather ?? "Off";
+    const pick = async (mode) => {
+      if (mode === current) return;
+      const updated = await attempt(call("setWeather", { id, weather: mode }));
+      if (updated) { data = updated; show("career"); }
+    };
+    return h("div", { class: "card quiet" },
+      h("div", { class: "muted" }, t(WEATHER_MODES.find(([m]) => m === current)?.[2] ?? WEATHER_MODES[0][2])),
+      h("div", { class: "wx-modes" }, WEATHER_MODES.map(([mode, label]) =>
+        h("button", { class: "btn small" + (mode === current ? "" : " ghost"), "aria-pressed": String(mode === current), onclick: () => pick(mode) }, t(label)))),
+      h("div", { class: "faint", style: { fontSize: "12px", marginTop: "6px" } },
+        t("A change rolls the rounds still to start again; a weekend already started keeps its forecast.")));
   }
 
   /** Changes which DLC packs the career counts as owned; the season already on the calendar stays as it is. */
@@ -2011,6 +2082,8 @@ export async function careerView(view, id, tab) {
           data.career.championshipOnly ? null : [
             h("div", { class: "section-title", style: { marginTop: "24px" } }, t("Nationality")),
             nationalityCard()],
+          h("div", { class: "section-title", style: { marginTop: "24px" } }, t("Weather")),
+          weatherCard(),
           achievementsCard(),
           h("div", { class: "section-title", style: { marginTop: "24px" } }, t("Your content")),
           h("div", { class: "card quiet" },

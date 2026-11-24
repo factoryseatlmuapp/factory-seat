@@ -34,6 +34,14 @@ public static partial class AiProof
     /// </summary>
     public static AiSettingsSeen? Save(string saveFile)
     {
+        if (SaveText(saveFile) is not { } text) return null;
+        var strength = StrengthPattern().Matches(text).Select(m => int.Parse(m.Groups[1].Value)).Where(v => v >= 0).ToList();
+        return strength.Count == 0 ? null : new AiSettingsSeen(strength.Max(), null, "save");
+    }
+
+    /// <summary>A weekend save's contents, unpacked; null when the file can't be read as one.</summary>
+    internal static string? SaveText(string saveFile)
+    {
         try
         {
             var raw = File.ReadAllText(saveFile);
@@ -44,9 +52,7 @@ public static partial class AiProof
 
             using var zlib = new ZLibStream(new MemoryStream(Convert.FromBase64String(base64)), CompressionMode.Decompress);
             using var reader = new StreamReader(zlib);
-            var text = reader.ReadToEnd();
-            var strength = StrengthPattern().Matches(text).Select(m => int.Parse(m.Groups[1].Value)).Where(v => v >= 0).ToList();
-            return strength.Count == 0 ? null : new AiSettingsSeen(strength.Max(), null, "save");
+            return reader.ReadToEnd();
         }
         catch (Exception ex) when (ex is IOException or JsonException or FormatException or InvalidDataException or UnauthorizedAccessException)
         {

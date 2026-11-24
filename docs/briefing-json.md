@@ -140,6 +140,17 @@ here was run at, on `round.history`:
           "aiStrength": 99, "suggested": 99, "measuredAt": 96 }
 ```
 
+## Added in 1.5.1 (still version 1)
+
+The weekend's weather, when the career has random weather on (`null` when it's off):
+
+```json
+"weather": { "mode": "Complete",
+  "practice":   [ { "sky": 1, "temperature": 21 }, "... 5 slots" ],
+  "qualifying": [ "... 5 slots" ],
+  "race":       [ { "sky": 2, "temperature": 20 }, { "sky": 7, "temperature": 17 }, "..." ] }
+```
+
 ## Starting the race weekend from a companion (1.5)
 
 A companion can press **Start race weekend** for the player, so they don't have to Alt-Tab out of
@@ -245,6 +256,11 @@ the first race decides it); `targetPosition` is the team's target in the class s
   runs a lap on wet tyres), and `minDamage` LMU's damage percent or more (never Invulnerable).
   Mechanical failures must be on, and fuel and tyre use at Real or more. Factory Seat checks the
   results file, LMU's saves and Settings.JSON when the race is counted.
+
+- `weather` (1.5.1): five slots per session, as LMU's weather editor splits it. `sky` is LMU's own
+  number (0 Clear to 4 Overcast are dry; 5 to 10, drizzle to a storm, rain) and `temperature` is in
+  °C, as LMU stores it. `mode` is `Simplified` (one kind of sky all session) or `Complete`. Only dry
+  against wet is checked, from the weekend's save or the track's `.wet` file, and a miss is a note.
 
 **sponsors**: the season's personal sponsor deals. `kind` is one of `FinishEveryRound`, `Podiums`,
 `Wins`, `Poles`, `PodiumAt`, `ChampionshipTop`, `CleanSeason`, `BeatRival`; `objective` describes it
