@@ -482,7 +482,7 @@ export async function careerView(view, id, tab) {
     return h("div", { class: "notice info" },
       h("b", {}, round.eventName),
       h("ul", { style: { margin: "6px 0 0", paddingLeft: "18px" } },
-        check.notScripted ? h("li", {}, t("LMU's weather wasn't on your own (scripted) weather.")) : null,
+        check.notScripted ? h("li", {}, t("LMU's weather was on one of its presets, not the parts you set yourself.")) : null,
         check.misses.map((m) => h("li", {}, m.wantedWet
           ? t("{session}, part {n}: the forecast had rain, LMU had a dry sky.", { session: sessionName[m.session] ?? m.session, n: m.slot })
           : t("{session}, part {n}: the forecast was dry, LMU had rain.", { session: sessionName[m.session] ?? m.session, n: m.slot })))),

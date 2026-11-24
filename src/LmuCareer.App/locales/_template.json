@@ -414,7 +414,7 @@
     "Set your own weather for each session: any dry sky (Clear to Overcast) or any rain sky, in all five parts.": "",
     "Set your own weather for each session, part by part. The sky's kind counts (dry or rain); the temperature is the forecast's.": "",
     "A wet round: it counts as wet once a car runs a lap on wet tyres.": "",
-    "LMU's weather wasn't on your own (scripted) weather.": "",
+    "LMU's weather was on one of its presets, not the parts you set yourself.": "",
     "{session}, part {n}: the forecast had rain, LMU had a dry sky.": "",
     "{session}, part {n}: the forecast was dry, LMU had rain.": "",
     "The race counts as usual; the weather is a note.": "",
