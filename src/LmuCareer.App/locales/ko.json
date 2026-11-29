@@ -3,7 +3,7 @@
     "language": "ko",
     "name": "한국어 (Korean)",
     "app": "Factory Seat 1.1",
-    "note": "키(왼쪽)는 영어 원문, 값(오른쪽)은 한국어입니다. {이름} 형태는 프로그램이 숫자/이름을 채워 넣는 자리이므로 그대로 두세요. 팀·트랙·차량·스폰서 이름은 고유명사라 번역하지 않습니다. 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome. 1.5.1 random weather strings: AI draft, 11/24; LMU's sky names in this language not checked in-game; corrections welcome. 1.5.1 Teams and cars (open / true to life) strings: AI draft, 11/24; corrections welcome."
+    "note": "키(왼쪽)는 영어 원문, 값(오른쪽)은 한국어입니다. {이름} 형태는 프로그램이 숫자/이름을 채워 넣는 자리이므로 그대로 두세요. 팀·트랙·차량·스폰서 이름은 고유명사라 번역하지 않습니다. 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome. 1.5.1 random weather strings: AI draft, 11/24; LMU's sky names in this language not checked in-game; corrections welcome. 1.5.1 Teams and cars (open / true to life) strings: AI draft, 11/24; corrections welcome. 1.5.1 premium garage look + light sweep settings: AI draft, 11/28; corrections welcome."
   },
   "Common": {
     "Not set": "설정되지 않음",
@@ -1088,6 +1088,10 @@
     "Match Windows": "Windows 설정에 맞춤",
     "Dark": "다크",
     "Light": "라이트",
+    "Premium garage look": "프리미엄 개러지 디자인",
+    "While your contract has the Preferred garage perk, the career wears carbon, brushed metal and your make's colour. Off: the standard look. The perk itself still counts.": "계약에 우선 개러지 특전이 있는 동안 커리어 화면이 카본, 브러시드 메탈, 제조사 색상으로 꾸며집니다. 끄면 기본 디자인으로 표시됩니다. 특전 자체는 그대로 적용됩니다.",
+    "Light sweep": "빛 반사 효과",
+    "Preferred garage, dark theme: a slow glint of light across the carbon. Uses a lot more GPU, so it's off by default.": "우선 개러지, 다크 테마: 카본 위를 천천히 지나가는 빛 반사입니다. GPU를 훨씬 많이 사용하므로 기본값은 꺼짐입니다.",
     "Sound": "소리",
     "Interface sounds": "인터페이스 효과음",
     "Volume": "볼륨",

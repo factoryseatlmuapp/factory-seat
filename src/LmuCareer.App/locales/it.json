@@ -2,7 +2,7 @@
   "_meta": {
     "language": "it",
     "name": "Italiano",
-    "note": "Traduzione italiana per Factory Seat 1.3. Nomi propri e segnaposto conservati; alcune etichette dei menu LMU restano da verificare nel gioco. 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome. 1.5.1 random weather strings: AI draft, 11/24; LMU's sky names in this language not checked in-game; corrections welcome. 1.5.1 Teams and cars (open / true to life) strings: AI draft, 11/24; corrections welcome."
+    "note": "Traduzione italiana per Factory Seat 1.3. Nomi propri e segnaposto conservati; alcune etichette dei menu LMU restano da verificare nel gioco. 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome. 1.5.1 random weather strings: AI draft, 11/24; LMU's sky names in this language not checked in-game; corrections welcome. 1.5.1 Teams and cars (open / true to life) strings: AI draft, 11/24; corrections welcome. 1.5.1 premium garage look + light sweep settings: AI draft, 11/28; corrections welcome."
   },
   "Common": {
     "Not set": "Non impostato",
@@ -1087,6 +1087,10 @@
     "Match Windows": "Come Windows",
     "Dark": "Scuro",
     "Light": "Chiaro",
+    "Premium garage look": "Look premium del box",
+    "While your contract has the Preferred garage perk, the career wears carbon, brushed metal and your make's colour. Off: the standard look. The perk itself still counts.": "Finché il tuo contratto include il vantaggio Box preferenziale, la carriera si veste di carbonio, metallo spazzolato e del colore del tuo costruttore. Disattivato: l'aspetto standard. Il vantaggio conta comunque.",
+    "Light sweep": "Riflesso di luce",
+    "Preferred garage, dark theme: a slow glint of light across the carbon. Uses a lot more GPU, so it's off by default.": "Box preferenziale, tema scuro: un lento riflesso di luce che scorre sul carbonio. Usa molta più GPU, quindi è disattivato di default.",
     "Sound": "Audio",
     "Interface sounds": "Suoni dell'interfaccia",
     "Volume": "Volume",

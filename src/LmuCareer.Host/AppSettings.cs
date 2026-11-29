@@ -24,6 +24,15 @@ public sealed class AppSettings
     public bool Muted { get; set; }
 
     /// <summary>
+    /// The slow sweep of light across the Preferred garage carbon (dark theme). Off by default since 1.5.1:
+    /// it repaints the whole window every frame and makes every frosted panel re-blur (issue #34).
+    /// </summary>
+    public bool GarageSweep { get; set; }
+
+    /// <summary>The Preferred garage perk's premium look on a career's screens. Off: the standard UI; the perk still counts (#34).</summary>
+    public bool GarageLook { get; set; } = true;
+
+    /// <summary>
     /// Ask GitHub for a newer release when the app starts, and for its highlights for the update
     /// card. The app's only network calls.
     /// </summary>

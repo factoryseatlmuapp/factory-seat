@@ -2,7 +2,7 @@
   "_meta": {
     "language": "fr",
     "name": "Français",
-    "note": "First draft by the developer; needs a native speaker's review. LMU's menu labels checked against the game (10/9). 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome. 1.5.1 random weather strings: AI draft, 11/24; LMU's sky names in this language not checked in-game; corrections welcome. 1.5.1 Teams and cars (open / true to life) strings: AI draft, 11/24; corrections welcome."
+    "note": "First draft by the developer; needs a native speaker's review. LMU's menu labels checked against the game (10/9). 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome. 1.5.1 random weather strings: AI draft, 11/24; LMU's sky names in this language not checked in-game; corrections welcome. 1.5.1 Teams and cars (open / true to life) strings: AI draft, 11/24; corrections welcome. 1.5.1 premium garage look + light sweep settings: AI draft, 11/28; corrections welcome."
   },
   "Common": {
     "Not set": "Non défini",
@@ -1087,6 +1087,10 @@
     "Match Windows": "Comme Windows",
     "Dark": "Sombre",
     "Light": "Clair",
+    "Premium garage look": "Look premium du garage",
+    "While your contract has the Preferred garage perk, the career wears carbon, brushed metal and your make's colour. Off: the standard look. The perk itself still counts.": "Tant que votre contrat inclut l'avantage Garage privilégié, la carrière se pare de carbone, de métal brossé et de la couleur de votre constructeur. Désactivé : l'apparence standard. L'avantage compte toujours.",
+    "Light sweep": "Reflet animé",
+    "Preferred garage, dark theme: a slow glint of light across the carbon. Uses a lot more GPU, so it's off by default.": "Garage privilégié, thème sombre : un lent reflet de lumière qui balaie le carbone. Sollicite beaucoup plus le GPU, donc désactivé par défaut.",
     "Sound": "Son",
     "Interface sounds": "Sons de l'interface",
     "Volume": "Volume",

@@ -448,6 +448,8 @@ public sealed class ApiHost
         if (args.TryGetProperty("language", out var language)) _settings.Language = language.GetString() is { Length: > 0 } code ? code : "auto";
         if (args.TryGetProperty("soundVolume", out var volume)) _settings.SoundVolume = Math.Clamp(volume.GetDouble(), 0, 1);
         if (args.TryGetProperty("muted", out var muted)) _settings.Muted = muted.GetBoolean();
+        if (args.TryGetProperty("garageSweep", out var sweep)) _settings.GarageSweep = sweep.GetBoolean();
+        if (args.TryGetProperty("garageLook", out var look)) _settings.GarageLook = look.GetBoolean();
         if (args.TryGetProperty("checkForUpdates", out var updates)) _settings.CheckForUpdates = updates.GetBoolean();
         if (args.TryGetProperty("showAnswerOutcomes", out var showOutcomes)) _settings.ShowAnswerOutcomes = showOutcomes.GetBoolean();
         if (args.TryGetProperty("rollAnswers", out var roll)) _settings.RollAnswers = roll.GetBoolean();

@@ -2,7 +2,7 @@
   "_meta": {
     "language": "es",
     "name": "Español (España)",
-    "note": "First draft by the developer; needs a native speaker's review. LMU's menu labels checked against the game (10/9). 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome. 1.5.1 random weather strings: AI draft, 11/24; LMU's sky names in this language not checked in-game; corrections welcome. 1.5.1 Teams and cars (open / true to life) strings: AI draft, 11/24; corrections welcome."
+    "note": "First draft by the developer; needs a native speaker's review. LMU's menu labels checked against the game (10/9). 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome. 1.5.1 random weather strings: AI draft, 11/24; LMU's sky names in this language not checked in-game; corrections welcome. 1.5.1 Teams and cars (open / true to life) strings: AI draft, 11/24; corrections welcome. 1.5.1 premium garage look + light sweep settings: AI draft, 11/28; corrections welcome."
   },
   "Common": {
     "Not set": "Sin definir",
@@ -1087,6 +1087,10 @@
     "Match Windows": "Igual que Windows",
     "Dark": "Oscuro",
     "Light": "Claro",
+    "Premium garage look": "Aspecto premium del box",
+    "While your contract has the Preferred garage perk, the career wears carbon, brushed metal and your make's colour. Off: the standard look. The perk itself still counts.": "Mientras tu contrato incluya la ventaja Box preferente, la carrera luce carbono, metal cepillado y el color de tu marca. Desactivado: el aspecto estándar. La ventaja sigue contando.",
+    "Light sweep": "Reflejo de luz",
+    "Preferred garage, dark theme: a slow glint of light across the carbon. Uses a lot more GPU, so it's off by default.": "Box preferente, tema oscuro: un lento reflejo de luz que recorre el carbono. Usa mucha más GPU, así que viene desactivado.",
     "Sound": "Sonido",
     "Interface sounds": "Sonidos de la interfaz",
     "Volume": "Volumen",

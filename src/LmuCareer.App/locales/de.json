@@ -2,7 +2,7 @@
   "_meta": {
     "language": "de",
     "name": "Deutsch",
-    "note": "First draft by the developer; needs a native speaker's review. LMU's menu labels checked against the game (10/9). 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome. 1.5.1 random weather strings: AI draft, 11/24; LMU's sky names in this language not checked in-game; corrections welcome. 1.5.1 Teams and cars (open / true to life) strings: AI draft, 11/24; corrections welcome."
+    "note": "First draft by the developer; needs a native speaker's review. LMU's menu labels checked against the game (10/9). 1.4 strings (achievements, trophy room, New Game+, etc.): first draft by the developer, 11/2; corrections welcome. 1.5 strings (negotiation, perks, mid-season offers, pit stops): AI draft, 11/16; corrections welcome. 1.5.1 strings (WEC/ELMS seasons): AI draft, 11/21; corrections welcome. 1.5.1 random weather strings: AI draft, 11/24; LMU's sky names in this language not checked in-game; corrections welcome. 1.5.1 Teams and cars (open / true to life) strings: AI draft, 11/24; corrections welcome. 1.5.1 premium garage look + light sweep settings: AI draft, 11/28; corrections welcome."
   },
   "Common": {
     "Not set": "Nicht festgelegt",
@@ -1087,6 +1087,10 @@
     "Match Windows": "Wie Windows",
     "Dark": "Dunkel",
     "Light": "Hell",
+    "Premium garage look": "Premium-Look der Garage",
+    "While your contract has the Preferred garage perk, the career wears carbon, brushed metal and your make's colour. Off: the standard look. The perk itself still counts.": "Solange dein Vertrag den Vorteil Bevorzugte Garage enthält, trägt die Karriere Carbon, gebürstetes Metall und die Farbe deines Herstellers. Aus: das Standard-Design. Der Vorteil selbst zählt weiterhin.",
+    "Light sweep": "Lichtreflex",
+    "Preferred garage, dark theme: a slow glint of light across the carbon. Uses a lot more GPU, so it's off by default.": "Bevorzugte Garage, dunkles Design: ein langsamer Lichtreflex über das Carbon. Braucht deutlich mehr GPU-Leistung, daher standardmäßig aus.",
     "Sound": "Sound",
     "Interface sounds": "Oberflächen-Sounds",
     "Volume": "Lautstärke",

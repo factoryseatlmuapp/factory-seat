@@ -2,6 +2,7 @@ import { call } from "../api.js";
 import { h, put, clear, setting, stepper } from "../dom.js";
 import { state, showModal, closeModal, go, attempt, catalog, toast } from "../app.js";
 import { applyTheme } from "../theme.js";
+import { setSweep, setGarageLook } from "../garage.js";
 import { configureSound, sound } from "../sound.js";
 import { t } from "../i18n.js";
 
@@ -18,6 +19,8 @@ export async function openSettings() {
     if (!settings) return;
     state.settings = settings;
     applyTheme(settings.theme);
+    setSweep(settings.garageSweep);
+    setGarageLook(settings.garageLook);
     configureSound(settings);
     render();
   }
@@ -58,7 +61,15 @@ export async function openSettings() {
           : null,
         setting(t("Theme"), h("div", { class: "pills" },
           [["system", t("Match Windows")], ["dark", t("Dark")], ["light", t("Light")]].map(([id, label]) =>
-            h("button", { class: "pill" + (s.theme === id ? " active" : ""), onclick: () => save({ theme: id }) }, label))))),
+            h("button", { class: "pill" + (s.theme === id ? " active" : ""), onclick: () => save({ theme: id }) }, label)))),
+        setting(t("Premium garage look"), h("button", {
+          class: "toggle" + (s.garageLook ? " on" : ""), "data-sound": "none",
+          onclick: () => save({ garageLook: !s.garageLook }),
+        }), { hint: t("While your contract has the Preferred garage perk, the career wears carbon, brushed metal and your make's colour. Off: the standard look. The perk itself still counts.") }),
+        setting(t("Light sweep"), h("button", {
+          class: "toggle" + (s.garageSweep ? " on" : ""), "data-sound": "none",
+          onclick: () => save({ garageSweep: !s.garageSweep }),
+        }), { hint: t("Preferred garage, dark theme: a slow glint of light across the carbon. Uses a lot more GPU, so it's off by default.") })),
 
       h("div", { class: "rows-title" }, t("Sound")),
       h("div", { class: "rows" },

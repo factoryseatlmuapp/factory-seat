@@ -115,8 +115,27 @@ function watchBand(on) {
 
 // ---------- On and off ----------
 
+/** Settings > Light sweep: the animated glint across the dark carbon (CSS under :root[data-sweep]). */
+export function setSweep(on) {
+  if (on) document.documentElement.dataset.sweep = "on";
+  else delete document.documentElement.dataset.sweep;
+}
+
+// Settings > Premium garage look (#34): off keeps the default UI even while the perk is held. The last
+// look asked for is kept, so the switch takes effect at once, with Settings open over a career.
+let lookOn = true;
+let lastLook = null;
+
+/** Settings > Premium garage look: on or off, re-applying the current career's look either way. */
+export function setGarageLook(on) {
+  lookOn = on !== false;
+  setGarage(lastLook);
+}
+
 /** Puts the premium look on for a career holding the perk ({ team, make, primary, secondary }), or takes it off (null). */
 export function setGarage(look) {
+  lastLook = look ?? null;
+  if (!lookOn) look = null;
   const root = document.documentElement;
   const badge = document.getElementById("garage-badge");
   if (!look) {

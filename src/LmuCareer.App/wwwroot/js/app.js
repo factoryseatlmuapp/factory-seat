@@ -2,7 +2,7 @@ import { call, onEvent } from "./api.js";
 import { h, put, clear, trackSvg, countrySelect } from "./dom.js";
 import { configureSound, sound } from "./sound.js";
 import { applyTheme } from "./theme.js";
-import { setGarage } from "./garage.js";
+import { setGarage, setSweep, setGarageLook } from "./garage.js";
 import { setLocale, t, number, countryName } from "./i18n.js";
 import { setupView } from "./views/setup.js";
 import { careersView } from "./views/careers.js";
@@ -175,6 +175,8 @@ setLocale(state.locale);
 document.getElementById("back").title = t("Back");
 document.getElementById("open-settings").title = t("Settings");
 applyTheme(state.settings.theme);
+setSweep(state.settings.garageSweep);
+setGarageLook(state.settings.garageLook);
 configureSound(state.settings);
 route();
 

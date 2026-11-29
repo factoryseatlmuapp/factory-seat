@@ -611,15 +611,16 @@ select.input { padding: 6px 8px; }
       rgba(255, 255, 255, 0.02) 50%, transparent 60%),
     var(--carbon) #17181b; }
 :root[data-garage] .backdrop .stripe { display: none; }
-/* The livery lines, and a slow sweep of light across the coat. */
+/* The livery lines, and (Settings > Light sweep, off by default, #34) a slow sweep of light across the coat.
+   The sweep repaints the whole window every frame and re-blurs every frosted card, so it stays opt-in. */
 :root[data-garage] .backdrop::before { content: ""; position: absolute; inset: 0; opacity: 0.75;
   background: linear-gradient(118deg, transparent 64%, var(--team) 64% 64.8%, transparent 64.8% 65.8%,
     var(--team-2) 65.8% 66.1%, transparent 66.1%); }
-:root[data-garage] .backdrop::after { content: ""; position: absolute; inset: 0;
+:root[data-garage][data-sweep] .backdrop::after { content: ""; position: absolute; inset: 0;
   background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.06) 50%, transparent 58%) no-repeat;
   background-size: 300% 100%; animation: garage-sweep 9s ease-in-out infinite; }
 @keyframes garage-sweep { from { background-position: 120% 0; } to { background-position: -20% 0; } }
-@media (prefers-reduced-motion: reduce) { :root[data-garage] .backdrop::after { animation: none; display: none; } }
+@media (prefers-reduced-motion: reduce) { :root[data-garage][data-sweep] .backdrop::after { animation: none; display: none; } }
 
 /* Light: a bright paddock wall, with a carbon band across the top that carries the bar and the heading. */
 :root[data-garage][data-theme="light"] .backdrop {
