@@ -59,6 +59,8 @@ jobs:
           artifact-configuration-slug: app
           github-artifact-id: ${{ steps.unsigned-app.outputs.artifact-id }}
           wait-for-completion: true
+          # Production signing needs a manual approval in the SignPath UI, so wait up to an hour for it.
+          wait-for-completion-timeout-in-seconds: 3600
           output-artifact-directory: publish/signed-app
 
       - name: Swap in the signed app
@@ -86,6 +88,8 @@ jobs:
           artifact-configuration-slug: installer
           github-artifact-id: ${{ steps.unsigned-installer.outputs.artifact-id }}
           wait-for-completion: true
+          # Production signing needs a manual approval in the SignPath UI, so wait up to an hour for it.
+          wait-for-completion-timeout-in-seconds: 3600
           output-artifact-directory: publish/signed-installer
 
       - name: Swap in the signed installer and check both signatures
