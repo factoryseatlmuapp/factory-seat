@@ -102,6 +102,34 @@ public class RoundFlowTests
     }
 
     [Fact]
+    public void A_short_grid_in_the_players_class_is_a_near_miss_and_other_classes_dont_count()
+    {
+        // 1.5.1: a win against two AI cars isn't a win, but low-end PCs run small grids, so it asks.
+        var round = ArmedRound();
+        round.MinClassGrid = RoundMatcher.MinClassGrid;
+        var shortGrid = Weekend().Car("Me", player: true, number: "69");
+        for (var i = 2; i <= 3; i++) shortGrid.Car($"AI {i}", classPos: i, number: $"{i}");
+        for (var i = 1; i <= 10; i++) shortGrid.Car($"Hyper {i}", carClass: "Hyper", carType: "Toyota GR010", classPos: i, number: $"{10 + i}");
+
+        var check = Check(shortGrid.Parse(), round: round);
+
+        Assert.Equal(MatchVerdict.NearMiss, check.Verdict);
+        Assert.Equal(["only 3 cars in your class on the grid, a full field is at least 8"], check.Reasons.Select(r => r.ToString()));
+
+        var fullGrid = Weekend().Car("Me", player: true, number: "69");
+        for (var i = 2; i <= 8; i++) fullGrid.Car($"AI {i}", classPos: i, number: $"{i}");
+        Assert.Equal(MatchVerdict.Match, Check(fullGrid.Parse(), round: round).Verdict);
+    }
+
+    [Fact]
+    public void A_weekend_started_before_the_grid_check_counts_any_grid()
+    {
+        var round = ArmedRound();
+        Assert.Null(round.MinClassGrid);
+        Assert.Equal(MatchVerdict.Match, Check(Weekend().Car("Me", player: true, number: "69").Parse(), round: round).Verdict);
+    }
+
+    [Fact]
     public void Wrong_settings_on_the_right_track_and_car_are_a_near_miss()
     {
         var check = Check(Weekend(minutes: 20, fuel: 1).Car("Me", player: true, number: "7").Parse());

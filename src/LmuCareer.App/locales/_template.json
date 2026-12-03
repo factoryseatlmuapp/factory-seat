@@ -1162,6 +1162,7 @@
     "car number #{number} for {team}, career car is #{career}": "",
     "car number #{number}, career car is #{career}": "",
     "race length {raced} min, briefing says {briefing}": "",
+    "only {cars} cars in your class on the grid, a full field is at least {min}": "",
     "fuel x{raced}, briefing says x{briefing}": "",
     "tires x{raced}, briefing says x{briefing}": "",
     "There's no race from just before the weekend started to count.": "",

@@ -1162,6 +1162,7 @@
     "car number #{number} for {team}, career car is #{career}": "Startnummer #{number} für {team}, Karriereauto ist #{career}",
     "car number #{number}, career car is #{career}": "Startnummer #{number}, Karriereauto ist #{career}",
     "race length {raced} min, briefing says {briefing}": "Renndauer {raced} min, laut Briefing {briefing}",
+    "only {cars} cars in your class on the grid, a full field is at least {min}": "nur {cars} Autos deiner Klasse am Start, ein volles Feld hat mindestens {min}",
     "fuel x{raced}, briefing says x{briefing}": "Sprit x{raced}, laut Briefing x{briefing}",
     "tires x{raced}, briefing says x{briefing}": "Reifen x{raced}, laut Briefing x{briefing}",
     "There's no race from just before the weekend started to count.": "Es gibt kein Rennen von kurz vor dem Start des Wochenendes, das gewertet werden könnte.",

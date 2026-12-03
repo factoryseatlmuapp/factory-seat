@@ -1163,6 +1163,7 @@
     "car number #{number} for {team}, career car is #{career}": "차량 번호 #{number} ({team}), 커리어 차량은 #{career}",
     "car number #{number}, career car is #{career}": "차량 번호 #{number}, 커리어 차량은 #{career}",
     "race length {raced} min, briefing says {briefing}": "레이스 길이 {raced}분, 브리핑은 {briefing}분",
+    "only {cars} cars in your class on the grid, a full field is at least {min}": "그리드에 같은 클래스 차량이 {cars}대뿐입니다. 풀 그리드는 최소 {min}대입니다",
     "fuel x{raced}, briefing says x{briefing}": "연료 x{raced}, 브리핑은 x{briefing}",
     "tires x{raced}, briefing says x{briefing}": "타이어 x{raced}, 브리핑은 x{briefing}",
     "There's no race from just before the weekend started to count.": "위크엔드 시작 직전에 인정할 레이스가 없습니다.",

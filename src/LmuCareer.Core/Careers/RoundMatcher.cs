@@ -35,6 +35,17 @@ public static class RoundMatcher
 {
     private const double MultiplierTolerance = 0.001;
 
+    /// <summary>
+    /// 1.5.1: the fewest cars in the player's class (the player included) for a race to count without
+    /// asking. A win against two AI cars isn't a win, but low-end PCs run smaller grids, so a short field
+    /// is a near miss the player can still count, never ignored. Stored on the round when its weekend
+    /// starts (<see cref="Round.MinClassGrid"/>).
+    /// </summary>
+    public const int MinClassGrid = 8;
+
+    /// <summary>What <see cref="RoundFlow.Arm"/> stores; the tests turn it off, since their results have a car or two.</summary>
+    internal static int? GridCheckAtArm = MinClassGrid;
+
     /// <summary>The reason a race in another car was ignored; the app tells the player about those.</summary>
     public const string WrongCar = "wrong car ({car})"; // phrase
 
@@ -123,6 +134,13 @@ public static class RoundMatcher
             differences.Add(hasTeam
                 ? Phrase.Of("car number #{number} for {team}, career car is #{career}", number, team, ("career", car.CarNumber))
                 : Phrase.Of("car number #{number}, career car is #{career}", number, ("career", car.CarNumber)));
+        if (round.MinClassGrid is int minGrid)
+        {
+            var classCars = session.Entries.Count(e => e.CarClass.Equals(player.CarClass, StringComparison.OrdinalIgnoreCase));
+            if (classCars < minGrid)
+                differences.Add(Phrase.Of("only {cars} cars in your class on the grid, a full field is at least {min}",
+                    ("cars", classCars), ("min", minGrid)));
+        }
         if (session.RaceMinutes != round.RaceMinutes)
             differences.Add(Phrase.Of("race length {raced} min, briefing says {briefing}", ("raced", session.RaceMinutes), ("briefing", round.RaceMinutes)));
         if (Math.Abs(session.FuelMultiplier - round.FuelMultiplier) > MultiplierTolerance)

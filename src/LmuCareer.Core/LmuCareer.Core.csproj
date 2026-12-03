@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="LmuCareer.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Include="Content\catalog.json" LogicalName="LmuCareer.Core.Content.catalog.json" />
   </ItemGroup>
 

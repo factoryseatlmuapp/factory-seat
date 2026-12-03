@@ -1162,6 +1162,7 @@
     "car number #{number} for {team}, career car is #{career}": "rajtszám #{number} ({team}), a karrier autója #{career}",
     "car number #{number}, career car is #{career}": "rajtszám #{number}, a karrier autója #{career}",
     "race length {raced} min, briefing says {briefing}": "versenyhossz {raced} perc, az eligazítás szerint {briefing}",
+    "only {cars} cars in your class on the grid, a full field is at least {min}": "csak {cars} autó a kategóriádban a rajtrácson, egy teljes mezőny legalább {min}",
     "fuel x{raced}, briefing says x{briefing}": "üzemanyag x{raced}, az eligazítás szerint x{briefing}",
     "tires x{raced}, briefing says x{briefing}": "gumik x{raced}, az eligazítás szerint x{briefing}",
     "There's no race from just before the weekend started to count.": "Nem található a hétvége kezdése előttről verseny.",

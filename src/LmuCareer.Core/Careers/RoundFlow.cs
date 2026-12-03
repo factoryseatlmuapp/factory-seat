@@ -59,6 +59,7 @@ public static class RoundFlow
 
         round.State = RoundState.Armed;
         round.ArmedAt = now;
+        round.MinClassGrid = RoundMatcher.GridCheckAtArm;
         return round;
     }
 

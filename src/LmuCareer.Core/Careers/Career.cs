@@ -115,6 +115,13 @@ public sealed class Round
     /// <summary>1.5.1: the weather rolled for the weekend, when the career has random weather on. Null otherwise.</summary>
     public RoundWeather? Weather { get; set; }
 
+    /// <summary>
+    /// 1.5.1: the fewest cars in the player's class (the player included) for a race to count without
+    /// asking, set when the weekend starts (<see cref="RoundMatcher.MinClassGrid"/>). Null for a weekend
+    /// started before 1.5.1, which isn't checked.
+    /// </summary>
+    public int? MinClassGrid { get; set; }
+
     /// <summary>LMU's AI settings as Settings.JSON had them when the weekend started (every career since 1.5; New Game+ only before).</summary>
     public Content.AiSettingsSeen? AiAtStart { get; set; }
 
