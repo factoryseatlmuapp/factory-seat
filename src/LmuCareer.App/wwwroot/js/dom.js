@@ -49,8 +49,8 @@ export function stepper(text, onChange, { canDown = true, canUp = true } = {}) {
  * adds a tick box in front, for ticking a setting off once it's done; untickable: true leaves the
  * box's space empty, to line up with rows that have one.
  */
-export function setting(label, value, { hint, big, tick, untickable } = {}) {
-  const row = h("div", { class: "setting" + (tick || untickable ? " tickable" : "") + (tick?.on ? " ticked" : "") });
+export function setting(label, value, { hint, big, tick, untickable, stacked } = {}) {
+  const row = h("div", { class: "setting" + (tick || untickable ? " tickable" : "") + (tick?.on ? " ticked" : "") + (stacked ? " stacked" : "") });
   if (untickable) put(row, h("span"));
   const box = tick ? h("button", { class: "tick" + (tick.on ? " on" : ""), title: tick.title, "aria-pressed": String(!!tick.on),
     onclick: () => {

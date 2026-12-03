@@ -47,18 +47,21 @@ export async function openSettings() {
     const volume = Math.round(s.soundVolume * 10);
 
     put(clear(body),
-      h("div", { class: "rows-title" }, t("Display")),
+      h("div", { class: "rows-title" }, t("Language")),
       h("div", { class: "rows" },
-        setting(t("Language"), h("div", { class: "row", style: { gap: "8px" } },
+        setting(null, h("div", { class: "row", style: { gap: "8px" } },
           h("button", { class: "btn ghost small", title: t("Opens a GitHub form in your browser"),
             onclick: () => window.open("https://github.com/factoryseatlmuapp/factory-seat/issues/new?template=translation.yml") }, t("Suggest a fix")),
           h("button", { class: "btn ghost small", title: t("Fixes and new languages go in this folder"), onclick: () => attempt(call("openLocales")) }, t("Open folder")),
           languagePicker()),
-          { hint: t("Translations are made by players. Spot a mistake? You can fix it yourself.") }),
+          { hint: t("Translations are made by players. Spot a mistake? You can fix it yourself."), stacked: true }),
         state.locale.problems.length
           ? h("div", { class: "notice bad", style: { margin: "6px 0" } }, h("b", {}, t("Couldn't read a translation file")),
             state.locale.problems.map((p) => h("div", { class: "faint", style: { fontSize: "12px" } }, p)))
-          : null,
+          : null),
+
+      h("div", { class: "rows-title" }, t("Display")),
+      h("div", { class: "rows" },
         setting(t("Theme"), h("div", { class: "pills" },
           [["system", t("Match Windows")], ["dark", t("Dark")], ["light", t("Light")]].map(([id, label]) =>
             h("button", { class: "pill" + (s.theme === id ? " active" : ""), onclick: () => save({ theme: id }) }, label)))),

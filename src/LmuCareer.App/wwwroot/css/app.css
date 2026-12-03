@@ -227,6 +227,9 @@ h1, h2, h3 { font-family: "Barlow Condensed", var(--cjk); text-transform: upperc
 .setting { display: grid; grid-template-columns: 1fr auto; align-items: center; min-height: 36px;
   border-bottom: 1px solid var(--border-soft); padding: 4px 2px; gap: 16px; }
 .setting.tickable { grid-template-columns: 20px 1fr auto; }
+/* A row whose controls are too wide to share a line with its hint: they go on a line of their own. */
+.setting.stacked { grid-template-columns: 1fr; row-gap: 8px; padding-bottom: 10px; }
+.setting.stacked .value { justify-content: flex-start; flex-wrap: wrap; }
 .setting.ticked .label, .setting.ticked .value { opacity: 0.55; }
 .tick { width: 20px; height: 20px; padding: 0; border: 1px solid var(--border); border-radius: 3px; background: transparent;
   color: #fff; font: 700 13px/1 "Segoe UI", system-ui, sans-serif; display: grid; place-items: center; }
