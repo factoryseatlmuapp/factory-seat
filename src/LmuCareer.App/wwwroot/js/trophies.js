@@ -11,6 +11,7 @@ export const TRACKS = {
   Interlagos_2024: ["interlagos", "Interlagos"], Qatar_2024: ["qatar", "Qatar"], Silverstone_2025: ["silverstone", "Silverstone"],
   PaulRicard_2025: ["paulricard", "Paul Ricard"], Barcelona_2025: ["barcelona", "Barcelona"], Daytona_2026: ["daytona", "Daytona"],
   LagunaSeca_2026: ["laguna", "Laguna Seca"], RoadAtlanta_2026: ["roadatlanta", "Road Atlanta"], LongBeach_2026: ["longbeach", "Long Beach"],
+  Indianapolis_2026: ["indianapolis", "Indianapolis"], WatkinsGlen_2026: ["watkinsglen", "Watkins Glen"],
 };
 
 export const CLASS_LABEL = { Hyper: "HYPERCAR", LMP2: "LMP2", LMP3: "LMP3", GT3: "GT3", GTE: "GTE" };

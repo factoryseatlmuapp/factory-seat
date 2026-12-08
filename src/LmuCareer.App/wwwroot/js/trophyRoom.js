@@ -421,6 +421,53 @@ export async function openTrophyRoom({ rooms, careerId, tracks, carName }) {
         const frond = shadowed(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.045, 6), M.green)); frond.scale.set(1, 1, 1); g.add(frond);
       }
     },
+    // Indianapolis: the yard of bricks across the front of the base, the pagoda behind the cup
+    indianapolis(g, top) {
+      const brick = new THREE.BoxGeometry(0.2, 0.05, 0.12);
+      [1.06, 1.22, 1.38].forEach((z, row) => {
+        const half = Math.sqrt(1.68 ** 2 - z ** 2) - 0.12;
+        // every other row offset half a brick, as they're laid
+        for (let x = -half + (row % 2) * 0.11; x <= half; x += 0.22) {
+          const b = shadowed(new THREE.Mesh(brick, M.clay)); b.position.set(x, 0.205, z); g.add(b);
+        }
+      });
+      const pagoda = new THREE.Group(); pagoda.position.set(-1.05, 0.18, -0.75); g.add(pagoda);
+      let y = 0;
+      for (const [w, hgt] of [[0.62, 0.5], [0.52, 0.42], [0.42, 0.36], [0.32, 0.3]]) {
+        const body = shadowed(new THREE.Mesh(new THREE.BoxGeometry(w, hgt, w * 0.8), M.white)); body.position.y = y + hgt / 2; pagoda.add(body);
+        const roof = shadowed(new THREE.Mesh(new THREE.BoxGeometry(w + 0.2, 0.05, w * 0.8 + 0.2), M.lacquer)); roof.position.y = y + hgt + 0.025; pagoda.add(roof);
+        y += hgt + 0.05;
+      }
+      const mast = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.45, 8), M.silver)); mast.position.y = y + 0.22; pagoda.add(mast);
+      g.add(cup(M.gold, top));
+    },
+    // Watkins Glen: the gorge it's named after, a waterfall under a stone arch, autumn trees across from it
+    watkinsglen(g, top) {
+      g.add(cup(M.gold, top));
+      const H = 1.9, x0 = 1.22, z0 = -0.6;
+      const shale = new THREE.MeshStandardMaterial({ color: 0x5b5f66, roughness: 0.9, flatShading: true });
+      const water = new THREE.MeshPhysicalMaterial({ color: 0xa9dcf4, roughness: 0.15, clearcoat: 1, emissive: 0x2a6f99, emissiveIntensity: 0.25 });
+      for (const side of [-1, 1]) {
+        // flattened, staggered boulders read as the gorge's layered shale
+        for (let i = 0; i < 7; i++) {
+          const rock = shadowed(new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), shale));
+          rock.scale.set(1.15 + ((i * 3) % 4) * 0.1, 0.62, 1.1); rock.rotation.y = i * 1.3;
+          rock.position.set(x0 + side * (0.3 + ((i * 5) % 3) * 0.035), 0.24 + i * (H / 7), z0); g.add(rock);
+        }
+      }
+      const falls = new THREE.Mesh(new THREE.BoxGeometry(0.16, H - 0.25, 0.03), water); falls.position.set(x0, 0.2 + (H - 0.25) / 2, z0 + 0.06); g.add(falls);
+      const pool = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.02, 32), water); pool.position.set(x0, 0.2, z0 + 0.3); pool.scale.z = 0.7; g.add(pool);
+      const arch = shadowed(new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.055, 12, 32, Math.PI), shale)); arch.position.set(x0, 0.18 + H - 0.2, z0 + 0.12); g.add(arch);
+      const deck = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.07, 0.24), shale)); deck.position.set(x0, 0.18 + H, z0 + 0.12); g.add(deck);
+      const leaves = [0xd9661f, 0xb5321c, 0xe0a21e].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.7, flatShading: true }));
+      [[-1.2, -0.5, 1, 0], [-0.85, -0.95, 0.8, 1], [-1.4, 0.1, 0.7, 2]].forEach(([x, z, s, k]) => {
+        const tree = new THREE.Group(); tree.position.set(x, 0.18, z); tree.scale.setScalar(s); g.add(tree);
+        const trunk = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.7, 8), M.clay)); trunk.position.y = 0.35; tree.add(trunk);
+        for (const [dx, dy, r] of [[0, 0.95, 0.36], [0.2, 0.8, 0.26], [-0.18, 0.84, 0.28]]) {
+          const crown = shadowed(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), leaves[k])); crown.position.set(dx, dy, 0); tree.add(crown);
+        }
+      });
+    },
   };
 
   function buildTrophy(track, wins) {
