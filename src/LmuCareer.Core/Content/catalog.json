@@ -384,6 +384,8 @@
     { "id": "spa-24", "name": "Spa 24 Hours", "series": "library", "month": 6, "startTime": "16:30", "hours": 24, "folder": "Spa_2023", "layout": "layoutSpaEnd" },
     { "id": "long-beach", "name": "Long Beach Grand Prix", "series": "library", "month": 4, "startTime": "14:00", "hours": 1.67, "folder": "LongBeach_2026", "layout": "layoutLongBeach", "imsa": true },
     { "id": "laguna-seca", "name": "Monterey Sports Car Championship", "series": "library", "month": 5, "startTime": "13:00", "hours": 2.67, "folder": "LagunaSeca_2026", "layout": "layoutLaguna", "imsa": true },
+    { "id": "watkins-glen-6", "name": "Six Hours of The Glen", "series": "library", "month": 6, "startTime": "12:10", "hours": 6, "folder": "WatkinsGlen_2026", "layout": "layoutWatkinsGlen", "imsa": true },
+    { "id": "indianapolis-imsa", "name": "Battle on the Bricks", "series": "library", "month": 9, "startTime": "15:10", "hours": 2.67, "folder": "Indianapolis_2026", "layout": "layoutIndianapolis_RC", "imsa": true },
     { "id": "cota-imsa", "name": "COTA SportsCar Showdown", "series": "imsa", "month": 8, "startTime": "13:00", "hours": 2.67, "folder": "CotAWEC_2024", "layout": "layoutCota", "imsa": true },
     { "id": "silverstone-6", "name": "Silverstone 6 Hours", "series": "library", "month": 4, "startTime": "12:00", "hours": 6, "folder": "Silverstone_2025", "layout": "layoutWEC" }
   ]

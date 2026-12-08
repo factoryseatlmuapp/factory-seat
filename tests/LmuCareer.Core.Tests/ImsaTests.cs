@@ -16,10 +16,10 @@ public class ImsaTests
     }
 
     [Fact]
-    public void Owning_everything_gives_six_imsa_rounds_in_calendar_order()
+    public void Owning_everything_gives_eight_imsa_rounds_in_calendar_order()
     {
         var rounds = Imsa.Calendar(Catalog, "GT3", DriverRating.Silver, AllPacks);
-        Assert.Equal(["daytona-24", "sebring-12", "long-beach", "laguna-seca", "cota-imsa", "petit-le-mans"], rounds.Select(r => r.EventId));
+        Assert.Equal(["daytona-24", "sebring-12", "long-beach", "laguna-seca", "watkins-glen-6", "cota-imsa", "indianapolis-imsa", "petit-le-mans"], rounds.Select(r => r.EventId));
         Assert.All(rounds, r => Assert.Equal(Imsa.Id, r.SeriesId));
     }
 
@@ -30,10 +30,20 @@ public class ImsaTests
     }
 
     [Fact]
+    public void Track_pack_3_rounds_need_track_pack_3_ticked()
+    {
+        var withoutPack3 = AllPacks.Where(p => p != "us-3").ToArray();
+        Assert.Equal(["daytona-24", "sebring-12", "long-beach", "laguna-seca", "cota-imsa", "petit-le-mans"],
+            Imsa.Calendar(Catalog, "GT3", DriverRating.Silver, withoutPack3).Select(r => r.EventId));
+        Assert.Equal(["sebring-12", "watkins-glen-6", "indianapolis-imsa"], Imsa.Calendar(Catalog, "GT3", DriverRating.Silver, ["us-3"]).Select(r => r.EventId));
+    }
+
+    [Fact]
     public void Lmp2_races_only_the_endurance_rounds()
     {
+        // Indianapolis went back to a 2h40 sprint in 2026: GTP and GTD only.
         var rounds = Imsa.Calendar(Catalog, "LMP2", DriverRating.Silver, AllPacks);
-        Assert.Equal(["daytona-24", "sebring-12", "petit-le-mans"], rounds.Select(r => r.EventId));
+        Assert.Equal(["daytona-24", "sebring-12", "watkins-glen-6", "petit-le-mans"], rounds.Select(r => r.EventId));
     }
 
     [Fact]
@@ -68,8 +78,8 @@ public class ImsaTests
             Imsa.Calendar(Catalog, "GT3", DriverRating.Silver, AllPacks), Catalog);
 
         Assert.Equal(wec, season.ChampionshipRounds.Count());
-        Assert.Equal(6, season.SeriesRounds(Imsa.Id).Count());
-        Assert.Equal(Enumerable.Range(1, wec + 6), season.Rounds.Select(r => r.Number));
+        Assert.Equal(8, season.SeriesRounds(Imsa.Id).Count());
+        Assert.Equal(Enumerable.Range(1, wec + 8), season.Rounds.Select(r => r.Number));
         var months = season.Rounds.Select(r => Catalog.Event(r.EventId)!.Month).ToList();
         Assert.Equal(months.OrderBy(m => m), months);
         Assert.Equal("daytona-24", season.Rounds[0].EventId);
@@ -149,7 +159,7 @@ public class ImsaTests
         var imsa = Assert.Single(next.Series);
         Assert.Equal("Team WRT", imsa.Contract!.TeamName);
         Assert.Equal("BMW_M4_LMGT3_2023", imsa.Car.Folder);
-        Assert.Equal(6, next.SeriesRounds(Imsa.Id).Count());
+        Assert.Equal(8, next.SeriesRounds(Imsa.Id).Count());
         Assert.False(next.IsFinished);
     }
 

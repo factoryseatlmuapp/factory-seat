@@ -12,7 +12,7 @@
 - Settings: Language has its own section at the top, and its buttons no longer squeeze the description into a thin column.
 - Hungarian: four spelling fixes. Thanks to NegÆntropie.
 - **The opening animation has sound:** a real Aston Martin Valkyrie flying past, with the lap finishing as it goes by. It follows the Settings volume and mute; a click or key still skips it.
-- **Indianapolis and Watkins Glen** (LMU 1.5's US Track Pack 3) are in the calendar for custom events: Indianapolis's road course, and Watkins Glen's full and short courses, named the way LMU's layout list names them ("Default", "Short Circuit"), each with its track map.
+- **Indianapolis and Watkins Glen** (LMU 1.5's US Track Pack 3) are in. IMSA seasons get two more rounds: the Six Hours of The Glen in June (LMP2 races it too, like the real series) and the Battle on the Bricks at Indianapolis in September (a 2h40 sprint, GTP and GTD only). They join only when US Track Pack 3 is ticked in your packs, and only from the next season you build. Both tracks, including Watkins Glen's short course, are there for custom events, named the way LMU's layout list names them ("Default", "Short Circuit"), each with its track map.
 - **The NASCAR Garage 56 Camaro isn't part of careers.** It's a one-off with a class of its own, and LMU's AI can't drive it, so there are no rival Camaros to race and every result would be a class win by default. Drive it in LMU as much as you like; Factory Seat leaves it out. A one-off special for it may come later, but don't expect one soon.
 
 ## 1.5.0 "White Flag"

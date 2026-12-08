@@ -18,7 +18,7 @@ public static class Imsa
 
     public static bool RacesIn(string carClass) => carClass is "Hyper" or "GT3" or "LMP2";
 
-    /// <summary>LMP2 races only IMSA's endurance rounds (Daytona, Sebring, Petit Le Mans), like the real series.</summary>
+    /// <summary>LMP2 races only IMSA's endurance rounds (Daytona, Sebring, Watkins Glen, Petit Le Mans), like the real series.</summary>
     public const double EnduranceHours = 6;
 
     public static bool Runs(string carClass, EventInfo e) => carClass != "LMP2" || e.Hours >= EnduranceHours;
