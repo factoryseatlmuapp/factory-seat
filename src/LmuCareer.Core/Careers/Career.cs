@@ -582,12 +582,22 @@ public sealed class Season
     [JsonIgnore]
     public bool IsFinished => Rounds.Count > 0 && NextRound is null;
 
-    /// <summary>The standings of one championship: the season's own for an empty id.</summary>
-    public IReadOnlyList<ClassStandings> Standings(string seriesId = "") =>
-        Scoring.Standings.Build(SeriesRounds(seriesId)
+    /// <summary>
+    /// The standings of one championship: the season's own for an empty id. 1.5.1: the player's
+    /// results all count for the career car's team. LMU writes the team of whichever livery was
+    /// raced, so a round counted in another team's livery (or any livery in the other championship)
+    /// gave that team the player's points and win in the teams' table.
+    /// </summary>
+    public IReadOnlyList<ClassStandings> Standings(string seriesId = "")
+    {
+        var team = (seriesId.Length == 0 ? Car : Series.FirstOrDefault(s => s.Id == seriesId)?.Car ?? Car).TeamName;
+        return Scoring.Standings.Build(SeriesRounds(seriesId)
             .Where(r => r.State == RoundState.Completed && r.Result is not null)
-            .Select(r => r.Result!.Entries)
+            .Select(r => team.Length == 0 ? r.Result!.Entries : r.Result!.Entries
+                .Select(e => e.Entry.IsPlayer && e.Entry.TeamName != team ? e with { Entry = e.Entry with { TeamName = team } } : e)
+                .ToList())
             .ToList());
+    }
 }
 
 public sealed class Career

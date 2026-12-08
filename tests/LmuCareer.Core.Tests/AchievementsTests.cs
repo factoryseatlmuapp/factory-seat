@@ -241,3 +241,24 @@ public class SeasonRecapTests
         Assert.DoesNotContain(SeasonRecap.For(older, 1, rooms).NewRecords, r => r.Id == "wins-in-a-season");
     }
 }
+
+public class TeamStandingsTests
+{
+    [Fact]
+    public void A_win_in_another_teams_livery_counts_for_the_career_team()
+    {
+        // Reported 12/3: a round counted in DKR Engineering's livery gave DKR the player's win and
+        // points in the teams' table (LMU writes the livery's team), while the drivers' table was right.
+        var home = ProgressionTests.Counted(1, playerRank: 1);
+        var away = ProgressionTests.Counted(2, playerRank: 1);
+        away.Result!.Entries = [.. away.Result.Entries.Select(e => e.Entry.IsPlayer ? e with { Entry = e.Entry with { TeamName = "DKR Engineering" } } : e)];
+        var season = new Season { Number = 1, Car = new CareerCar("Lexus RCF LMGT3", "GT3", "69", "Sample Racing"), Rounds = [home, away] };
+
+        var teams = season.Standings().Single().Teams;
+
+        Assert.DoesNotContain(teams, t => t.TeamName == "DKR Engineering");
+        var mine = teams.Single(t => t.TeamName == "Sample Racing");
+        Assert.Equal(2, mine.Wins);
+        Assert.Equal(season.Standings().Single().Drivers.Single(d => d.IsPlayer).Points, mine.Points);
+    }
+}
