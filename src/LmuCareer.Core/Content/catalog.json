@@ -70,7 +70,13 @@
       "lmuNames": { "layoutRoadAtlanta": "Default" } },
     { "folder": "LongBeach_2026", "name": "Streets of Long Beach", "location": "Long Beach, California", "country": "US", "lengthKm": 3.167, "pack": "us-2",
       "layouts": { "layoutLongBeach": "Street circuit" },
-      "lmuNames": { "layoutLongBeach": "Default" } }
+      "lmuNames": { "layoutLongBeach": "Default" } },
+    { "folder": "Indianapolis_2026", "name": "Indianapolis Motor Speedway", "location": "Speedway, Indiana", "country": "US", "lengthKm": 3.925, "pack": "us-3",
+      "layouts": { "layoutIndianapolis_RC": "Road course" },
+      "lmuNames": { "layoutIndianapolis_RC": "Default" } },
+    { "folder": "WatkinsGlen_2026", "name": "Watkins Glen International", "location": "Watkins Glen, New York", "country": "US", "lengthKm": 5.552, "pack": "us-3",
+      "layouts": { "layoutWatkinsGlen": "Full course", "layoutWatkinsGlenShort": "Short course" },
+      "lmuNames": { "layoutWatkinsGlen": "Default", "layoutWatkinsGlenShort": "Short Circuit" } }
   ],
 
   "cars": [

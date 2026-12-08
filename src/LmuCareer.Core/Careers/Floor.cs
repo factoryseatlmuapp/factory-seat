@@ -52,6 +52,8 @@ public static class Floor
             "monza" => 0.25,
             "sebring" => 0.25,
             "roadatlanta" => 0.25,
+            "watkinsglen" => 0.25,
+            "indianapolis" => 0.20,
             "cotawec" => 0.20,
             "daytona" => 0.15,
             "paulricard" => 0.15,

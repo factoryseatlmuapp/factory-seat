@@ -88,6 +88,8 @@ public static class Weather
         "monza" => 28,
         "sebring" => 27,
         "roadatlanta" => 25,
+        "watkinsglen" => 24,
+        "indianapolis" => 27,
         "cotawec" => 30,
         "daytona" => 21,
         "paulricard" => 24,

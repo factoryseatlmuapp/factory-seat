@@ -241,4 +241,18 @@ public class ContentTests
         Assert.Equal(3, round.FuelMultiplier);
         Assert.Equal(stints, round.Stints);
     }
+
+    [Theory]
+    // TrackData exactly as LMU 1.5 wrote it in offline races on Dec 8 (US Track Pack 3).
+    [InlineData(@"H:\SteamLibrary\steamapps\common\Le Mans Ultimate\Installed\Locations\Indianapolis_2026\1.01\layoutIndianapolis_RC.mas", "Road course")]
+    [InlineData(@"H:\SteamLibrary\steamapps\common\Le Mans Ultimate\Installed\Locations\WatkinsGlen_2026\1.01\layoutWatkinsGlen.mas", "Full course")]
+    [InlineData(@"H:\SteamLibrary\steamapps\common\Le Mans Ultimate\Installed\Locations\WatkinsGlen_2026\1.01\layoutWatkinsGlenShort.mas", "Short course")]
+    public void Track_pack_3_results_find_their_layout(string trackData, string layoutName)
+    {
+        var session = new ResultsXml { TrackData = trackData }.Car("A", player: true).Parse();
+        var track = Catalog.Track(session.TrackFolder);
+        Assert.NotNull(track);
+        Assert.Equal("us-3", track!.Pack);
+        Assert.Equal(layoutName, track.Layouts[session.LayoutFile]);
+    }
 }

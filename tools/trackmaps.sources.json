@@ -23,6 +23,9 @@
     "Barcelona_2025/layoutELMS": 284540,
     "Daytona_2026/layoutDaytona": 5254136,
     "LagunaSeca_2026/layoutLaguna": 21195763,
-    "RoadAtlanta_2026/layoutRoadAtlanta": [9292566, 1360423185, 1360423184]
+    "RoadAtlanta_2026/layoutRoadAtlanta": [9292566, 1360423185, 1360423184],
+    "Indianapolis_2026/layoutIndianapolis_RC": 20573734,
+    "WatkinsGlen_2026/layoutWatkinsGlen": 4872324,
+    "WatkinsGlen_2026/layoutWatkinsGlenShort": 4872326
   }
 }
