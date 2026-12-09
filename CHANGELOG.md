@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.2
+
+- **Fixed: nothing could be clicked after the opening animation.** When the Valkyrie fly-by played, the animation ended but stayed over the app, invisible, and took every click. Thanks to Countdow for the quick report. (#36)
+
 ## 1.5.1
 
 - **Random weather.** Pick it for a career (when you make it, or any time on the Career tab): **Simplified** rolls each session dry or wet; **Complete** gives a sky and a temperature for each of the five parts LMU splits a session into, in your LMU units (°F or °C). It rains as often as it really does there: Spa and Fuji often, Qatar and Bahrain almost never. Set it in LMU's weather editor; when the race comes in, Factory Seat reads LMU's weather (the weekend's save, or the track's weather file) and checks dry against wet, part by part. A miss is a note after the race, never a lost race. On New Game+, a wet round rains all race long. Factory Seat still only reads LMU's files: now the weather files and Settings.JSON too. Thanks to carbdaymau for the idea. (#31)

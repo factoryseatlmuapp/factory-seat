@@ -59,8 +59,9 @@
         done = true;
         removeEventListener("keydown", finish);
         intro.classList.add("out");
-        if (fly) fly.gain.setTargetAtTime(0, fly.ctx.currentTime, 0.12);   // skipped: fade the sound out with the picture
         setTimeout(() => intro.remove(), 450);
+        // Skipped: fade the sound out with the picture. Nothing here may stop the intro going away (#36).
+        try { if (fly) fly.gain.gain.setTargetAtTime(0, fly.ctx.currentTime, 0.12); } catch {}
       };
       addEventListener("keydown", finish);
       intro.addEventListener("pointerdown", finish);

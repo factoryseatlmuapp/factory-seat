@@ -358,7 +358,8 @@ select.input { padding: 6px 8px; }
     radial-gradient(ellipse 55% 70% at 78% 18%, var(--glow-red), transparent 70%),
     radial-gradient(ellipse 60% 70% at 18% 100%, var(--glow-blue), transparent 70%),
     var(--bg); }
-.intro.out { opacity: 0; transition: opacity 450ms ease-out; }
+/* A fading intro never takes clicks meant for the app under it (#36). */
+.intro.out { opacity: 0; transition: opacity 450ms ease-out; pointer-events: none; }
 .intro .stripe-top { transform: translate(-100%, -100%); }
 .intro .stripe-bottom { transform: translate(100%, 100%); }
 .intro.play .stripe-top, .intro.play .stripe-bottom { animation: intro-home 460ms cubic-bezier(.2,.8,.2,1) 1250ms forwards; }
