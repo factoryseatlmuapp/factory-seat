@@ -616,6 +616,9 @@ public sealed class Career
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
     public Guid Id { get; set; } = Guid.NewGuid();
     public CareerKind Kind { get; set; }
+
+    /// <summary>The driver a Factory Seat career races as; an LMU career keeps its driver inside the career.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Guid? DriverId { get; set; }
     public string Name { get; set; } = "";
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset LastPlayedAt { get; set; }
