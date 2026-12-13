@@ -45,6 +45,7 @@ export async function careersView(view) {
         h("h3", {}, c.name),
         h("div", { class: "spacer" }),
         c.newGamePlus ? h("span", { class: "ngp-chip" }, t("NG+")) : null,
+        c.kind === "FactorySeat" ? h("span", { class: "ngp-chip" }, t("Factory Seat")) : null,
         c.retired ? h("span", { class: "faint" }, c.retiredNoSeat ? t("Retired, no seat") : t("Retired")) : null,
         chip(c.carClass)),
       h("div", { class: "muted", style: { marginTop: "4px" } },

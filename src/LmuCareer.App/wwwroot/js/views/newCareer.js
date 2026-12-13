@@ -41,7 +41,14 @@ export async function newCareerView(view) {
   const hall = await call("hallOfFame").catch(() => ({ entries: [], headStarts: [] }));
   const latest = [...hall.entries].sort((a, b) => b.retiredAt.localeCompare(a.retiredAt))[0];
 
+  const carryChoices = await call("carryOverChoices").catch(() => []);
+
   const draft = {
+    // lmu (an LMU career) or factorySeat (2.0: a driver who climbs the tier ladder).
+    kind: "lmu",
+    // Factory Seat: how soon the next tier's teams call, and an LMU career whose driver carries over.
+    pace: "ProperCareer",
+    carryFrom: null,
     name: "",
     driverName: "",
     nationality: state.defaultNationality ?? "",
@@ -71,15 +78,36 @@ export async function newCareerView(view) {
 
   const owns = (pack) => pack === null || pack === "base" || draft.ownedPacks.includes(pack);
 
-  // Only a career has a path to pick.
-  const tabs = () => ALL_TABS.filter((x) => x.id !== "path" || draft.mode === "career");
-  const startClasses = () => START_CLASSES[draft.mode === "career" ? draft.path : draft.mode];
+  const factorySeat = () => draft.kind === "factorySeat";
+  // Only an LMU career has a path to pick: Factory Seat's road is the tier ladder.
+  const tabs = () => ALL_TABS.filter((x) => x.id !== "path" || (draft.mode === "career" && !factorySeat()));
+  // A new Factory Seat driver starts at the bottom of the ladder LMU can race (LMP3 until the
+  // RaceRoom Junior series land); a carried-over driver can start where they left off.
+  const startClasses = () => factorySeat()
+    ? (draft.carryFrom ? ["GT3", "LMP3", "LMP2", "Hyper"] : ["LMP3"])
+    : START_CLASSES[draft.mode === "career" ? draft.path : draft.mode];
 
   function show(next) {
     tab = next;
     setChrome({ crumb: t("New career"), back: "#/careers", tabs: tabs().map((x) => ({ ...x, label: t(x.label) })), active: tab, onTab: show });
     clear(view);
     ({ driver, content, path, car, season })[tab]();
+  }
+
+  function setKind(kind) {
+    draft.kind = kind;
+    if (kind === "factorySeat") { draft.mode = "career"; draft.newGamePlus = false; }
+    else draft.carryFrom = null;
+    if (!startClasses().includes(draft.carClass)) { draft.carClass = startClasses()[0]; draft.rounds = null; }
+    redraw();
+  }
+
+  function setCarryFrom(id) {
+    draft.carryFrom = id || null;
+    const from = carryChoices.find((c) => c.id === draft.carryFrom);
+    if (from && startClasses().includes(from.carClass)) { draft.carClass = from.carClass; draft.rounds = null; }
+    if (!startClasses().includes(draft.carClass)) { draft.carClass = startClasses()[0]; draft.rounds = null; }
+    redraw();
   }
 
   function setMode(mode) {
@@ -116,10 +144,11 @@ export async function newCareerView(view) {
           h("h1", { class: "hero-title" }, t("New career")),
           h("div", { class: "hero-facts" }, t("You start as a Silver-rated rookie. Results earn you better seats.")))),
       h("div", { class: "card stack", style: { maxWidth: "720px" } },
+        kindField(),
         h("div", { class: "field" }, h("label", {}, t("Career name")), name),
         h("div", { class: "field" }, h("label", {}, t("Your driver name in LMU")), driverName,
           h("small", { class: "faint" }, t("Optional. Shown in the standings; races are matched by your car, not your name."))),
-        h("div", { class: "field" }, h("label", {}, t("How you want to play")),
+        factorySeat() ? factorySeatFields() : h("div", { class: "field" }, h("label", {}, t("How you want to play")),
           h("div", { class: "grid-3" },
             [["career", t("Career"), t("Climb to Hypercar by the GT or the prototype road: reputation, loyalty, team offers, sponsors, test days and the press.")],
               ["gte", t("GTE Classic"), t("The 2023 WEC in LMGTE: start in a privateer Am seat and earn a factory Pro drive. A career that stays in GTE.")],
@@ -140,7 +169,7 @@ export async function newCareerView(view) {
             onclick: () => { draft.lineups = value; redraw(); },
           }, h("h3", {}, t(title)), h("div", { class: "faint", style: { marginTop: "6px" } }, t(text))))),
           h("small", { class: "faint" }, t("You can change it later on the Career tab."))),
-        draft.mode === "championship" || !hall.entries.length ? null : newGamePlusField(),
+        draft.mode === "championship" || factorySeat() || !hall.entries.length ? null : newGamePlusField(),
         // Nationality only picks local sponsors, which a championship-only career doesn't have.
         draft.mode === "championship" ? null : h("div", { class: "field" }, h("label", {}, t("Nationality")),
           countryPicker(draft.nationality, (code) => { draft.nationality = code; }),
@@ -150,6 +179,37 @@ export async function newCareerView(view) {
   }
 
   /** New Game+: the floor, the head starts the Hall of Fame has unlocked, and the career it follows. */
+  function kindField() {
+    return h("div", { class: "field" }, h("label", {}, t("Which career")),
+      h("div", { class: "grid-2" },
+        [["lmu", t("LMU career"), t("The career you know: LMU's championships, from your first seat to Hypercar.")],
+          ["factorySeat", t("Factory Seat (alpha)"), t("One driver, one record, climbing a four-tier ladder across sims. An early test: for now it starts in LMP3 and races in LMU only.")]]
+          .map(([value, title, text]) => h("div", {
+            class: "card quiet clickable" + (draft.kind === value ? " selected" : ""),
+            onclick: () => setKind(value),
+          }, h("h3", {}, title), h("div", { class: "faint", style: { marginTop: "6px" } }, text)))));
+  }
+
+  function factorySeatFields() {
+    return [
+      h("div", { class: "field" }, h("label", {}, t("Pace")),
+        h("div", { class: "grid-3" },
+          [["QuickClimb", t("Quick climb"), t("Teams from the next tier call sooner.")],
+            ["ProperCareer", t("Proper career"), t("A few seasons in each tier before you move up.")],
+            ["LongRoad", t("Long road"), t("More seasons in each tier. The slowest climb, the longest record.")]]
+            .map(([value, title, text]) => h("div", {
+              class: "card quiet clickable" + (draft.pace === value ? " selected" : ""),
+              onclick: () => { draft.pace = value; redraw(); },
+            }, h("h3", {}, title), h("div", { class: "faint", style: { marginTop: "6px" } }, text))))),
+      !carryChoices.length ? null : h("div", { class: "field" }, h("label", {}, t("Driver")),
+        h("select", { class: "input", onchange: (e) => setCarryFrom(e.target.value) },
+          h("option", { value: "", selected: !draft.carryFrom }, t("A new driver")),
+          carryChoices.map((c) => h("option", { value: c.id, selected: c.id === draft.carryFrom },
+            t("{name}'s driver ({class}, reputation {rep})", { name: c.name, class: c.carClass, rep: c.reputation })))),
+        h("small", { class: "faint" }, t("Carrying a driver over copies their name and reputation into Factory Seat, once. The LMU career stays as it is."))),
+    ];
+  }
+
   function newGamePlusField() {
     const legacy = hall.entries.find((e) => e.careerId === draft.legacy) ?? latest;
     const toggle = (id) => {
@@ -197,7 +257,7 @@ export async function newCareerView(view) {
         h("b", {}, t("Why the app can't check this itself")),
         h("div", {}, t("LMU installs every pack's files whether you own it or not, so they're all on your PC either way. If you pick a track or car you don't own, you won't be able to run that round and your career can't move past it."))),
       h("div", { style: { maxWidth: "820px" } }, packChecklist(cat, draft.ownedPacks, change)),
-      footer(next(draft.mode === "career" ? "path" : "car")));
+      footer(next(draft.mode === "career" && !factorySeat() ? "path" : "car")));
   }
 
   // ---------- Path ----------
@@ -254,7 +314,11 @@ export async function newCareerView(view) {
         h("div", { class: "hero-mark" }, t("Car")),
         h("div", {},
           h("h1", { class: "hero-title" }, t("Your first seat")),
-          h("div", { class: "hero-facts" }, draft.mode === "gte"
+          h("div", { class: "hero-facts" }, factorySeat()
+            ? (draft.carryFrom
+              ? t("Your driver starts where they left off. Teams in another kind of racing rate their reputation at half.")
+              : t("For now a new Factory Seat driver starts in LMP3. The Junior series, in RaceRoom (free), come in a later test."))
+            : draft.mode === "gte"
             ? t("GTE Classic starts in a privateer Am seat. Results and reputation bring the factory Pro teams.")
             : draft.mode === "career" && draft.path === "prototype"
               ? t("The prototype road starts in LMP3. Want to start higher? LMP2 or Hypercar work too.")
@@ -341,6 +405,9 @@ export async function newCareerView(view) {
       carNumber: tryouts() ? "" : draft.carNumber,
       teamName: tryouts() ? "" : draft.teamName,
       tryouts: tryouts(),
+      kind: factorySeat() ? "factorySeat" : "lmu",
+      pace: draft.pace,
+      carryFrom: factorySeat() ? draft.carryFrom : null,
       rounds,
       newGamePlus: draft.newGamePlus && draft.mode !== "championship" ? { headStarts: draft.headStarts, legacy: draft.legacy } : null,
     }));

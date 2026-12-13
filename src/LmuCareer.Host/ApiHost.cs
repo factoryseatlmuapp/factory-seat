@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using LmuCareer.Core;
 using LmuCareer.Core.Careers;
 using LmuCareer.Core.Content;
+using LmuCareer.Core.Drivers;
 using Microsoft.Win32;
 
 namespace LmuCareer.Host;
@@ -28,6 +29,9 @@ public sealed class ApiHost
     private readonly CareerStore _store = new(CareerStore.DefaultRoot);
     private readonly HallOfFame _hall = new(CareerStore.DefaultRoot);
     private readonly ContentCatalog _catalog = ContentCatalog.Default;
+    // Made on first use: an LMU-only player never gets a drivers folder.
+    private DriverStore? _drivers;
+    private DriverStore Drivers => _drivers ??= new(CareerStore.DefaultRoot);
     private readonly ResultsWatcher _watcher;
     // 1.5: a companion app asking, by file, to start the race weekend (see OnStartRequested).
     private readonly ResultsWatcher _requests;
@@ -209,6 +213,7 @@ public sealed class ApiHost
         "importCareer" => ImportCareer(),
         "armRound" => Change(args, c => Arm(StillRacing(c))),
         "retireCareer" => RetireCareer(args),
+        "carryOverChoices" => CarryOverChoices(),
         "hallOfFame" => new { entries = _hall.Entries(), headStarts = HeadStarts.Unlocked(_hall.Entries()) },
         "disarmRound" => Change(args, c => RoundFlow.Disarm(c.CurrentSeason.ArmedRound ?? throw new InvalidOperationException("No round is armed."))),
         "setRoundLength" => Change(args, c => RoundFlow.SetLength(c.CurrentSeason, OptInt(args, "minutes"), OptInt(args, "fuel"))),
@@ -567,12 +572,48 @@ public sealed class ApiHost
             },
         };
         if (career.CurrentSeason.Rounds.Count == 0) throw new PlayerError("The season needs at least one round.");
-        if (args.TryGetProperty("newGamePlus", out var ngp) && ngp.ValueKind == JsonValueKind.Object) StartNewGamePlus(career, ngp);
+        var driver = args.TryGetProperty("kind", out var kind) && kind.GetString() == "factorySeat" ? StartFactorySeat(career, args, now) : null;
+        if (driver is null && args.TryGetProperty("newGamePlus", out var ngp) && ngp.ValueKind == JsonValueKind.Object) StartNewGamePlus(career, ngp);
         // A class with too few teams to try out for keeps the team the player picked.
         if (args.TryGetProperty("tryouts", out var tryouts) && tryouts.ValueKind == JsonValueKind.True) RookieTryouts.Plan(career, _catalog, _install);
 
+        // The driver's file first: saving the career fills in its record.
+        if (driver is not null) Drivers.Save(driver);
         _store.Save(career);
         return new { id = career.Id };
+    }
+
+    /// <summary>
+    /// Makes the new career a Factory Seat one: a new driver, or a copy of an LMU career's driver
+    /// (once per LMU career). It's a full career with the tier ladder for a road.
+    /// </summary>
+    private Driver StartFactorySeat(Career career, JsonElement args, DateTimeOffset now)
+    {
+        if (career.ChampionshipOnly || career.GteClassic) throw new PlayerError("A Factory Seat career is a full career.");
+        Driver driver;
+        if (args.TryGetProperty("carryFrom", out var from) && Guid.TryParse(from.GetString(), out var lmuId))
+        {
+            if (Drivers.List().Any(d => d.CarriedFrom == lmuId)) throw new PlayerError("That career's driver has already been carried over.");
+            driver = DriverSync.CarryOver(_store.Load(lmuId).Career, TierLadder.Default, _catalog, now);
+        }
+        else
+        {
+            driver = new Driver { Name = career.DriverName, Nationality = career.Nationality, Year = now.Year, CreatedAt = now };
+        }
+        driver.Pace = args.TryGetProperty("pace", out var pace) && Enum.TryParse<Pace>(pace.GetString(), out var p) ? p : Pace.ProperCareer;
+        career.Path = null;
+        FactorySeatRules.Begin(career, driver, TierLadder.Default, _catalog);
+        return driver;
+    }
+
+    /// <summary>The LMU careers whose driver can still start a Factory Seat career.</summary>
+    private object CarryOverChoices()
+    {
+        var carried = Drivers.List().Select(d => d.CarriedFrom).OfType<Guid>().ToHashSet();
+        return _store.List()
+            .Where(c => c.Kind == CareerKind.LmuCareer && !c.ChampionshipOnly && !carried.Contains(c.Id))
+            .Select(c => new { c.Id, c.Name, c.CarClass, c.Reputation })
+            .ToList();
     }
 
     /// <summary>
@@ -843,7 +884,8 @@ public sealed class ApiHost
     private object EndSeason(JsonElement args)
     {
         var career = Load(args);
-        if (Progression.EndSeason(career, _catalog, _install)) _store.Save(career);
+        var pace = career.DriverId is { } driverId ? Drivers.Load(driverId)?.Pace : null;
+        if (Progression.EndSeason(career, _catalog, _install, pace: pace)) _store.Save(career);
         return CareerView(career);
     }
 

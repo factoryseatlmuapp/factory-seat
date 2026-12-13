@@ -17,7 +17,9 @@ public sealed record CareerSummary(
     decimal Reputation = 0,
     bool NewGamePlus = false,
     bool Retired = false,
-    bool RetiredNoSeat = false);
+    bool RetiredNoSeat = false,
+    CareerKind Kind = CareerKind.LmuCareer,
+    bool ChampionshipOnly = false);
 
 public sealed record LoadedCareer(Career Career, bool RecoveredFromBackup);
 
@@ -177,7 +179,9 @@ public sealed class CareerStore
         c.Reputation,
         c.IsNewGamePlus,
         c.RetiredAt is not null,
-        c.RetiredNoSeat);
+        c.RetiredNoSeat,
+        c.Kind,
+        c.ChampionshipOnly);
 
     private string PathFor(Guid id) => Path.Combine(_careersDir, id.ToString("N") + Extension);
 

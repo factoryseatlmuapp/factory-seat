@@ -65,6 +65,8 @@ GROUPS = [
     ("Sponsorship.cs", "Sponsors"),
     ("TestDays.cs", "Test days"),
     ("RookieTryouts.cs", "Test days"),
+    ("FactorySeatRules.cs", "Factory Seat"),
+    ("DriverSync.cs", "Factory Seat"),
     ("NewGamePlus.cs", "New Game+"),
     ("Rivals.cs", "Press and interviews"),
     ("Loyalty.cs", "Season review"),

@@ -12,10 +12,9 @@ public sealed class DriverStore
     public DriverStore(string root)
     {
         _dir = Path.Combine(root, "drivers");
-        Directory.CreateDirectory(_dir);
     }
 
-    public IReadOnlyList<Driver> List() =>
+    public IReadOnlyList<Driver> List() => !Directory.Exists(_dir) ? [] :
         Directory.EnumerateFiles(_dir, "*" + Extension).Select(TryRead).OfType<Driver>().OrderBy(d => d.Name).ToList();
 
     /// <summary>Null when neither the file nor any backup can be read; the careers can rebuild it.</summary>
@@ -23,6 +22,7 @@ public sealed class DriverStore
 
     public void Save(Driver driver)
     {
+        Directory.CreateDirectory(_dir);
         driver.SchemaVersion = Driver.CurrentSchemaVersion;
         driver.Record.Sort((a, b) => (a.Year, a.Season, a.Round).CompareTo((b.Year, b.Season, b.Round)));
         SaveFile.WriteWithBackups(PathFor(driver.Id), JsonSerializer.Serialize(driver, SaveFile.Json));
