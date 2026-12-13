@@ -105,6 +105,14 @@ public class RookieTryoutTests
     }
 
     [Fact]
+    public void The_seat_from_tryouts_cant_be_swapped_for_another_car()
+    {
+        var career = NewCareer();
+        var other = Catalog.Cars.First(c => c.Class == "GT3" && c.Folder != career.CurrentSeason.Car.Folder);
+        Assert.Throws<PlayerError>(() => CareerActions.ChangeCar(career, other));
+    }
+
+    [Fact]
     public void A_career_without_tryouts_saves_nothing_new()
     {
         var career = ProgressionTests.CareerWith(0, "GT3", new Round { Number = 1 });

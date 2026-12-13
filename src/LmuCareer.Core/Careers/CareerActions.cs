@@ -156,7 +156,7 @@ public static class CareerActions
     public static void ChangeCar(Career career, CarInfo car)
     {
         var season = career.CurrentSeason;
-        if (career.PastSeasons.Count > 0)
+        if (career.PastSeasons.Count > 0 || season.Tryouts is not null)
             throw new PlayerError("The car comes with your seat; a different car means a different offer next season.");
         if (season.Rounds.Any(r => r.State == RoundState.Completed))
             throw new PlayerError("The season has started; the car is set until next season.");

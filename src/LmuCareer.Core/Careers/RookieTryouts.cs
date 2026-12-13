@@ -28,8 +28,7 @@ public static class RookieTryouts
 
         var rounds = seats.Select(s =>
         {
-            var round = TestDays.NewRound(catalog, venue, s.Car, s.Team.Name, carClass, s.Team.Tier, s.Team.Numbers, career.Rating,
-                Phrase.Of("a rookie tryout"));
+            var round = TestDays.NewRound(catalog, venue, s.Car, s.Team.Name, carClass, s.Team.Tier, s.Team.Numbers, career.Rating, null);
             round.EventName = $"{round.EventName.Replace(" test", "")} tryout: {s.Team.Name}";
             round.Test!.Tryout = true;
             return round;

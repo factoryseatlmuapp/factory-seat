@@ -272,6 +272,13 @@ export async function careerView(view, id, tab) {
 
   function carStrip() {
     const car = season().car;
+    // Until the tryouts settle, the seat on file is only the backmarker's fallback.
+    if (season().tryouts === "Pending") return h("div", { class: "car-strip" },
+      h("span", { class: "lmu-path" }, t("Your car")),
+      chip(car.carClass),
+      h("span", { class: "muted" }, t("Your tryouts decide your team, car and number")),
+      h("div", { class: "spacer" }),
+      h("span", { class: "faint" }, t("Reputation {n}", { n: Math.round(data.career.reputation) })));
     const canChange = canChangeCar();
     return h("div", { class: "car-strip" },
       data.career.retiredAt ? h("span", { class: "faint" }, t("Retired")) : null,
@@ -299,7 +306,7 @@ export async function careerView(view, id, tab) {
 
   // Only the first season's car can change, before its first round counts; after that the car comes with the seat.
   function canChangeCar() {
-    return data.career.pastSeasons.length === 0 && !season().rounds.some((r) => r.state === "Completed");
+    return data.career.pastSeasons.length === 0 && !season().tryouts && !season().rounds.some((r) => r.state === "Completed");
   }
 
   /** Before the first round counts, the car can still be swapped for another in the same class. */
@@ -580,7 +587,7 @@ export async function careerView(view, id, tab) {
 
     put(view,
       h("div", { class: "hero" },
-        h("div", { class: "hero-mark" }, t("Test day")),
+        h("div", { class: "hero-mark" }, test.tryout ? t("Tryout") : t("Test day")),
         h("div", {},
           h("h1", { class: "hero-title" }, test.teamName),
           h("div", { class: "hero-sub" }, round.trackCourse),
@@ -590,8 +597,11 @@ export async function careerView(view, id, tab) {
       inboxStrip(),
       h("div", { class: "notice info", style: { marginBottom: "24px" } },
         h("b", {}, t("They want to see what you can do")), " ", chip(test.carClass),
-        test.reasonText || test.reason ? h("div", {}, t("{reason} caught their eye.", { reason: capitalize(saved(test.reasonText, test.reason)) })) : null,
-        test.offerId
+        !test.tryout && (test.reasonText || test.reason) ? h("div", {}, t("{reason} caught their eye.", { reason: capitalize(saved(test.reasonText, test.reason)) })) : null,
+        test.tryout
+          ? h("div", {}, t("Run at least {n} laps in practice in their car, with AI in the session. Get within {share}% of the fastest AI lap in class to impress them. Once every tryout is done, the best team you impressed signs you for season 1.",
+            { n: test.minLaps, share }))
+          : test.offerId
           ? h("div", {}, t("They've offered you a seat for next season. Run at least {n} laps in practice in their car, with AI in the session. Get within {share}% of the fastest AI lap in class and they'll improve the offer a step. Fall short and the offer stands as it is.",
             { n: test.minLaps, share }))
           : h("div", {}, t("Run at least {n} laps in practice in their car, with AI in the session. Get within {share}% of the fastest AI lap in class and they'll call when the season's over. Fall short and nothing's lost.",
@@ -613,7 +623,7 @@ export async function careerView(view, id, tab) {
             setting(lmu("Qualifying"), t("Not needed"), {}),
             setting(lmu("Race"), t("Not needed"), {}))),
         h("div", {},
-          h("div", { class: "section-title" }, t("Test day")),
+          h("div", { class: "section-title" }, test.tryout ? t("Tryout") : t("Test day")),
           weekendPanel(round, isArmed),
           practice ? h("div", { class: "card quiet", style: { marginTop: "16px" } },
             h("div", { class: "rows" },
