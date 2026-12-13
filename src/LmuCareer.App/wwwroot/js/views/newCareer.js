@@ -53,6 +53,8 @@ export async function newCareerView(view) {
     carFolder: null,
     carNumber: "",
     teamName: "",
+    // 2.0: season 1 starts with tryouts for a front-runner, a midfield team and a backmarker instead of a picked team.
+    tryouts: false,
     // [{ spec: { eventId } | { custom: {...} }, round }]
     rounds: null,
     seasonFor: null,
@@ -266,7 +268,9 @@ export async function newCareerView(view) {
             onclick: () => pickClass(c.id),
           }, h("b", {}, chip(c.id).textContent), h("small", {}, c.label));
         })),
-      h("div", { class: "grid-3" },
+      tryoutField(),
+      // The tryouts bring their own car and number, so the pickers only matter for a career that picks its team.
+      tryouts() ? null : h("div", { class: "grid-3" },
         cars.map((c) => {
           const owned = owns(c.pack);
           return h("div", {
@@ -279,13 +283,28 @@ export async function newCareerView(view) {
               owned ? (c.carTypes.length ? c.carTypes.join(" / ") : t("LMU's name for it is learned on your first race"))
                 : t("Needs {pack}", { pack: cat.packs.find((p) => p.id === c.pack)?.name ?? t("a DLC pack") })));
         })),
-      h("div", { class: "grid-2", style: { marginTop: "24px", maxWidth: "820px" } },
+      tryouts() ? null : h("div", { class: "grid-2", style: { marginTop: "24px", maxWidth: "820px" } },
         h("div", { class: "field" }, h("label", {}, t("Car number (optional)")), number,
           h("small", { class: "faint" },
             t("Have a custom team in Race Control? Enter its number. Racing a real team's livery? Leave it blank: your first race tells the app which number and team you drive for."))),
         h("div", { class: "field" }, h("label", {}, t("Team name (optional)")), team,
           h("small", { class: "faint" }, t("Comes from LMU's results either way; this only fills it in early.")))),
       footer(next("season")));
+  }
+
+  const tryouts = () => draft.mode === "career" && draft.tryouts;
+
+  /** Pick a team yourself or try out for one; only a career has teams to try out for. */
+  function tryoutField() {
+    if (draft.mode !== "career") return null;
+    const pick = (value) => { draft.tryouts = value; show("car"); };
+    return h("div", { class: "grid-2", style: { marginBottom: "18px", maxWidth: "820px" } },
+      [[false, t("Pick your team"), t("Choose your car below. Your first race tells the app which team and number you drive for.")],
+        [true, t("Try out for a seat"), t("Before the season, three teams in this class test you at one track: a front-runner, a midfield team and a backmarker. The best team you impress signs you, with their car and number. Impress none and the backmarker still gives you a chance.")]]
+        .map(([value, title, text]) => h("div", {
+          class: "card quiet clickable" + (draft.tryouts === value ? " selected" : ""),
+          onclick: () => pick(value),
+        }, h("h3", {}, title), h("div", { class: "faint", style: { marginTop: "6px" } }, text))));
   }
 
   // ---------- Season ----------
@@ -319,8 +338,9 @@ export async function newCareerView(view) {
       lineups: draft.mode === "career" ? draft.lineups : "Open",
       carClass: draft.carClass,
       carFolder: draft.carFolder,
-      carNumber: draft.carNumber,
-      teamName: draft.teamName,
+      carNumber: tryouts() ? "" : draft.carNumber,
+      teamName: tryouts() ? "" : draft.teamName,
+      tryouts: tryouts(),
       rounds,
       newGamePlus: draft.newGamePlus && draft.mode !== "championship" ? { headStarts: draft.headStarts, legacy: draft.legacy } : null,
     }));

@@ -64,6 +64,7 @@ GROUPS = [
     ("Preparation.cs", "Before the race (what's at stake)"),
     ("Sponsorship.cs", "Sponsors"),
     ("TestDays.cs", "Test days"),
+    ("RookieTryouts.cs", "Test days"),
     ("NewGamePlus.cs", "New Game+"),
     ("Rivals.cs", "Press and interviews"),
     ("Loyalty.cs", "Season review"),
