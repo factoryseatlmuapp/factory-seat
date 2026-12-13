@@ -1,5 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using LmuCareer.Core.Content;
+using LmuCareer.Core.Drivers;
 
 namespace LmuCareer.Core.Careers;
 
@@ -86,6 +88,17 @@ public sealed class CareerStore
         foreach (var file in ClaimedFiles(career))
             claims.TryAdd(file, career.Id);
         WriteClaims(claims);
+
+        // The driver's file follows every save of their career, so the two never disagree.
+        if (career.DriverId is { } driverId)
+        {
+            var drivers = new DriverStore(Root);
+            if (drivers.Load(driverId) is { } driver)
+            {
+                DriverSync.Update(driver, career, TierLadder.Default, ContentCatalog.Default);
+                drivers.Save(driver);
+            }
+        }
     }
 
     public void Rename(Guid id, string name)
