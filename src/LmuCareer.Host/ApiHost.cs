@@ -787,6 +787,8 @@ public sealed class ApiHost
         // 1.5.1: the briefing's temperatures in LMU's own units.
         fahrenheit = _install is not null && WeatherProof.Fahrenheit(_install.SettingsFile) == true,
         atLastResort = Retirement.AtLastResort(career),
+        // 2.0: which LMP2 calendar the next season's builder starts on.
+        suggestFullWec = FactorySeatRules.SuggestFullWec(career, LmuLadder.Lmp2, TierLadder.Default, _catalog),
         achievements = new
         {
             all = Achievements.All,

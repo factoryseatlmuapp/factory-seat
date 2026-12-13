@@ -14,12 +14,19 @@ public static class FactorySeatTuning
     /// <summary>The share of reputation from one discipline that another discipline gives credit for.</summary>
     public const decimal CrossDisciplineShare = 0.5m;
 
-    public static int MinimumSeasons(Pace pace) => pace switch
+    /// <summary>
+    /// Different series a tier holds the driver for before the next tier calls. A quick climb isn't
+    /// held at all; the slower paces see more of what each tier has.
+    /// </summary>
+    public static int HeldSeries(Pace pace) => pace switch
     {
-        Pace.QuickClimb => 4,
-        Pace.LongRoad => 8,
-        _ => 6,
+        Pace.QuickClimb => 0,
+        Pace.LongRoad => 3,
+        _ => 2,
     };
+
+    /// <summary>Reputation the top tier asks for on every pace: its seats go to proven drivers, not just quick ones.</summary>
+    public const decimal TopTierReputation = 60;
 }
 
 /// <summary>One counted session, as the trophy room and achievements read it across careers and sims.</summary>

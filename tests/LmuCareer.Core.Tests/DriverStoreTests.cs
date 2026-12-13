@@ -98,11 +98,4 @@ public sealed class DriverStoreTests : IDisposable
         Assert.Null(_store.Load(driver.Id));
         Assert.Empty(Directory.EnumerateFiles(Path.Combine(_root, "drivers")));
     }
-
-    [Theory]
-    [InlineData(Pace.QuickClimb, 4)]
-    [InlineData(Pace.ProperCareer, 6)]
-    [InlineData(Pace.LongRoad, 8)]
-    public void Pace_sets_the_hidden_minimum_seasons(Pace pace, int seasons) =>
-        Assert.Equal(seasons, FactorySeatTuning.MinimumSeasons(pace));
 }

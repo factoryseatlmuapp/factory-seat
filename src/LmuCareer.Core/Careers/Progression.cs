@@ -134,9 +134,17 @@ public static class Progression
         career.Rating = RatingFor(career.Reputation);
         Loyalties.AfterSeason(career, catalog);
         MidSeason.CloseSeason(career);
-        career.Offers = MakeOffers(career, catalog, install, new Random(seed ?? Seed(career))).ToList();
         if (career.Kind == CareerKind.FactorySeat)
-            career.Offers = FactorySeatRules.Filter(career, career.Offers, pace ?? Drivers.Pace.ProperCareer, TierLadder.Default, catalog);
+        {
+            var stepUp = FactorySeatRules.StepUp(career, pace ?? Drivers.Pace.ProperCareer, TierLadder.Default, catalog,
+                c => catalog.Cars.Any(car => car.Class == c && CanOffer(car, career, install)));
+            career.Offers = FactorySeatRules.Filter(career,
+                MakeOffers(career, catalog, install, new Random(seed ?? Seed(career)), stepUp?.CarClass ?? ""), stepUp, TierLadder.Default, catalog);
+        }
+        else
+        {
+            career.Offers = MakeOffers(career, catalog, install, new Random(seed ?? Seed(career))).ToList();
+        }
         AddImsa(career, catalog, install, new Random((seed ?? Seed(career)) ^ 0x1A5A));
         return true;
     }
@@ -414,7 +422,11 @@ public static class Progression
     /// season went well enough, other teams in the class (better ones as reputation grows), and
     /// seats a step up the ladder once reputation clears the next class's bar.
     /// </summary>
-    public static IReadOnlyList<TeamOffer> MakeOffers(Career career, ContentCatalog catalog, LmuInstall? install, Random random)
+    /// <param name="stepUp">
+    /// A Factory Seat career's step up, decided by its ladder: the class the next tier calls from, or
+    /// empty for none. Null for an LMU career, whose reputation decides.
+    /// </param>
+    public static IReadOnlyList<TeamOffer> MakeOffers(Career career, ContentCatalog catalog, LmuInstall? install, Random random, string? stepUp = null)
     {
         var season = career.CurrentSeason;
         var review = season.Review ?? throw new InvalidOperationException("Review the season first.");
@@ -512,6 +524,11 @@ public static class Progression
         var next = career.GteClassic ? null : NextClass(currentClass, c => catalog.Cars.Any(car => car.Class == c && CanOffer(car, career, install)), career.Path);
         var promoted = next is not null && reputation >= Threshold(next)
             && (next != LmuLadder.Hyper || StrongPrototypeSeasons(career) >= PrototypeSeasonsForHypercar);
+        if (stepUp is not null)
+        {
+            next = stepUp.Length > 0 ? stepUp : null;
+            promoted = next is not null;
+        }
 
         // Teams that noticed a big result this season make their offer first.
         var ladderIndex = Ladder.ToList().IndexOf(Ladder.Contains(currentClass) ? currentClass : LmuLadder.Gt3);

@@ -10,7 +10,7 @@ import { t } from "../i18n.js";
 
 export async function nextSeasonView(view, id, offerId) {
   const cat = await catalog();
-  const { career } = await call("getCareer", { id });
+  const { career, suggestFullWec } = await call("getCareer", { id });
   if (offerId === "free" && career.championshipOnly) return freeSeason(view, id, career, cat);
   const offer = career.offers.find((o) => o.id === offerId);
   if (!offer) return go(`#/career/${id}/briefing`);
@@ -30,7 +30,8 @@ export async function nextSeasonView(view, id, offerId) {
     cat,
     carClass: offer.carClass,
     ownedPacks: career.ownedContent,
-    draft: {},
+    // A 2.0 driver who has raced the ELMS starts on the WEC, the tier's other LMP2 series.
+    draft: { fullWec: suggestFullWec },
     mark: t("Season {number}", { number }),
     intro,
     confirmLabel: t("Start season {number}", { number }),

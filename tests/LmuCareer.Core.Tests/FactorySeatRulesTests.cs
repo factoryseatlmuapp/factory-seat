@@ -8,91 +8,129 @@ public class FactorySeatRulesTests
 {
     private static readonly ContentCatalog Catalog = ContentCatalog.Default;
     private static readonly TierLadder Ladder = TierLadder.Default;
+    private const string Elms = "barcelona-4";
+    private const string Wec = "spa-6";
 
-    private static Career Lmp3(int seasons)
+    /// <summary>A 2.0 career whose season just ended with the player finishing every race in <paramref name="rank"/>.</summary>
+    private static Career Finished(string carClass, decimal reputation, int rank, string eventId, params (string Class, string EventId)[] past)
     {
-        var career = ProgressionTests.CareerWith(30, "LMP3", new Round { Number = 1, EventId = "barcelona-4" });
+        var rounds = Enumerable.Range(1, 6).Select(n => ProgressionTests.Counted(n, rank, carClass)).ToArray();
+        foreach (var r in rounds) r.EventId = eventId;
+        var career = ProgressionTests.CareerWith(reputation, carClass, rounds);
         career.Kind = CareerKind.FactorySeat;
-        for (var n = 1; n < seasons; n++)
+        foreach (var (pastClass, pastEvent) in past)
         {
-            career.PastSeasons.Add(new Season { Number = n, Car = career.CurrentSeason.Car, Rounds = [new Round { Number = 1, EventId = "barcelona-4" }] });
-            career.CurrentSeason.Number = n + 1;
+            career.PastSeasons.Add(new Season
+            {
+                Number = career.PastSeasons.Count + 1,
+                Car = new CareerCar("Oreca 07", pastClass, "69", "Sample Racing"),
+                Rounds = [new Round { Number = 1, EventId = pastEvent }],
+            });
         }
+        career.CurrentSeason.Number = past.Length + 1;
         return career;
     }
 
-    private static TeamOffer Offer(OfferKind kind, string carClass) => new() { Id = carClass + kind, Kind = kind, CarClass = carClass, TeamName = "T " + carClass };
-
-    private static readonly TeamOffer[] AllKinds =
-    [
-        Offer(OfferKind.ReSign, "LMP3"),
-        Offer(OfferKind.Move, "LMP3"),
-        Offer(OfferKind.Promotion, "LMP2"),
-        Offer(OfferKind.Move, "GT3"),
-        Offer(OfferKind.Promotion, "Hyper"),
-    ];
+    private static IEnumerable<string> Classes(Career career, Pace pace)
+    {
+        Progression.EndSeason(career, Catalog, install: null, seed: 1, pace: pace);
+        return career.Offers.Select(o => o.CarClass).Distinct();
+    }
 
     [Theory]
-    [InlineData(Pace.QuickClimb, 1)]
-    [InlineData(Pace.ProperCareer, 2)]
-    [InlineData(Pace.LongRoad, 3)]
-    public void Pace_shares_the_hidden_minimum_out_over_three_steps(Pace pace, int seasons) =>
-        Assert.Equal(seasons, FactorySeatRules.SeasonsPerTier(pace));
-
-    [Fact]
-    public void A_first_LMP3_season_on_a_proper_career_keeps_the_driver_in_LMP3()
+    [InlineData(Pace.QuickClimb)]
+    [InlineData(Pace.ProperCareer)]
+    [InlineData(Pace.LongRoad)]
+    public void An_LMP3_season_that_meets_the_target_brings_an_LMP2_call_on_any_pace(Pace pace)
     {
-        var kept = FactorySeatRules.Filter(Lmp3(1), AllKinds, Pace.ProperCareer, Ladder, Catalog);
-        Assert.Equal(["LMP3", "LMP3"], kept.Select(o => o.CarClass));
+        // LMP3 is one series in LMU, so no pace can hold the driver there for another run of it.
+        var classes = Classes(Finished("LMP3", 0, 1, Elms), pace);
+        Assert.Contains("LMP2", classes);
     }
 
     [Fact]
-    public void After_enough_seasons_the_tier_above_calls_but_only_in_the_same_discipline()
+    public void The_step_up_comes_from_results_not_a_reputation_total()
     {
-        var kept = FactorySeatRules.Filter(Lmp3(2), AllKinds, Pace.ProperCareer, Ladder, Catalog);
-        // GT3 is a tier up in another discipline, Hypercar two tiers up: neither calls an LMP3 driver.
-        Assert.Equal(["LMP3", "LMP3", "LMP2"], kept.Select(o => o.CarClass));
+        var career = Finished("LMP3", 0, 1, Elms);
+        Progression.EndSeason(career, Catalog, install: null, seed: 1, pace: Pace.QuickClimb);
+        Assert.True(career.Reputation < LmuLadder.Threshold("LMP2"));
+        Assert.Contains(career.Offers, o => o.Kind == OfferKind.Promotion && o.CarClass == "LMP2");
     }
 
     [Fact]
-    public void A_quick_climb_steps_up_after_one_season()
+    public void Missing_the_target_keeps_the_driver_in_their_tier()
     {
-        var kept = FactorySeatRules.Filter(Lmp3(1), AllKinds, Pace.QuickClimb, Ladder, Catalog);
-        Assert.Contains(kept, o => o.CarClass == "LMP2");
+        var classes = Classes(Finished("LMP3", 0, 10, Elms), Pace.QuickClimb);
+        Assert.DoesNotContain("LMP2", classes);
     }
 
     [Fact]
-    public void Seasons_in_the_tier_count_only_the_current_run()
+    public void A_proper_career_races_both_LMP2_series_before_Hypercar_calls()
     {
-        var career = Lmp3(3);
-        career.PastSeasons[0].Car = new CareerCar("Oreca 07", "LMP2", "", "");
-        Assert.Equal(2, FactorySeatRules.SeasonsInTier(career, Tier.Mid, Ladder, Catalog));
+        Assert.DoesNotContain("Hyper", Classes(Finished("LMP2", 80, 1, Elms), Pace.ProperCareer));
+        Assert.Contains("Hyper", Classes(Finished("LMP2", 80, 1, Wec, ("LMP2", Elms)), Pace.ProperCareer));
+    }
+
+    [Fact]
+    public void A_season_repeating_a_series_doesnt_count_as_a_new_one()
+    {
+        Assert.DoesNotContain("Hyper", Classes(Finished("LMP2", 80, 1, Elms, ("LMP2", Elms)), Pace.ProperCareer));
+    }
+
+    [Fact]
+    public void The_long_road_never_asks_for_more_series_than_the_tier_has()
+    {
+        Assert.Contains("Hyper", Classes(Finished("LMP2", 80, 1, Wec, ("LMP2", Elms)), Pace.LongRoad));
+    }
+
+    [Fact]
+    public void A_quick_climb_still_needs_the_top_tiers_reputation()
+    {
+        Assert.DoesNotContain("Hyper", Classes(Finished("LMP2", 20, 1, Elms), Pace.QuickClimb));
+        Assert.Contains("Hyper", Classes(Finished("LMP2", 80, 1, Elms), Pace.QuickClimb));
+    }
+
+    [Fact]
+    public void Nothing_calls_from_two_tiers_up_or_from_a_higher_tier_in_another_discipline()
+    {
+        // A big reputation opens LMU's Hypercar doors from any class; the 2.0 ladder doesn't.
+        var classes = Classes(Finished("LMP3", 90, 1, Elms), Pace.QuickClimb).ToList();
+        Assert.DoesNotContain("Hyper", classes);
+        Assert.DoesNotContain("GT3", classes);
     }
 
     [Fact]
     public void An_LMP2_driver_can_cross_to_GT3_at_the_same_tier()
     {
-        var career = ProgressionTests.CareerWith(45, "LMP2", new Round { Number = 1, EventId = "barcelona-4" });
-        var kept = FactorySeatRules.Filter(career, [Offer(OfferKind.Move, "GT3"), Offer(OfferKind.Promotion, "Hyper")], Pace.ProperCareer, Ladder, Catalog);
+        var career = Finished("LMP2", 45, 1, Elms);
+        var kept = FactorySeatRules.Filter(career,
+            [new TeamOffer { Id = "a", Kind = OfferKind.Move, CarClass = "GT3" }, new TeamOffer { Id = "b", Kind = OfferKind.Promotion, CarClass = "Hyper" }],
+            stepUp: null, Ladder, Catalog);
         Assert.Equal(["GT3"], kept.Select(o => o.CarClass));
     }
 
     [Fact]
     public void The_LMP2_series_follows_its_rounds_championship()
     {
-        var elms = ProgressionTests.CareerWith(40, "LMP2", new Round { Number = 1, EventId = "barcelona-4" }).CurrentSeason;
-        var wec = ProgressionTests.CareerWith(40, "LMP2", new Round { Number = 1, EventId = "spa-6" }).CurrentSeason;
-        Assert.Equal("lmu-elms-lmp2", FactorySeatRules.SeriesOf(elms, Ladder, Catalog)!.Id);
-        Assert.Equal("lmu-wec-lmp2", FactorySeatRules.SeriesOf(wec, Ladder, Catalog)!.Id);
+        Assert.Equal("lmu-elms-lmp2", FactorySeatRules.SeriesOf(Finished("LMP2", 40, 1, Elms).CurrentSeason, Ladder, Catalog)!.Id);
+        Assert.Equal("lmu-wec-lmp2", FactorySeatRules.SeriesOf(Finished("LMP2", 40, 1, Wec).CurrentSeason, Ladder, Catalog)!.Id);
+    }
+
+    [Fact]
+    public void After_the_ELMS_the_next_LMP2_season_starts_on_the_WEC()
+    {
+        Assert.True(FactorySeatRules.SuggestFullWec(Finished("LMP2", 40, 1, Elms), "LMP2", Ladder, Catalog));
+        Assert.False(FactorySeatRules.SuggestFullWec(Finished("LMP2", 40, 1, Wec, ("LMP2", Elms)), "LMP2", Ladder, Catalog));
+        Assert.False(FactorySeatRules.SuggestFullWec(Finished("LMP3", 40, 1, Elms), "LMP2", Ladder, Catalog));
     }
 
     [Fact]
     public void An_LMU_career_season_end_is_untouched()
     {
         var lmu = ProgressionTests.CareerWith(0, "GT3", ProgressionTests.Season(8, _ => 1));
-        var fs = ProgressionTests.CareerWith(0, "GT3", ProgressionTests.Season(8, _ => 1));
+        var withPace = ProgressionTests.CareerWith(0, "GT3", ProgressionTests.Season(8, _ => 1));
         Progression.EndSeason(lmu, Catalog, install: null, seed: 1);
-        Progression.EndSeason(fs, Catalog, install: null, seed: 1, pace: Pace.LongRoad);
-        Assert.Equal(lmu.Offers.Select(o => (o.TeamName, o.CarClass)), fs.Offers.Select(o => (o.TeamName, o.CarClass)));
+        Progression.EndSeason(withPace, Catalog, install: null, seed: 1, pace: Pace.LongRoad);
+        Assert.Equal(lmu.Offers.Select(o => (o.TeamName, o.CarClass)), withPace.Offers.Select(o => (o.TeamName, o.CarClass)));
     }
 }

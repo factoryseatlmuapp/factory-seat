@@ -4,17 +4,14 @@ using LmuCareer.Core.Drivers;
 namespace LmuCareer.Core.Careers;
 
 /// <summary>
-/// What a Factory Seat career adds to the shared season engine: seats follow the four-tier ladder,
-/// and a step up a tier waits for a hidden number of seasons in the tier below. The engine still
-/// makes the offers; these rules only take away the ones that don't fit.
+/// What a Factory Seat career adds to the shared season engine. Results decide the step up a tier,
+/// not a reputation total: meet the team's target and the next tier calls. The slower paces hold a
+/// driver in a tier until they've raced its different series, but never make them repeat one, and
+/// the top tier still asks for a proven reputation. Reputation picks which teams call.
 /// </summary>
 public static class FactorySeatRules
 {
-    /// <summary>
-    /// Seasons in a tier before a team from the tier above calls. Three steps from Junior to Expert,
-    /// so the pace's whole-career minimum is shared out over them.
-    /// </summary>
-    public static int SeasonsPerTier(Pace pace) => Math.Max(1, (int)Math.Round(FactorySeatTuning.MinimumSeasons(pace) / 3.0));
+    private static bool Playable(SeriesInfo s) => s.Sim == Sim.Lmu && s.Era == Era.Modern;
 
     /// <summary>The series a season is raced in, from its class and, for LMP2, which championship its rounds come from.</summary>
     public static SeriesInfo? SeriesOf(Season season, TierLadder ladder, ContentCatalog catalog)
@@ -30,9 +27,50 @@ public static class FactorySeatRules
     public static SeriesInfo? SeriesFor(string carClass, TierLadder ladder) =>
         ladder.Series.Where(s => s.Sim == Sim.Lmu && s.CarClass.Equals(carClass, StringComparison.OrdinalIgnoreCase)).OrderBy(s => s.Championship == Championships.Elms ? 0 : 1).FirstOrDefault();
 
-    /// <summary>Seasons in a row, up to and including the current one, raced in this tier.</summary>
-    public static int SeasonsInTier(Career career, Tier tier, TierLadder ladder, ContentCatalog catalog) =>
-        career.PastSeasons.Append(career.CurrentSeason).Reverse().TakeWhile(s => SeriesOf(s, ladder, catalog)?.Tier == tier).Count();
+    /// <summary>The different series of a tier the career has raced, this season included.</summary>
+    public static IReadOnlySet<string> RacedIn(Career career, Tier tier, TierLadder ladder, ContentCatalog catalog) =>
+        career.PastSeasons.Append(career.CurrentSeason)
+            .Select(s => SeriesOf(s, ladder, catalog))
+            .Where(s => s?.Tier == tier)
+            .Select(s => s!.Id)
+            .ToHashSet();
+
+    /// <summary>
+    /// For LMP2's season: race the WEC when the ELMS is done and the WEC isn't, so a held driver
+    /// sees the tier's other series and doesn't repeat one.
+    /// </summary>
+    public static bool SuggestFullWec(Career career, string carClass, TierLadder ladder, ContentCatalog catalog)
+    {
+        if (career.Kind != CareerKind.FactorySeat || !carClass.Equals(LmuLadder.Lmp2, StringComparison.OrdinalIgnoreCase)) return false;
+        var raced = RacedIn(career, Tier.Advanced, ladder, catalog);
+        return raced.Contains("lmu-elms-lmp2") && !raced.Contains("lmu-wec-lmp2");
+    }
+
+    /// <summary>
+    /// Whether the pace still holds the driver in their tier: fewer of its series raced than the pace
+    /// asks for, counting only the ones in their discipline there are to race.
+    /// </summary>
+    public static bool Held(Career career, Pace pace, SeriesInfo current, TierLadder ladder, ContentCatalog catalog)
+    {
+        var there = ladder.Series.Count(s => Playable(s) && s.Tier == current.Tier && s.Discipline == current.Discipline);
+        return RacedIn(career, current.Tier, ladder, catalog).Count < Math.Min(FactorySeatTuning.HeldSeries(pace), there);
+    }
+
+    /// <summary>
+    /// The series a team from the tier above calls from after this season, or null when the season
+    /// doesn't earn a step up: the team's target missed, the pace still holding the driver, no car
+    /// they own up there, or the top tier's reputation not yet reached.
+    /// </summary>
+    public static SeriesInfo? StepUp(Career career, Pace pace, TierLadder ladder, ContentCatalog catalog, Func<string, bool> drivable)
+    {
+        var season = career.CurrentSeason;
+        if (season.Review is not { TargetMet: true }) return null;
+        if (SeriesOf(season, ladder, catalog) is not { } current) return null;
+        var up = ladder.Series.FirstOrDefault(s => Playable(s) && s.Discipline == current.Discipline && s.Tier == current.Tier + 1 && drivable(s.CarClass));
+        if (up is null || Held(career, pace, current, ladder, catalog)) return null;
+        if (up.Tier == Tier.Expert && career.Reputation < FactorySeatTuning.TopTierReputation) return null;
+        return up;
+    }
 
     /// <summary>
     /// Makes a freshly built career a Factory Seat one for this driver. A new driver starts in the
@@ -56,17 +94,18 @@ public static class FactorySeatRules
         career.Rating = Progression.RatingFor(career.Reputation);
     }
 
-    /// <summary>Takes away the offers a Factory Seat career can't get yet. A re-sign always stays: a seat is never forced to change.</summary>
-    public static List<TeamOffer> Filter(Career career, IEnumerable<TeamOffer> offers, Pace pace, TierLadder ladder, ContentCatalog catalog)
+    /// <summary>
+    /// Takes away the offers the ladder doesn't allow: a different discipline only at the same tier
+    /// or below, and the tier above only from the series this season earned. A re-sign always stays.
+    /// </summary>
+    public static List<TeamOffer> Filter(Career career, IEnumerable<TeamOffer> offers, SeriesInfo? stepUp, TierLadder ladder, ContentCatalog catalog)
     {
-        var from = SeriesOf(career.CurrentSeason, ladder, catalog);
-        if (from is null) return offers.ToList();
-        var ready = SeasonsInTier(career, from.Tier, ladder, catalog) >= SeasonsPerTier(pace);
+        if (SeriesOf(career.CurrentSeason, ladder, catalog) is not { } from) return offers.ToList();
         return offers.Where(o =>
         {
             if (o.Kind == OfferKind.ReSign) return true;
-            if (SeriesFor(o.CarClass, ladder) is not { } to) return false;
-            return TierLadder.CanMove(from, to) && (to.Tier <= from.Tier || ready);
+            if (SeriesFor(o.CarClass, ladder) is not { } to || !TierLadder.CanMove(from, to)) return false;
+            return to.Tier <= from.Tier || (stepUp is not null && o.CarClass.Equals(stepUp.CarClass, StringComparison.OrdinalIgnoreCase));
         }).ToList();
     }
 }
