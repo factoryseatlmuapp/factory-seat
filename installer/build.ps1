@@ -1,6 +1,8 @@
 # Builds the release: publishes the single-file exe to publish\, then wraps it in the installer
 # publish\installer\FactorySeat-Setup-<version>.exe. The version comes from Directory.Build.props.
-#   powershell -File installer\build.ps1
+#   powershell -File installer\build.ps1 [-NoScan]
+# Then the installer goes to VirusTotal (tools\vt-scan.ps1); -NoScan skips that for throwaway builds.
+param([switch]$NoScan)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
@@ -25,3 +27,13 @@ if (-not $iscc) { throw 'Inno Setup 6 not found. Install it with: winget install
 if ($LASTEXITCODE -ne 0) { throw 'Installer build failed.' }
 
 Get-ChildItem publish\installer\*.exe | Select-Object Name, @{ n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } }
+
+if (-not $NoScan) {
+  $installer = "publish\installer\FactorySeat-Setup-$version.exe"
+  & powershell -NoProfile -ExecutionPolicy Bypass -File tools\vt-scan.ps1 -Path $installer
+  switch ($LASTEXITCODE) {
+    0 { }
+    1 { Write-Warning 'VirusTotal flagged the installer. Look at the engines above before releasing.' }
+    default { Write-Warning 'The VirusTotal scan did not finish. Run tools\vt-scan.ps1 again before releasing.' }
+  }
+}
