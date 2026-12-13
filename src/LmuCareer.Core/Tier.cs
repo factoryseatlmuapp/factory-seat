@@ -6,5 +6,5 @@ namespace LmuCareer.Core;
 /// </summary>
 public enum Tier { Junior, Mid, Advanced, Expert }
 
-/// <summary>The kind of racing a series is. Reputation is earned per discipline.</summary>
-public enum Discipline { Endurance, OpenWheel, Touring, Gt, Historic }
+/// <summary>The kind of racing a series is; reputation is earned per discipline. Historic is a side world, not a ladder.</summary>
+public enum Discipline { OpenWheel, SportsGt, Touring, Prototype, Historic }

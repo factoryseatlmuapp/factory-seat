@@ -17,7 +17,7 @@ public sealed class DriverStoreTests : IDisposable
     private static RecordLine Line(Guid career, int season, int round, int? position) => new()
     {
         Year = 2026 + season - 1, Sim = Sim.Lmu, SeriesId = "elms-lmp3", Tier = Tier.Mid,
-        Discipline = Discipline.Endurance, EventId = "barcelona", EventName = "4 Hours of Barcelona",
+        Discipline = Discipline.Prototype, EventId = "barcelona", EventName = "4 Hours of Barcelona",
         CareerId = career, Season = season, Round = round, Position = position,
     };
 
@@ -26,7 +26,7 @@ public sealed class DriverStoreTests : IDisposable
     {
         var career = Guid.NewGuid();
         var driver = new Driver { Name = "Doc", BirthYear = 2004, Year = 2026, Pace = Pace.LongRoad };
-        driver.AddReputation(Discipline.Endurance, 12.5m);
+        driver.AddReputation(Discipline.Prototype, 12.5m);
         driver.Write(Line(career, 1, 2, 4));
         driver.Write(Line(career, 1, 1, null));
         _store.Save(driver);
@@ -36,7 +36,7 @@ public sealed class DriverStoreTests : IDisposable
         Assert.Equal("Doc", read.Name);
         Assert.Equal(22, read.Age);
         Assert.Equal(Pace.LongRoad, read.Pace);
-        Assert.Equal(12.5m, read.ReputationIn(Discipline.Endurance));
+        Assert.Equal(12.5m, read.ReputationIn(Discipline.Prototype));
         Assert.Equal([1, 2], read.Record.Select(l => l.Round));
         Assert.Null(read.Record[0].Position);
         Assert.True(File.Exists(Path.Combine(_root, "drivers", driver.Id.ToString("N") + ".driver.json")));
@@ -58,9 +58,9 @@ public sealed class DriverStoreTests : IDisposable
     {
         var driver = new Driver();
         driver.AddReputation(Discipline.OpenWheel, 40);
-        driver.AddReputation(Discipline.Endurance, 5);
+        driver.AddReputation(Discipline.Prototype, 5);
 
-        Assert.Equal(20, driver.ReputationSeenBy(Discipline.Endurance));
+        Assert.Equal(20, driver.ReputationSeenBy(Discipline.Prototype));
         Assert.Equal(40, driver.ReputationSeenBy(Discipline.OpenWheel));
         Assert.Equal(20, driver.ReputationSeenBy(Discipline.Touring));
     }
@@ -69,10 +69,10 @@ public sealed class DriverStoreTests : IDisposable
     public void Reputation_never_goes_below_zero()
     {
         var driver = new Driver();
-        driver.AddReputation(Discipline.Gt, 3);
-        driver.AddReputation(Discipline.Gt, -10);
+        driver.AddReputation(Discipline.SportsGt, 3);
+        driver.AddReputation(Discipline.SportsGt, -10);
 
-        Assert.Equal(0, driver.ReputationIn(Discipline.Gt));
+        Assert.Equal(0, driver.ReputationIn(Discipline.SportsGt));
     }
 
     [Fact]

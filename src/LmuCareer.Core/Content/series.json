@@ -1,0 +1,10 @@
+{
+  "series": [
+    { "id": "lmu-elms-lmp3",   "name": "European Le Mans Series LMP3",  "sim": "Lmu", "tier": "Mid",      "discipline": "Prototype", "carClass": "LMP3",  "championship": "ELMS" },
+    { "id": "lmu-elms-lmp2",   "name": "European Le Mans Series LMP2",  "sim": "Lmu", "tier": "Advanced", "discipline": "Prototype", "carClass": "LMP2",  "championship": "ELMS" },
+    { "id": "lmu-wec-lmp2",    "name": "WEC LMP2",                      "sim": "Lmu", "tier": "Advanced", "discipline": "Prototype", "carClass": "LMP2",  "championship": "WEC" },
+    { "id": "lmu-wec-lmgt3",   "name": "WEC LMGT3",                     "sim": "Lmu", "tier": "Advanced", "discipline": "SportsGt",  "carClass": "GT3",   "championship": "WEC" },
+    { "id": "lmu-wec-hyper",   "name": "WEC Hypercar",                  "sim": "Lmu", "tier": "Expert",   "discipline": "Prototype", "carClass": "Hyper", "championship": "WEC" },
+    { "id": "lmu-wec-gte",     "name": "WEC GTE Pro (classic)",         "sim": "Lmu", "tier": "Expert",   "discipline": "SportsGt",  "carClass": "GTE",   "championship": "WEC", "era": "Historic" }
+  ]
+}
