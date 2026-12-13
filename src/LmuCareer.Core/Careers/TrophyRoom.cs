@@ -110,8 +110,8 @@ public static class TrophyRoom
         Best("loyalty-streak", runs);
 
         // The season the player first raced a Hypercar, for a career that didn't start in one.
-        if (!career.ChampionshipOnly && seasons.Count > 0 && seasons[0].Car.CarClass != "Hyper"
-            && seasons.FirstOrDefault(s => s.Car.CarClass == "Hyper") is { } hyper)
+        if (!career.ChampionshipOnly && seasons.Count > 0 && seasons[0].Car.CarClass != LmuLadder.Hyper
+            && seasons.FirstOrDefault(s => s.Car.CarClass == LmuLadder.Hyper) is { } hyper)
         {
             Best("fastest-to-hypercar", [(hyper.Number, hyper.Number)], lowest: true);
         }
