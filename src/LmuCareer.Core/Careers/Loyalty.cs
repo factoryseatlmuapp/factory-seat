@@ -64,7 +64,7 @@ public static class Loyalties
     };
 
     /// <summary>Classes where loyalty goes to the make; in the rest it goes to the team.</summary>
-    public static bool IsBrandClass(string carClass) => carClass is "GT3" or "GTE" or "Hyper";
+    public static bool IsBrandClass(string carClass) => carClass is LmuLadder.Gt3 or LmuLadder.Gte or LmuLadder.Hyper;
 
     /// <summary>
     /// What a season in this car, for this team, builds loyalty with: the car's make in a brand
@@ -105,7 +105,7 @@ public static class Loyalties
 
     /// <summary>Whether the make or outfit runs a Hypercar: the one a factory driver of theirs can be offered.</summary>
     public static bool HasHypercar(Loyalty loyalty, ContentCatalog catalog) =>
-        catalog.Teams.Any(t => t.Class == "Hyper" && (loyalty.Kind == LoyaltyKind.Brand
+        catalog.Teams.Any(t => t.Class == LmuLadder.Hyper && (loyalty.Kind == LoyaltyKind.Brand
             ? t.Cars.Any(f => catalog.Car(f)?.Brand == loyalty.Id)
             : t.OutfitId == loyalty.Id));
 
