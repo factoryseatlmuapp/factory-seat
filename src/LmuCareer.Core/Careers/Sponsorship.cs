@@ -114,7 +114,7 @@ public static class Sponsorship
 
         var season = career.CurrentSeason;
         var carFolder = catalog.CarByType(season.Car.CarType)?.Folder;
-        var spec = season.Car.CarClass is "LMP2" or "LMP3";
+        var spec = season.Car.CarClass is LmuLadder.Lmp2 or LmuLadder.Lmp3;
         int Weight(SponsorInfo s)
         {
             // Past a rookie, local brands are the small tier: they still call, less often than the big names.
