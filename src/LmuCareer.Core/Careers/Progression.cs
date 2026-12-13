@@ -63,33 +63,18 @@ public static class Progression
     /// <summary>Strong LMP3 or LMP2 seasons a Hypercar team wants to see first.</summary>
     public const int PrototypeSeasonsForHypercar = 2;
 
-    /// <summary>Every class in order, and the road for a career from before 1.3 that hasn't picked a path.</summary>
-    public static readonly IReadOnlyList<string> Ladder = ["GT3", "LMP3", "LMP2", "Hyper"];
+    public static IReadOnlyList<string> Ladder => LmuLadder.Classes;
 
-    public static IReadOnlyList<string> LadderFor(CareerPath? path) => path switch
-    {
-        CareerPath.Gt => ["GT3", "Hyper"],
-        CareerPath.Prototype => ["LMP3", "LMP2", "Hyper"],
-        _ => Ladder,
-    };
+    public static IReadOnlyList<string> LadderFor(CareerPath? path) => LmuLadder.For(path);
 
-    /// <summary>Hypercar through loyalty: a factory driver of a make (or outfit) with a Hypercar gets a seat at this reputation.</summary>
-    public const decimal LoyaltyHypercarAt = 50;
+    public const decimal LoyaltyHypercarAt = LmuLadder.LoyaltyHypercarAt;
 
-    /// <summary>Hypercar on reputation alone, from any class: the tougher road, mostly smaller teams.</summary>
-    public const decimal ReputationHypercarAt = 70;
+    public const decimal ReputationHypercarAt = LmuLadder.ReputationHypercarAt;
 
     /// <summary>A team of a make or outfit the player is loyal to is this many times as likely to call.</summary>
     public const int LoyalWeight = 3;
 
-    /// <summary>Reputation a team in the class looks for before offering a seat.</summary>
-    public static decimal Threshold(string carClass) => carClass switch
-    {
-        "LMP3" => 25,
-        "LMP2" => 40,
-        "Hyper" => 60,
-        _ => 0,
-    };
+    public static decimal Threshold(string carClass) => LmuLadder.Threshold(carClass);
 
     /// <summary>Front-running teams expect a top-three season, midfield teams top six, the rest top ten.</summary>
     public static int TargetFor(int tier) => tier switch
@@ -100,7 +85,7 @@ public static class Progression
     };
 
     /// <summary>The best tier of team in a class that will talk to a driver with this reputation.</summary>
-    public static int BestTier(decimal reputation, string carClass) => carClass == "GTE"
+    public static int BestTier(decimal reputation, string carClass) => carClass == LmuLadder.Gte
         // GTE Classic: the factory (Pro) teams want an established name.
         ? reputation >= GteProAt ? 1 : reputation >= 10 ? 2 : 3
         : (reputation - Threshold(carClass)) switch
@@ -383,7 +368,7 @@ public static class Progression
 
         var season = career.CurrentSeason;
         var reputation = career.Reputation;
-        var currentClass = career.GteClassic ? "GTE" : Ladder.Contains(season.Car.CarClass) ? season.Car.CarClass : "GT3";
+        var currentClass = career.GteClassic ? LmuLadder.Gte : Ladder.Contains(season.Car.CarClass) ? season.Car.CarClass : LmuLadder.Gt3;
         // GTE Classic has no class up: a big win catches a better GTE team's eye.
         var next = career.GteClassic ? null : NextClass(currentClass, c => catalog.Cars.Any(car => car.Class == c && CanOffer(car, career, install)), career.Path);
         // Close enough to the next class's bar, a team there takes a look; otherwise a better team in the class.
@@ -523,10 +508,10 @@ public static class Progression
 
         var next = career.GteClassic ? null : NextClass(currentClass, c => catalog.Cars.Any(car => car.Class == c && CanOffer(car, career, install)), career.Path);
         var promoted = next is not null && reputation >= Threshold(next)
-            && (next != "Hyper" || StrongPrototypeSeasons(career) >= PrototypeSeasonsForHypercar);
+            && (next != LmuLadder.Hyper || StrongPrototypeSeasons(career) >= PrototypeSeasonsForHypercar);
 
         // Teams that noticed a big result this season make their offer first.
-        var ladderIndex = Ladder.ToList().IndexOf(Ladder.Contains(currentClass) ? currentClass : "GT3");
+        var ladderIndex = Ladder.ToList().IndexOf(Ladder.Contains(currentClass) ? currentClass : LmuLadder.Gt3);
         foreach (var interest in career.Interest)
         {
             if (catalog.Car(interest.CarFolder) is not { } car || !CanOffer(car, career, install)) continue;
@@ -544,7 +529,7 @@ public static class Progression
         // The other roads to Hypercar, from any class. A make or outfit that made the player a
         // factory driver calls first; a big enough reputation gets the smaller teams' attention.
         var doors = 0;
-        if (!career.GteClassic && currentClass != "Hyper" && catalog.Cars.Any(c => c.Class == "Hyper" && Drivable(c)))
+        if (!career.GteClassic && currentClass != LmuLadder.Hyper && catalog.Cars.Any(c => c.Class == LmuLadder.Hyper && Drivable(c)))
         {
             if (reputation >= LoyaltyHypercarAt)
             {
@@ -552,7 +537,7 @@ public static class Progression
                     .OrderByDescending(l => l.Points).Take(2))
                 {
                     var seat = RealLineups.Teams(catalog, career)
-                        .Where(t => t.Class == "Hyper" && !offers.Any(o => o.TeamName == t.Name && o.CarClass == t.Class))
+                        .Where(t => t.Class == LmuLadder.Hyper && !offers.Any(o => o.TeamName == t.Name && o.CarClass == t.Class))
                         .Select(t => (Team: t, Car: CarFor(t)))
                         .Where(x => x.Car is not null && (loyalty.Kind == LoyaltyKind.Brand ? x.Car.Brand == loyalty.Id : x.Team.OutfitId == loyalty.Id))
                         .OrderBy(x => x.Team.Tier)
@@ -569,10 +554,10 @@ public static class Progression
                 }
             }
 
-            if (reputation >= ReputationHypercarAt && !(promoted && next == "Hyper"))
+            if (reputation >= ReputationHypercarAt && !(promoted && next == LmuLadder.Hyper))
             {
                 var before = offers.Count;
-                AddFrom(OfferKind.Promotion, "Hyper", 2, 1);
+                AddFrom(OfferKind.Promotion, LmuLadder.Hyper, 2, 1);
                 if (offers.Count > before)
                 {
                     var reason = Phrase.Of("your reputation");
@@ -586,10 +571,10 @@ public static class Progression
 
         // GTE Classic: an Am title earns a call from a factory (Pro) team, whatever the reputation.
         if (career.GteClassic && review.ChampionshipPosition == 1 && (season.Contract?.Tier ?? 2) > 1
-            && !offers.Any(o => o.CarClass == "GTE" && o.Tier == 1))
+            && !offers.Any(o => o.CarClass == LmuLadder.Gte && o.Tier == 1))
         {
             var before = offers.Count;
-            AddFrom(OfferKind.Promotion, "GTE", 1, 1);
+            AddFrom(OfferKind.Promotion, LmuLadder.Gte, 1, 1);
             if (offers.Count > before && offers[^1].Tier == 1)
             {
                 var reason = Phrase.Of("your GTE Am title");
@@ -605,7 +590,7 @@ public static class Progression
             AddFrom(OfferKind.Move, ladder[0], BestTier(reputation, ladder[0]), 2);
 
         // Under contract, the only other calls are step-up seats.
-        var ladderClass = career.GteClassic ? "GTE" : Ladder.Contains(currentClass) ? currentClass : "GT3";
+        var ladderClass = career.GteClassic ? LmuLadder.Gte : Ladder.Contains(currentClass) ? currentClass : LmuLadder.Gt3;
         // Let go, the calls come from the class the reputation still fits.
         if (letGo) ladderClass = Consequences.ClassAfterLetGo(career, ladderClass);
         // A release clause (a contract perk) opens the door to the class's other teams too.
@@ -670,7 +655,7 @@ public static class Progression
     /// <summary>LMP3 and LMP2 seasons, this one included, that met the team's target or ended in the top five.</summary>
     public static int StrongPrototypeSeasons(Career career) =>
         career.PastSeasons.Append(career.CurrentSeason)
-            .Count(s => s.Car.CarClass is "LMP3" or "LMP2" && s.Review is { } r && (r.TargetMet || r.ChampionshipPosition <= 5));
+            .Count(s => s.Car.CarClass is LmuLadder.Lmp3 or LmuLadder.Lmp2 && s.Review is { } r && (r.TargetMet || r.ChampionshipPosition <= 5));
 
     /// <summary>
     /// Signs the offer: the finished season moves to the career's history and the new one starts
