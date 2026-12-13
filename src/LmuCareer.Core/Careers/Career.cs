@@ -19,6 +19,8 @@ public enum CareerPath { Gt, Prototype }
 /// </summary>
 public enum CareerKind { LmuCareer, FactorySeat }
 
+public enum TryoutState { Pending, Settled }
+
 /// <summary>The car the player races this season, as LMU writes it in the results files.</summary>
 public sealed record CareerCar(string CarType, string CarClass, string CarNumber, string TeamName)
 {
@@ -169,6 +171,9 @@ public sealed class TestDay
 
     /// <summary>1.5: the mid-season offer this test day is meant to sway; empty for any other test.</summary>
     public string OfferId { get; set; } = "";
+
+    /// <summary>A rookie tryout: one of the season 1 tests that decides the player's first team.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Tryout { get; set; }
 }
 
 public sealed record TestResult(int Laps, double PlayerBest, double AiBest, bool Passed)
@@ -529,6 +534,9 @@ public sealed class Season
 
     /// <summary>Pre-season test days on offer before the season's first round counts; null until they're made.</summary>
     public List<TestOffer>? TestOffers { get; set; }
+
+    /// <summary>Season 1 started with rookie tryouts; null when the player picked their own team.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public TryoutState? Tryouts { get; set; }
 
     /// <summary>
     /// 2 for a season whose sponsors run on 1.2's rules (offers that grow with reputation, local

@@ -220,7 +220,7 @@ public static class TestDays
             else if (result.Passed && !belowFloor) swayLine = MidSeason.Sway(swayed);
             else swayLine = Phrase.Of("Our offer stands as it was. The deadline hasn't moved.");
         }
-        else if (result.Passed && !belowFloor)
+        else if (result.Passed && !belowFloor && !test.Tryout)
         {
             var interest = career.Interest.FirstOrDefault(i => i.TeamName == test.TeamName && i.CarClass == test.CarClass);
             if (interest is null)
@@ -240,6 +240,7 @@ public static class TestDays
             interest.Tested = true;
         }
 
+        var settled = test.Tryout ? RookieTryouts.Settle(career, now, deliver: false) : null;
         var gap = ("gap", (object?)Math.Abs(result.Gap).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture));
         Inbox.Deliver(career, new InboxMessage
         {
@@ -257,12 +258,15 @@ public static class TestDays
                     : Phrase.Of("{gap} seconds off the fastest lap in class.", gap),
                 belowFloor
                     ? Phrase.Of("But the session wasn't run at the New Game+ floor, so we can't judge you on it. Maybe next time.")
+                    : test.Tryout
+                    ? (result.Passed ? Phrase.Of("We liked what we saw.") : Phrase.Of("Not quite what we were after."))
                     : swayLine is not null
                     ? (result.Passed ? Phrase.Of("We liked what we saw.") : Phrase.Of("Not quite what we were after this time."))
                     : result.Passed
                     ? Phrase.Of("We liked what we saw. Expect a call from us when the season's over.")
                     : Phrase.Of("Not quite what we were after this time. Keep at it."),
                 .. swayLine is null ? Array.Empty<Phrase>() : [swayLine],
+                .. test.Tryout ? [settled ?? Phrase.Of("We'll let you know once every team has seen you drive.")] : Array.Empty<Phrase>(),
             ],
         });
         career.LastPlayedAt = now;
@@ -271,7 +275,7 @@ public static class TestDays
 
     // ---------- Building the round ----------
 
-    private static Round NewRound(ContentCatalog catalog, EventInfo venue, CarInfo car, string teamName, string carClass, int tier,
+    internal static Round NewRound(ContentCatalog catalog, EventInfo venue, CarInfo car, string teamName, string carClass, int tier,
         IReadOnlyList<string> numbers, DriverRating rating, Phrase? reason)
     {
         car = catalog.ForEvent(car, venue);
@@ -318,7 +322,7 @@ public static class TestDays
     }
 
     /// <summary>A track the class races at that the player owns: where the team would test.</summary>
-    private static EventInfo? Venue(Career career, ContentCatalog catalog, LmuInstall? install, string carClass, Random random)
+    internal static EventInfo? Venue(Career career, ContentCatalog catalog, LmuInstall? install, string carClass, Random random)
     {
         var european = carClass is LmuLadder.Lmp2 or LmuLadder.Lmp3;
         var series = european ? new[] { "european", "european-base" } : ["world", "world-base"];

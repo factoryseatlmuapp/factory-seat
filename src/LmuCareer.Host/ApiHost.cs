@@ -214,7 +214,11 @@ public sealed class ApiHost
         "setRoundLength" => Change(args, c => RoundFlow.SetLength(c.CurrentSeason, OptInt(args, "minutes"), OptInt(args, "fuel"))),
         // 1.5: the pit plans the next round offers at a length, for the Race length window.
         "pitPlans" => PitPlans(Load(args), OptInt(args, "minutes")),
-        "skipRound" => Change(args, c => RoundFlow.Skip(c.CurrentSeason.NextRound ?? throw new InvalidOperationException("No rounds left."))),
+        "skipRound" => Change(args, c =>
+        {
+            RoundFlow.Skip(c.CurrentSeason.NextRound ?? throw new InvalidOperationException("No rounds left."));
+            RookieTryouts.Settle(c, DateTimeOffset.Now);
+        }),
         "checkRound" => EvaluationView(CareerActions.CheckArmedRound(_store, Load(args), ResultsFolder, _install?.RaceSavesFolder)),
         "seeAchievements" => See(args),
         "trophyRoom" => TrophyRooms(),
@@ -564,6 +568,8 @@ public sealed class ApiHost
         };
         if (career.CurrentSeason.Rounds.Count == 0) throw new PlayerError("The season needs at least one round.");
         if (args.TryGetProperty("newGamePlus", out var ngp) && ngp.ValueKind == JsonValueKind.Object) StartNewGamePlus(career, ngp);
+        // A class with too few teams to try out for keeps the team the player picked.
+        if (args.TryGetProperty("tryouts", out var tryouts) && tryouts.ValueKind == JsonValueKind.True) RookieTryouts.Plan(career, _catalog, _install);
 
         _store.Save(career);
         return new { id = career.Id };
