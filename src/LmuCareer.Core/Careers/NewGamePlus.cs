@@ -106,7 +106,7 @@ public static class HeadStarts
 
     /// <summary>Starting reputation from head starts: the bigger one wins, always under LMP3's bar.</summary>
     public static decimal StartingReputation(IReadOnlyCollection<string> picked) =>
-        Math.Min(Progression.Threshold("LMP3") - 1, picked.Contains(Reputation10) ? 10 : picked.Contains(Reputation5) ? 5 : 0);
+        Math.Min(Progression.Threshold(LmuLadder.Lmp3) - 1, picked.Contains(Reputation10) ? 10 : picked.Contains(Reputation5) ? 5 : 0);
 
     public static bool Has(Career career, string headStart) =>
         career.IsNewGamePlus && career.NewGamePlus!.HeadStarts.Contains(headStart);
@@ -126,8 +126,8 @@ public static class Consequences
     /// <summary>The reputation a class's teams look for; IMSA's classes use their LMU counterpart's.</summary>
     public static decimal Bar(string carClass) => Progression.Threshold(carClass switch
     {
-        "GTP" => "Hyper",
-        "GTD" => "GT3",
+        LmuLadder.Gtp => LmuLadder.Hyper,
+        LmuLadder.Gtd => LmuLadder.Gt3,
         _ => carClass,
     });
 
