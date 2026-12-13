@@ -18,10 +18,10 @@ public static class Floor
     /// <summary>The AI Strength band for a class, in percent; IMSA's classes use the LMU class they race as.</summary>
     public static (int Low, int High) Band(string carClass) => carClass switch
     {
-        "Hyper" or "GTP" => (99, 104),
-        "LMP2" => (95, 98),
-        "LMP3" => (92, 95),
-        "GTE" => (93, 96),
+        LmuLadder.Hyper or LmuLadder.Gtp => (99, 104),
+        LmuLadder.Lmp2 => (95, 98),
+        LmuLadder.Lmp3 => (92, 95),
+        LmuLadder.Gte => (93, 96),
         _ => (90, 95),
     };
 
