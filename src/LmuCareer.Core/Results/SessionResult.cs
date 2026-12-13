@@ -91,6 +91,16 @@ public sealed record EntryResult(
     IReadOnlyList<ControlSegment> Control,
     IReadOnlyList<LapRecord> LapRecords)
 {
+    /// <summary>
+    /// LMU names the ELMS-spec LMP2 "LMP2_ELMS" but the WEC one, Le Mans included, plain "LMP2". To
+    /// the career they're one class: kept apart, an ELMS season's standings split in two and the
+    /// review saw only Le Mans (#37). Done here so saved careers are read the same way.
+    /// </summary>
+    public string CarClass { get; init; } = ClassKey(CarClass);
+
+    public static string ClassKey(string carClass) =>
+        carClass.EndsWith("_ELMS", StringComparison.OrdinalIgnoreCase) ? carClass[..^"_ELMS".Length] : carClass;
+
     public int LapsUnder(Controller controller) =>
         Control.Where(s => s.Controller == controller).Sum(s => s.LapCount);
 

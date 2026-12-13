@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.3
+
+- **Fixed: an ELMS LMP2 season was reviewed on Le Mans alone.** LMU calls the ELMS LMP2 class "LMP2_ELMS" and the WEC one, Le Mans included, plain "LMP2", and Factory Seat kept them apart: the season split into two tables, and the end-of-season review read only the Le Mans one. Win the ELMS and retire at Le Mans, and the review called it P17 and took reputation for it. Now they're one class everywhere: standings, the review, sponsor objectives and your target. A season that's running corrects itself when you open it; a season already reviewed keeps its review. Thanks to Romutti for the report. (#37)
+
 ## 1.5.2
 
 - **Fixed: nothing could be clicked after the opening animation.** When the Valkyrie fly-by played, the animation ended but stayed over the app, invisible, and took every click. Thanks to Countdow for the quick report. (#36)

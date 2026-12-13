@@ -124,6 +124,29 @@ public class ProgressionTests
     }
 
     [Fact]
+    public void An_elms_lmp2_season_is_reviewed_on_every_round_not_just_le_mans()
+    {
+        var elms = Enumerable.Range(1, 6).Select(n => Counted(n, 1, carClass: "LMP2_ELMS"));
+        var career = CareerWith(0, "LMP2", [.. elms, Counted(7, 10, carClass: "LMP2", weight: 2, status: "DNF")]);
+
+        var review = Progression.Review(career.CurrentSeason, 0);
+
+        Assert.Equal(1, review.ChampionshipPosition);
+        Assert.Single(career.CurrentSeason.Standings());
+    }
+
+    [Fact]
+    public void A_saved_lmp2_elms_result_loads_as_lmp2()
+    {
+        var entry = Counted(1, 1, carClass: "LMP2").Result!.Entries[0].Entry;
+        var json = System.Text.Json.JsonSerializer.Serialize(entry).Replace("\"LMP2\"", "\"LMP2_ELMS\"");
+
+        var loaded = System.Text.Json.JsonSerializer.Deserialize<LmuCareer.Core.Results.EntryResult>(json)!;
+
+        Assert.Equal("LMP2", loaded.CarClass);
+    }
+
+    [Fact]
     public void Big_event_wins_count_extra()
     {
         var career = CareerWith(0, "GT3", Counted(1, 1, weight: 2), Counted(2, 1), Counted(3, 2), Counted(4, 3));
