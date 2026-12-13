@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using LmuCareer.Core.Careers;
 using LmuCareer.Core.Results;
 
@@ -211,5 +212,87 @@ public sealed class CareerStoreTests : IDisposable
         Assert.NotEqual(career.Id, imported.Id);
         Assert.Equal("Sample Racing", imported.Name);
         Assert.Equal(2, _store.List().Count);
+    }
+
+    private string SavePath(Career career) => Path.Combine(_root, "careers", career.Id.ToString("N") + ".career.json");
+
+    /// <summary>Saves the career, then rewrites the file the way 1.5 wrote it: version 1, no kind, no sims.</summary>
+    private string SaveAsVersion1(Career career)
+    {
+        _store.Save(career);
+        var path = SavePath(career);
+        var json = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        json["schemaVersion"] = 1;
+        json.Remove("kind");
+        foreach (var round in json["currentSeason"]!["rounds"]!.AsArray())
+            round!.AsObject().Remove("sim");
+        File.WriteAllText(path, json.ToJsonString());
+        return path;
+    }
+
+    [Fact]
+    public void A_version_1_save_loads_as_an_lmu_career_with_lmu_rounds()
+    {
+        var career = CareerWithRace("GT3 rookie", "R1.xml");
+        SaveAsVersion1(career);
+
+        var loaded = _store.Load(career.Id).Career;
+
+        Assert.Equal(CareerKind.LmuCareer, loaded.Kind);
+        Assert.All(loaded.CurrentSeason.Rounds, r => Assert.Equal(Sim.Lmu, r.Sim));
+        Assert.Equal("R1.xml", loaded.CurrentSeason.Rounds[0].Result!.RaceFile);
+    }
+
+    [Fact]
+    public void The_first_save_after_an_upgrade_keeps_the_version_1_file_and_later_saves_leave_it_alone()
+    {
+        var career = CareerWithRace("GT3 rookie", "R1.xml");
+        var path = SaveAsVersion1(career);
+        var original = File.ReadAllText(path);
+
+        var loaded = _store.Load(career.Id).Career;
+        _store.Save(loaded);
+        loaded.Name = "Renamed";
+        foreach (var _ in Enumerable.Range(0, CareerStore.BackupsKept + 1)) _store.Save(loaded);
+
+        Assert.Equal(original, File.ReadAllText(path + ".v1"));
+        Assert.Equal(Career.CurrentSchemaVersion, JsonNode.Parse(File.ReadAllText(path))!["schemaVersion"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public void A_new_career_saved_twice_gets_no_upgrade_copy()
+    {
+        var career = CareerWithRace("GT3 rookie", "R1.xml");
+        _store.Save(career);
+        _store.Save(career);
+
+        Assert.False(File.Exists(SavePath(career) + ".v1"));
+    }
+
+    [Fact]
+    public void Deleting_a_career_removes_its_upgrade_copy()
+    {
+        var career = CareerWithRace("GT3 rookie", "R1.xml");
+        var path = SaveAsVersion1(career);
+        _store.Save(_store.Load(career.Id).Career);
+
+        _store.Delete(career.Id);
+
+        Assert.False(File.Exists(path + ".v1"));
+    }
+
+    [Fact]
+    public void Kind_and_sim_round_trip()
+    {
+        var career = CareerWithRace("Multi-sim", "R1.xml");
+        career.Kind = CareerKind.FactorySeat;
+        career.CurrentSeason.Rounds[1].Sim = Sim.RaceRoom;
+        _store.Save(career);
+
+        var loaded = _store.Load(career.Id).Career;
+
+        Assert.Equal(CareerKind.FactorySeat, loaded.Kind);
+        Assert.Equal(Sim.Lmu, loaded.CurrentSeason.Rounds[0].Sim);
+        Assert.Equal(Sim.RaceRoom, loaded.CurrentSeason.Rounds[1].Sim);
     }
 }

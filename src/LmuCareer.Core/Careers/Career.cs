@@ -13,6 +13,12 @@ public enum RoundState { Upcoming, Armed, Completed, Skipped }
 /// </summary>
 public enum CareerPath { Gt, Prototype }
 
+/// <summary>
+/// Which rules a career plays by. LmuCareer comes first so saves from before 2.0, which have no
+/// kind, load as the career they always were.
+/// </summary>
+public enum CareerKind { LmuCareer, FactorySeat }
+
 /// <summary>The car the player races this season, as LMU writes it in the results files.</summary>
 public sealed record CareerCar(string CarType, string CarClass, string CarNumber, string TeamName)
 {
@@ -44,6 +50,8 @@ public sealed class Round
     public string EventId { get; set; } = "";
 
     public string EventName { get; set; } = "";
+
+    public Sim Sim { get; set; }
 
     /// <summary>The track's folder under Installed\Locations, e.g. Spa_2023.</summary>
     public string TrackFolder { get; set; } = "";
@@ -602,10 +610,12 @@ public sealed class Season
 
 public sealed class Career
 {
-    public const int CurrentSchemaVersion = 1;
+    /// <summary>2: the sim and kind fields. 1.5 still reads a version 2 save, it just doesn't see them.</summary>
+    public const int CurrentSchemaVersion = 2;
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
     public Guid Id { get; set; } = Guid.NewGuid();
+    public CareerKind Kind { get; set; }
     public string Name { get; set; } = "";
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset LastPlayedAt { get; set; }

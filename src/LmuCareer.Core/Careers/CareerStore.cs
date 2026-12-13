@@ -84,7 +84,10 @@ public sealed class CareerStore
     /// </summary>
     public void Save(Career career)
     {
-        WriteWithBackups(PathFor(career.Id), JsonSerializer.Serialize(career, Json));
+        var path = PathFor(career.Id);
+        KeepCopyBeforeUpgrade(path);
+        career.SchemaVersion = Career.CurrentSchemaVersion;
+        WriteWithBackups(path, JsonSerializer.Serialize(career, Json));
 
         var claims = ReadClaims();
         foreach (var stale in claims.Where(c => c.Value == career.Id).Select(c => c.Key).ToList())
@@ -105,7 +108,7 @@ public sealed class CareerStore
     public void Delete(Guid id)
     {
         var path = PathFor(id);
-        foreach (var file in BackupPaths(path).Prepend(path).Where(File.Exists))
+        foreach (var file in BackupPaths(path).Prepend(path).Concat(UpgradeCopies(path)).Where(File.Exists))
             File.Delete(file);
 
         var claims = ReadClaims();
@@ -170,6 +173,38 @@ public sealed class CareerStore
 
     private static IEnumerable<string> BackupPaths(string path) =>
         Enumerable.Range(1, BackupsKept).Select(i => $"{path}.bak{i}");
+
+    /// <summary>
+    /// The first save in a newer version keeps the old file as .v1 (or whichever version it was).
+    /// The rotating backups would push it out after three saves, and it's what a player going back
+    /// to the older app needs.
+    /// </summary>
+    private static void KeepCopyBeforeUpgrade(string path)
+    {
+        if (!File.Exists(path)) return;
+        var version = SchemaVersionOf(path);
+        if (version is not { } old || old >= Career.CurrentSchemaVersion) return;
+
+        var copy = $"{path}.v{old}";
+        if (!File.Exists(copy)) File.Copy(path, copy);
+    }
+
+    /// <summary>Null when the file can't be read; its backups cover that, not an upgrade copy.</summary>
+    private static int? SchemaVersionOf(string path)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            return doc.RootElement.TryGetProperty("schemaVersion", out var v) && v.TryGetInt32(out var n) ? n : 1;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static IEnumerable<string> UpgradeCopies(string path) =>
+        Directory.EnumerateFiles(Path.GetDirectoryName(path)!, Path.GetFileName(path) + ".v*");
 
     private static Career? TryRead(string path)
     {
