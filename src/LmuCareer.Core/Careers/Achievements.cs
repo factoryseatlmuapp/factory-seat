@@ -150,7 +150,7 @@ public static class Achievements
                     ? InSeason(make.ElementAt(OneMakeSeasons - 1))
                     : null;
             case "long-way-round":
-                return career.Path == CareerPath.Prototype ? InSeason(Seasons(career).FirstOrDefault(s => s.Car.CarClass == "Hyper")) : null;
+                return career.Path == CareerPath.Prototype ? InSeason(Seasons(career).FirstOrDefault(s => s.Car.CarClass == LmuLadder.Hyper)) : null;
             case "am-to-pro":
                 return career.GteClassic ? InSeason(Seasons(career).FirstOrDefault(s => s.Contract?.Tier == 1)) : null;
             case "called-up":
@@ -172,7 +172,7 @@ public static class Achievements
                     && Me(x.Round) is { Classified: true, ClassRank: 1 }
                     && x.Season.CarFor(x.Round).CarType.Contains("911 GT3 R", StringComparison.OrdinalIgnoreCase)));
             case "hard-door":
-                return InSeason(Seasons(career).FirstOrDefault(s => s.Car.CarClass == "Hyper" && s.Contract?.ReputationDoor == true));
+                return InSeason(Seasons(career).FirstOrDefault(s => s.Car.CarClass == LmuLadder.Hyper && s.Contract?.ReputationDoor == true));
             case "nemesis":
                 return InSeason(Finished(career).FirstOrDefault(s => BeatRival(career, s)));
 
