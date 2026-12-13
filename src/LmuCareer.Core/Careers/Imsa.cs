@@ -16,12 +16,12 @@ public static class Imsa
     /// <summary>Fewer IMSA rounds than this owned (the base game has only Sebring) and no team offers an IMSA season.</summary>
     public const int MinRounds = 3;
 
-    public static bool RacesIn(string carClass) => carClass is "Hyper" or "GT3" or "LMP2";
+    public static bool RacesIn(string carClass) => carClass is LmuLadder.Hyper or LmuLadder.Gt3 or LmuLadder.Lmp2;
 
     /// <summary>LMP2 races only IMSA's endurance rounds (Daytona, Sebring, Watkins Glen, Petit Le Mans), like the real series.</summary>
     public const double EnduranceHours = 6;
 
-    public static bool Runs(string carClass, EventInfo e) => carClass != "LMP2" || e.Hours >= EnduranceHours;
+    public static bool Runs(string carClass, EventInfo e) => carClass != LmuLadder.Lmp2 || e.Hours >= EnduranceHours;
 
     /// <summary>The IMSA season for a class: every owned IMSA event it runs, in calendar order, each round marked as IMSA's.</summary>
     public static List<Round> Calendar(ContentCatalog catalog, string carClass, DriverRating rating,
