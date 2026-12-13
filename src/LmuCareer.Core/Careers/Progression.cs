@@ -110,7 +110,8 @@ public static class Progression
     /// already reviewed is left as it is, so reopening the off-season never moves reputation twice.
     /// </summary>
     /// <returns>True when this call did the review (the career needs saving).</returns>
-    public static bool EndSeason(Career career, ContentCatalog catalog, LmuInstall? install, int? seed = null)
+    /// <param name="pace">A Factory Seat career's pace, from its driver; its offers follow the tier ladder.</param>
+    public static bool EndSeason(Career career, ContentCatalog catalog, LmuInstall? install, int? seed = null, Drivers.Pace? pace = null)
     {
         var season = career.CurrentSeason;
         if (!season.IsFinished) throw new InvalidOperationException("The season isn't over yet.");
@@ -134,6 +135,8 @@ public static class Progression
         Loyalties.AfterSeason(career, catalog);
         MidSeason.CloseSeason(career);
         career.Offers = MakeOffers(career, catalog, install, new Random(seed ?? Seed(career))).ToList();
+        if (career.Kind == CareerKind.FactorySeat)
+            career.Offers = FactorySeatRules.Filter(career, career.Offers, pace ?? Drivers.Pace.ProperCareer, TierLadder.Default, catalog);
         AddImsa(career, catalog, install, new Random((seed ?? Seed(career)) ^ 0x1A5A));
         return true;
     }
