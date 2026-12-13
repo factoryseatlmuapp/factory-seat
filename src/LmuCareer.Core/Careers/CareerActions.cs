@@ -102,18 +102,19 @@ public static class CareerActions
 
         var checks = new List<SessionCheck>();
         if (!Directory.Exists(resultsFolder)) return checks;
-        foreach (var file in new DirectoryInfo(resultsFolder).EnumerateFiles("*.xml")
+        var sim = Sims.SimAdapter.For(round.Sim);
+        foreach (var file in new DirectoryInfo(resultsFolder).EnumerateFiles(sim.ResultsPattern)
             .Where(f => f.LastWriteTimeUtc >= from.UtcDateTime && (until is null || f.LastWriteTimeUtc < until.Value.UtcDateTime))
             .OrderBy(f => f.LastWriteTimeUtc))
         {
             SessionResult session;
             try
             {
-                session = ResultsParser.Load(file.FullName);
+                session = sim.Read(file.FullName);
             }
             catch (Exception ex) when (ex is IOException or InvalidDataException or System.Xml.XmlException)
             {
-                // LMU may still be writing it; it'll be read on the next check.
+                // The sim may still be writing it; it'll be read on the next check.
                 continue;
             }
 

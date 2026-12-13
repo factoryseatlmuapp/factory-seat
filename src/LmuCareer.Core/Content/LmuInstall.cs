@@ -12,7 +12,7 @@ public sealed partial record LmuInstall(string Root, IReadOnlyList<InstalledTrac
 {
     public const string SteamAppId = "2399420";
 
-    public string ResultsFolder => Path.Combine(Root, "UserData", "Log", "Results");
+    public string ResultsFolder => Sims.LmuAdapter.Instance.ResultsFolder(Root);
 
     /// <summary>Where LMU keeps race weekends saved part-way, to finish later.</summary>
     public string RaceSavesFolder => Path.Combine(Root, "UserData", "Saves", "Race Weekend Saves");
@@ -68,32 +68,7 @@ public sealed partial record LmuInstall(string Root, IReadOnlyList<InstalledTrac
         return new LmuInstall(root, tracks.OrderBy(t => t.Folder).ToList(), cars);
     }
 
-    /// <summary>
-    /// Finds LMU through Steam: each library listed in libraryfolders.vdf that has LMU's app
-    /// manifest holds the game under steamapps\common.
-    /// </summary>
-    public static string? FindViaSteam(string steamRoot)
-    {
-        var libraryFile = Path.Combine(steamRoot, "steamapps", "libraryfolders.vdf");
-        var libraries = File.Exists(libraryFile)
-            ? File.ReadLines(libraryFile).Select(line => VdfPath().Match(line)).Where(m => m.Success)
-                .Select(m => m.Groups["path"].Value.Replace(@"\\", @"\"))
-                .Prepend(steamRoot)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-            : [steamRoot];
-
-        foreach (var library in libraries)
-        {
-            var manifest = Path.Combine(library, "steamapps", $"appmanifest_{SteamAppId}.acf");
-            if (!File.Exists(manifest)) continue;
-
-            var installDir = File.ReadLines(manifest).Select(l => VdfInstallDir().Match(l)).FirstOrDefault(m => m.Success)?.Groups["dir"].Value
-                ?? "Le Mans Ultimate";
-            var root = Path.Combine(library, "steamapps", "common", installDir);
-            if (LooksLikeInstall(root)) return root;
-        }
-        return null;
-    }
+    public static string? FindViaSteam(string steamRoot) => Sims.LmuAdapter.Instance.FindViaSteam(steamRoot);
 
     /// <summary>
     /// The language LMU runs in, as Steam names it ("english", "german", "koreana", "brazilian"…).
@@ -120,10 +95,4 @@ public sealed partial record LmuInstall(string Root, IReadOnlyList<InstalledTrac
 
     [GeneratedRegex(@"^MASFile=(?<layout>layout[^.\s]*)\.mas\b", RegexOptions.IgnoreCase)]
     private static partial Regex LayoutLine();
-
-    [GeneratedRegex(@"^\s*""path""\s+""(?<path>[^""]+)""")]
-    private static partial Regex VdfPath();
-
-    [GeneratedRegex(@"^\s*""installdir""\s+""(?<dir>[^""]+)""")]
-    private static partial Regex VdfInstallDir();
 }
