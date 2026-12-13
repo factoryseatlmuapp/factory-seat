@@ -121,7 +121,7 @@ public static class RaceFormats
     public static double MinimumDriveShare(string carClass, DriverRating rating, double realHours)
     {
         const double floor = 0.75 / 6;
-        if (carClass.Equals("Hyper", StringComparison.OrdinalIgnoreCase)) return floor;
+        if (carClass.Equals(LmuLadder.Hyper, StringComparison.OrdinalIgnoreCase)) return floor;
         if (rating is DriverRating.Gold or DriverRating.Platinum) return floor;
         return realHours >= 24 ? 0.25 : 1.75 / 6;
     }
