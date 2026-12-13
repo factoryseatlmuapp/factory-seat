@@ -25,16 +25,11 @@ public sealed record LoadedCareer(Career Career, bool RecoveredFromBackup);
 /// </summary>
 public sealed class CareerStore
 {
-    public const int BackupsKept = 3;
+    public const int BackupsKept = SaveFile.BackupsKept;
 
     private const string Extension = ".career.json";
 
-    private static readonly JsonSerializerOptions Json = new()
-    {
-        WriteIndented = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        Converters = { new JsonStringEnumConverter() },
-    };
+    private static readonly JsonSerializerOptions Json = SaveFile.Json;
 
     private readonly string _careersDir;
     private readonly string _claimsFile;
@@ -67,14 +62,10 @@ public sealed class CareerStore
     public LoadedCareer Load(Guid id)
     {
         var path = PathFor(id);
-        if (TryRead(path) is { } career) return new LoadedCareer(career, false);
-
-        foreach (var backup in BackupPaths(path))
-        {
-            if (TryRead(backup) is { } recovered) return new LoadedCareer(recovered, true);
-        }
-
-        throw new FileNotFoundException($"No readable save for career {id}.", path);
+        var (career, recovered) = SaveFile.ReadWithBackups(path, TryRead);
+        return career is not null
+            ? new LoadedCareer(career, recovered)
+            : throw new FileNotFoundException($"No readable save for career {id}.", path);
     }
 
     /// <summary>
@@ -177,8 +168,7 @@ public sealed class CareerStore
 
     private string PathFor(Guid id) => Path.Combine(_careersDir, id.ToString("N") + Extension);
 
-    private static IEnumerable<string> BackupPaths(string path) =>
-        Enumerable.Range(1, BackupsKept).Select(i => $"{path}.bak{i}");
+    private static IEnumerable<string> BackupPaths(string path) => SaveFile.BackupPaths(path);
 
     /// <summary>
     /// The first save in a newer version keeps the old file as .v1 (or whichever version it was).
@@ -228,28 +218,7 @@ public sealed class CareerStore
         }
     }
 
-    /// <summary>
-    /// Writes to a temporary file first and swaps it in, so a crash mid-write leaves the previous
-    /// save intact. The previous save becomes .bak1, .bak1 becomes .bak2, and so on.
-    /// </summary>
-    private static void WriteWithBackups(string path, string contents)
-    {
-        var temp = path + ".tmp";
-        File.WriteAllText(temp, contents);
-
-        if (!File.Exists(path))
-        {
-            File.Move(temp, path);
-            return;
-        }
-
-        var backups = BackupPaths(path).ToList();
-        for (var i = backups.Count - 1; i > 0; i--)
-        {
-            if (File.Exists(backups[i - 1])) File.Move(backups[i - 1], backups[i], overwrite: true);
-        }
-        File.Replace(temp, path, backups[0]);
-    }
+    private static void WriteWithBackups(string path, string contents) => SaveFile.WriteWithBackups(path, contents);
 
     private Dictionary<string, Guid> ReadClaims()
     {
