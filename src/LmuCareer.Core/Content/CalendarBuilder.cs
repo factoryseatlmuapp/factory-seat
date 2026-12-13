@@ -21,8 +21,8 @@ public static class CalendarBuilder
         ContentCatalog catalog, string carClass, DriverRating rating,
         IReadOnlyCollection<string> ownedPacks, LmuInstall? install = null, bool fullWec = false)
     {
-        var lmp2 = carClass.Equals("LMP2", StringComparison.OrdinalIgnoreCase);
-        var european = lmp2 && !fullWec || carClass.Equals("LMP3", StringComparison.OrdinalIgnoreCase);
+        var lmp2 = carClass.Equals(LmuLadder.Lmp2, StringComparison.OrdinalIgnoreCase);
+        var european = lmp2 && !fullWec || carClass.Equals(LmuLadder.Lmp3, StringComparison.OrdinalIgnoreCase);
         var (series, fallback, size) = european
             ? ("european", "european-base", EuropeanSeasonRounds)
             : ("world", "world-base", WorldSeasonRounds);
@@ -33,7 +33,7 @@ public static class CalendarBuilder
             && (install is null || install.HasLayout(e.Folder, e.Layout));
 
         // GTE raced its last season in 2023: its calendar is that year's WEC.
-        if (carClass.Equals("GTE", StringComparison.OrdinalIgnoreCase))
+        if (carClass.Equals(LmuLadder.Gte, StringComparison.OrdinalIgnoreCase))
             return Number(catalog.Events.Where(e => e.Classic && Available(e)).OrderBy(e => e.Month).Select(e => RoundFor(catalog, e, carClass, rating)));
 
         var events = catalog.Events.Where(e => e.Series == series && Available(e)).ToList();
