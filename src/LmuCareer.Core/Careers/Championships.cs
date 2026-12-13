@@ -47,8 +47,8 @@ public static class Championships
         var counted = own.Where(r => r.State == RoundState.Completed).Select(r => Of(r, catalog)).FirstOrDefault(c => c is not null);
         if (counted is not null) return counted;
 
-        if (car.CarClass.Equals("LMP3", StringComparison.OrdinalIgnoreCase)) return Elms;
-        if (car.CarClass.Equals("LMP2", StringComparison.OrdinalIgnoreCase))
+        if (car.CarClass.Equals(LmuLadder.Lmp3, StringComparison.OrdinalIgnoreCase)) return Elms;
+        if (car.CarClass.Equals(LmuLadder.Lmp2, StringComparison.OrdinalIgnoreCase))
             return own.Any(r => Of(r, catalog) == Elms) ? Elms : Wec;
         return Wec;
     }
