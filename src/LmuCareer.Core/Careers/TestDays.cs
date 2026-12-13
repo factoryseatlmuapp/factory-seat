@@ -55,8 +55,8 @@ public static class TestDays
         var up = Progression.NextClass(current, Available, career.Path);
         var across = career.Path switch
         {
-            CareerPath.Gt => reputation >= Progression.Threshold("LMP2") ? "LMP2" : "LMP3",
-            CareerPath.Prototype => "GT3",
+            CareerPath.Gt => reputation >= Progression.Threshold(LmuLadder.Lmp2) ? LmuLadder.Lmp2 : LmuLadder.Lmp3,
+            CareerPath.Prototype => LmuLadder.Gt3,
             _ => null,
         };
         var classes = new[] { up, across }
@@ -320,7 +320,7 @@ public static class TestDays
     /// <summary>A track the class races at that the player owns: where the team would test.</summary>
     private static EventInfo? Venue(Career career, ContentCatalog catalog, LmuInstall? install, string carClass, Random random)
     {
-        var european = carClass is "LMP2" or "LMP3";
+        var european = carClass is LmuLadder.Lmp2 or LmuLadder.Lmp3;
         var series = european ? new[] { "european", "european-base" } : ["world", "world-base"];
         var venues = catalog.Events
             .Where(e => series.Contains(e.Series)
