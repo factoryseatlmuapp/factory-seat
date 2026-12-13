@@ -144,19 +144,19 @@ public sealed class CareerStoreTests : IDisposable
         var second = new Career { Name = "Hypercar run" };
         _store.Save(second);
 
-        Assert.Equal("GT3 rookie", _store.ClaimedByOther("R1.xml", second.Id));
-        Assert.Null(_store.ClaimedByOther("R1.xml", first.Id));
+        Assert.Equal("GT3 rookie", _store.ClaimedByOther(Sim.Lmu, "R1.xml", second.Id));
+        Assert.Null(_store.ClaimedByOther(Sim.Lmu, "R1.xml", first.Id));
 
         // The matcher turns that claim into a reason to ignore the file in the other career.
         var round = new Round { TrackCourse = "Sebring International Raceway", RaceMinutes = 30, State = RoundState.Armed, ArmedAt = Now };
         var race = new ResultsXml { Course = "Sebring International Raceway", Fuel = 1, Tires = 1 }.Car("Me", player: true, number: "69").Parse("R1.xml");
         var check = RoundMatcher.Check(race, Now.AddHours(1), round, first.CurrentSeason.Car,
-            _store.ClaimedByOther("R1.xml", second.Id));
+            _store.ClaimedByOther(Sim.Lmu, "R1.xml", second.Id));
         Assert.Equal(MatchVerdict.Ignored, check.Verdict);
 
         _store.Delete(first.Id);
 
-        Assert.Null(_store.ClaimedByOther("R1.xml", second.Id));
+        Assert.Null(_store.ClaimedByOther(Sim.Lmu, "R1.xml", second.Id));
         Assert.Single(_store.List());
     }
 
@@ -294,5 +294,29 @@ public sealed class CareerStoreTests : IDisposable
         Assert.Equal(CareerKind.FactorySeat, loaded.Kind);
         Assert.Equal(Sim.Lmu, loaded.CurrentSeason.Rounds[0].Sim);
         Assert.Equal(Sim.RaceRoom, loaded.CurrentSeason.Rounds[1].Sim);
+    }
+
+    [Fact]
+    public void An_rf2_file_with_the_same_name_as_a_counted_lmu_file_is_not_claimed()
+    {
+        var lmu = CareerWithRace("LMU career", "R1.xml");
+        _store.Save(lmu);
+        var rf2 = CareerWithRace("rF2 career", "R1.xml");
+        rf2.CurrentSeason.Rounds[0].Sim = Sim.Rf2;
+        _store.Save(rf2);
+
+        Assert.Null(_store.ClaimedByOther(Sim.Rf2, "R1.xml", rf2.Id));
+        Assert.Equal("LMU career", _store.ClaimedByOther(Sim.Lmu, "R1.xml", rf2.Id));
+        Assert.Equal("rF2 career", _store.ClaimedByOther(Sim.Rf2, "R1.xml", lmu.Id));
+    }
+
+    [Fact]
+    public void Lmu_claims_keep_the_bare_file_name_1_5_reads()
+    {
+        var career = CareerWithRace("GT3 rookie", "R1.xml");
+        _store.Save(career);
+
+        var claims = JsonNode.Parse(File.ReadAllText(Path.Combine(_root, "claimed-results.json")))!.AsObject();
+        Assert.Equal(["R1.xml"], claims.Select(c => c.Key));
     }
 }

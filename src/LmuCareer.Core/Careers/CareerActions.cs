@@ -97,7 +97,7 @@ public static class CareerActions
             .Where(r => r.Result is not null)
             .SelectMany(r => new[] { (File: r.Result!.RaceFile, Round: r), (File: r.Result.QualifyingFile ?? "", Round: r) })
             .Where(x => x.File.Length > 0)
-            .GroupBy(x => x.File, StringComparer.OrdinalIgnoreCase)
+            .GroupBy(x => CareerStore.ClaimKey(x.Round.Sim, x.File), StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First().Round, StringComparer.OrdinalIgnoreCase);
 
         var checks = new List<SessionCheck>();
@@ -118,10 +118,10 @@ public static class CareerActions
             }
 
             var writtenAt = new DateTimeOffset(file.LastWriteTimeUtc);
-            checks.Add(counted.TryGetValue(file.Name, out var countedFor)
+            checks.Add(counted.TryGetValue(CareerStore.ClaimKey(round.Sim, file.Name), out var countedFor)
                 ? new SessionCheck(session, writtenAt, MatchVerdict.Ignored,
                     [Phrase.Of("already counted for round {number} ({event})", ("number", countedFor.Number), ("event", countedFor.EventName))])
-                : RoundMatcher.Check(session, writtenAt, round, season.CarFor(round), store.ClaimedByOther(file.Name, career.Id), startedAt: from,
+                : RoundMatcher.Check(session, writtenAt, round, season.CarFor(round), store.ClaimedByOther(round.Sim, file.Name, career.Id), startedAt: from,
                     anyLivery: Championships.AnyLivery(season, round, Content.ContentCatalog.Default)));
         }
         return checks;

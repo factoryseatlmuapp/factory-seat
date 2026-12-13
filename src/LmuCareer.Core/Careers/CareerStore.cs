@@ -140,20 +140,26 @@ public sealed class CareerStore
     }
 
     /// <summary>The name of the career that has counted this results file, other than <paramref name="except"/>.</summary>
-    public string? ClaimedByOther(string resultsFileName, Guid except)
+    public string? ClaimedByOther(Sim sim, string resultsFileName, Guid except)
     {
-        if (!ReadClaims().TryGetValue(resultsFileName, out var owner) || owner == except) return null;
+        if (!ReadClaims().TryGetValue(ClaimKey(sim, resultsFileName), out var owner) || owner == except) return null;
         return TryRead(PathFor(owner))?.Name ?? "another career";
     }
+
+    /// <summary>
+    /// rF2 names its results files the way LMU does, so other sims' files get a prefix. LMU's stay
+    /// bare: the claims file is the one 1.5 reads, and a file name can't hold a slash.
+    /// </summary>
+    internal static string ClaimKey(Sim sim, string fileName) => sim == Sim.Lmu ? fileName : $"{sim}/{fileName}";
 
     private static IEnumerable<string> ClaimedFiles(Career career) =>
         career.PastSeasons.Append(career.CurrentSeason)
             .SelectMany(s => s.Rounds)
-            .Select(r => r.Result)
-            .OfType<RoundResult>()
-            .SelectMany(r => new[] { r.RaceFile, r.QualifyingFile })
-            .OfType<string>()
-            .Where(f => f.Length > 0);
+            .Where(r => r.Result is not null)
+            .SelectMany(r => new[] { r.Result!.RaceFile, r.Result.QualifyingFile }
+                .OfType<string>()
+                .Where(f => f.Length > 0)
+                .Select(f => ClaimKey(r.Sim, f)));
 
     private static CareerSummary Summarize(Career c) => new(
         c.Id,
