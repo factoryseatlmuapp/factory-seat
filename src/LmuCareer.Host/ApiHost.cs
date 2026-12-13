@@ -534,7 +534,7 @@ public sealed class ApiHost
             DriverName = Str(args, "driverName").Trim(),
             Nationality = Nationality(args.TryGetProperty("nationality", out var nationality) ? nationality.GetString() ?? "" : ""),
             ChampionshipOnly = args.TryGetProperty("championshipOnly", out var championshipOnly) && championshipOnly.GetBoolean(),
-            GteClassic = carClass == "GTE" && args.TryGetProperty("gteClassic", out var gteClassic) && gteClassic.GetBoolean(),
+            GteClassic = carClass == LmuLadder.Gte && args.TryGetProperty("gteClassic", out var gteClassic) && gteClassic.GetBoolean(),
             Weather = args.TryGetProperty("weather", out var weather) && weather.ValueKind == JsonValueKind.String ? WeatherModeOf(weather.GetString() ?? "") : WeatherMode.Off,
             Lineups = args.TryGetProperty("lineups", out var lineups) && lineups.ValueKind == JsonValueKind.String ? LineupsOf(lineups.GetString() ?? "") : Lineups.Open,
             Path = args.TryGetProperty("path", out var path) ? path.GetString() switch
