@@ -1,3 +1,4 @@
+using LmuCareer.Core.Careers;
 namespace LmuCareer.Core.Content;
 
 /// <summary>
@@ -25,7 +26,7 @@ public static class TankTimes
     // Minutes at Real by "folder/layout" (a layout of its own) or "folder" (the track's main layout).
     private static readonly Dictionary<string, Dictionary<string, double>> Measured = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["GT3"] = new(StringComparer.OrdinalIgnoreCase)
+        [LmuLadder.Gt3] = new(StringComparer.OrdinalIgnoreCase)
         {
             ["PortimaoWEC_2023"] = 52.3, ["ImolaWEC_2024"] = 51.1, ["Monza_2023"] = 48.5, ["Monza_2023/layoutGrande"] = 45.8,
             ["BahrainWEC_2023"] = 54.4, ["BahrainWEC_2023/layoutOuter"] = 50.4, ["Spa_2023"] = 51.5,
@@ -34,24 +35,24 @@ public static class TankTimes
             ["Silverstone_2025/layoutNational"] = 71.3, ["LagunaSeca_2026"] = 64.1,
             ["Indianapolis_2026"] = 64.8, ["WatkinsGlen_2026"] = 63.1, ["WatkinsGlen_2026/layoutWatkinsGlenShort"] = 53.5,
         },
-        ["Hyper"] = new(StringComparer.OrdinalIgnoreCase)
+        [LmuLadder.Hyper] = new(StringComparer.OrdinalIgnoreCase)
         {
             ["ImolaWEC_2024"] = 49.7, ["Monza_2023"] = 49.5, ["Spa_2023"] = 51.9, ["LeMans_2023"] = 42.7,
             ["Daytona_2026"] = 47.6, ["Qatar_2024"] = 58.8, ["Sebring_2023"] = 51.0, ["WatkinsGlen_2026/layoutWatkinsGlenShort"] = 46.3,
         },
-        ["LMP2"] = new(StringComparer.OrdinalIgnoreCase)
+        [LmuLadder.Lmp2] = new(StringComparer.OrdinalIgnoreCase)
         {
             ["ImolaWEC_2024"] = 43.9, ["Monza_2023"] = 42.2, ["Spa_2023"] = 44.6, ["LeMans_2023"] = 47.2,
             ["Daytona_2026"] = 46.4, ["Qatar_2024"] = 46.9, ["Sebring_2023"] = 42.7,
             // Indianapolis and Watkins Glen full: ELMS-spec LMP2s, the only ones on those grids (about 5% shorter than the WEC car at the short course).
             ["Indianapolis_2026"] = 53.8, ["WatkinsGlen_2026"] = 48.7, ["WatkinsGlen_2026/layoutWatkinsGlenShort"] = 47.5,
         },
-        ["GTE"] = new(StringComparer.OrdinalIgnoreCase)
+        [LmuLadder.Gte] = new(StringComparer.OrdinalIgnoreCase)
         {
             ["Monza_2023"] = 60.9, ["Sebring_2023"] = 79.2, ["WatkinsGlen_2026/layoutWatkinsGlenShort"] = 78.0,
         },
         // Oct 18: the median of 22 car-runs in one race (71.5 to 76.9 minutes).
-        ["LMP3"] = new(StringComparer.OrdinalIgnoreCase)
+        [LmuLadder.Lmp3] = new(StringComparer.OrdinalIgnoreCase)
         {
             ["Barcelona_2025"] = 73.2,
             ["Indianapolis_2026"] = 73.0, ["WatkinsGlen_2026"] = 68.8, ["WatkinsGlen_2026/layoutWatkinsGlenShort"] = 59.8,
@@ -61,13 +62,13 @@ public static class TankTimes
     // A class's figure at tracks not measured: the median of its measured tracks.
     private static readonly Dictionary<string, double> ClassMedian = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["GT3"] = 51.5,
-        ["Hyper"] = 49.7,
-        ["LMP2"] = 44.6,
-        ["GTE"] = 70,
+        [LmuLadder.Gt3] = 51.5,
+        [LmuLadder.Hyper] = 49.7,
+        [LmuLadder.Lmp2] = 44.6,
+        [LmuLadder.Gte] = 70,
         // Barcelona, Indianapolis and the Glen run 69 to 73 (the short course 60, a layout of its own); LMP3
         // also ran past 60 minutes at Imola on Real without a stop (Promo_714, Oct 15).
-        ["LMP3"] = 70,
+        [LmuLadder.Lmp3] = 70,
     };
 
     /// <summary>Minutes a tank lasts at Real for the plan, margin included.</summary>
