@@ -54,8 +54,8 @@ public static class GuestDrives
             .ToList();
 
         // IMSA has no LMP3 class at its big races: an LMP3 driver guests in LMP2.
-        var ownClass = season.Car.CarClass == "LMP3" ? "LMP2" : season.Car.CarClass;
-        var next = Progression.NextClass(season.Car.CarClass, c => c != "LMP3" && catalog.Cars.Any(car => car.Class == c && Progression.CanOffer(car, career, install)), career.Path);
+        var ownClass = season.Car.CarClass == LmuLadder.Lmp3 ? LmuLadder.Lmp2 : season.Car.CarClass;
+        var next = Progression.NextClass(season.Car.CarClass, c => c != LmuLadder.Lmp3 && catalog.Cars.Any(car => car.Class == c && Progression.CanOffer(car, career, install)), career.Path);
         var auditionOpen = !career.GteClassic && next is not null && next != ownClass && reputation >= Progression.Threshold(next) - AuditionMargin;
 
         var offers = new List<GuestOffer>();
