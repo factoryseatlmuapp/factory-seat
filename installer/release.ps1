@@ -162,6 +162,16 @@ $stale = [regex]::Matches($text, '\b[0-9a-f]{64}\b') | ForEach-Object { $_.Value
 if ($stale) { Fail "The notes have a hash that isn't this build's: $($stale -join ', ')" } else { Pass 'every hash in the notes is this build''s' }
 if (-not $text.Contains("FactorySeat-Setup-$version.exe")) { Fail "The notes never name FactorySeat-Setup-$version.exe" } else { Pass 'notes name this version''s installer' }
 
+# Betas stay on GitHub only, so only full releases go to OverTake.
+$overtake = Join-Path $ReleaseDir "overtake-$version.txt"
+$overtakeZip = Join-Path $ReleaseDir "FactorySeat-Setup-$version.zip"
+if (-not $prerelease) {
+  Write-Host 'OverTake'
+  if (-not (Test-Path $overtake)) { Fail "Missing ${overtake}: the changelog for OverTake's update box" }
+  elseif (-not ([IO.File]::ReadAllText($overtake, $utf8)).Trim()) { Fail "$(Split-Path $overtake -Leaf) is empty" }
+  else { Pass (Split-Path $overtake -Leaf) }
+}
+
 if (-not $Publish) {
   if ($script:problems.Count) {
     Write-Host "Dry run: $($script:problems.Count) problem(s) to fix before -Publish." -ForegroundColor Red
@@ -185,3 +195,16 @@ Pass "published $($release.Out)"
 
 Test-Published
 Write-Host "Released $tag and verified it." -ForegroundColor Green
+
+# OverTake has no upload API, so the upload stays a hand step; everything around it is ready
+# and the reminder comes last so it's the thing left on screen.
+if (-not $prerelease) {
+  if (Test-Path $overtakeZip) { Remove-Item $overtakeZip }
+  Compress-Archive -Path $installer -DestinationPath $overtakeZip
+  Set-Clipboard -Value ([IO.File]::ReadAllText($overtake, $utf8)).Trim()
+  Write-Host ''
+  Write-Host '==== NOT DONE YET: upload to OverTake ====' -ForegroundColor Yellow
+  Write-Host "  Version:   $version" -ForegroundColor Yellow
+  Write-Host "  Zip:       $overtakeZip" -ForegroundColor Yellow
+  Write-Host "  Changelog: on the clipboard (also in $overtake)" -ForegroundColor Yellow
+}
