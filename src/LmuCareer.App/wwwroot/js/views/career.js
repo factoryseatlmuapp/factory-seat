@@ -449,7 +449,7 @@ export async function careerView(view, id, tab) {
         setting(t("Qualifying"), t("Optional"), { hint: t("Skip it and you start from the back of the grid."), untickable: true }),
         round.raceLaps
           ? setting(t("Race length"), tn(round.raceLaps, "{n} lap", "{n} laps"), { big: true, hint: t("Set the race to laps, not time."), tick: tick("length") })
-          : setting(t("Race length"), formatMinutes(round.raceMinutes), { big: true, hint: t("Set the race to time, not laps."), tick: tick("length") }),
+          : setting(t("Race length"), formatMinutes(round.raceMinutes), { big: true, hint: t("Set it to time, or to the laps that come closest to it: your race time is what counts."), tick: tick("length") }),
         setting(t("Fuel use and tyre wear"), t("Normal"), { big: true, hint: t("Leave both at 1x: real fuel use, real wear."), tick: tick("rates") })));
   }
 
@@ -469,7 +469,7 @@ export async function careerView(view, id, tab) {
         setting(t("Opponents"), t("Same class as you"), { hint: t("As many as you like."), untickable: true }),
         setting(t("Practice"), t("Optional"), { hint: t("Run as much or as little as you like. After you start the weekend, your engineer reads it for pace."), untickable: true }),
         setting(t("Qualifying"), t("Optional"), { hint: t("Skip it and you start from the back of the grid, with no places gained to show."), untickable: true }),
-        setting(t("Race length"), formatMinutes(round.raceMinutes), { big: true, hint: t("Set the race to time, not laps."), tick: tick("length") }),
+        setting(t("Race length"), formatMinutes(round.raceMinutes), { big: true, hint: t("Set it to time, or to the laps that come closest to it: your race time is what counts."), tick: tick("length") }),
         setting(t("Fuel usage and tire wear"), t("Off"), { big: true, hint: t("RaceRoom's usual setting. Leave both off."), tick: tick("rates") })),
       h("div", { class: "notice", style: { marginTop: "16px" } },
         h("div", {}, t("RaceRoom only saves a result when the race finishes. Quit early and the round stays to be raced: run it again, or skip it."))));

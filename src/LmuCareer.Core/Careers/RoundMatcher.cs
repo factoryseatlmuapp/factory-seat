@@ -151,8 +151,19 @@ public static class RoundMatcher
             if (session.RaceLaps != laps)
                 differences.Add(Phrase.Of("race length {raced} laps, briefing says {briefing}", ("raced", session.RaceLaps ?? 0), ("briefing", laps)));
         }
-        else if (session.RaceLaps is int racedLaps)
-            differences.Add(Phrase.Of("race set to {raced} laps, briefing says {briefing} min", ("raced", racedLaps), ("briefing", round.RaceMinutes)));
+        // LMU and rF2 write RaceLaps 0 for a timed race, so only a lap count with the time not
+        // matching makes it a lap race.
+        else if (session.RaceMinutes != round.RaceMinutes && session.RaceLaps is int racedLaps and > 0)
+        {
+            // A race set to laps can't land on the briefing's minutes, so it passes when it ran
+            // as close as a whole number of laps gets: within half a lap of it, or longer.
+            var ran = RaceSeconds(session, player);
+            var averageLap = ran is { } r && racedLaps > 0 ? r / racedLaps : 0;
+            if (ran is not { } seconds)
+                differences.Add(Phrase.Of("race set to {raced} laps, briefing says {briefing} min", ("raced", racedLaps), ("briefing", round.RaceMinutes)));
+            else if (seconds < round.RaceMinutes * 60 - averageLap / 2)
+                differences.Add(Phrase.Of("race ran {ran}, briefing says {briefing} min", ("ran", Clock(seconds)), ("briefing", round.RaceMinutes)));
+        }
         else if (session.RaceMinutes != round.RaceMinutes)
             differences.Add(Phrase.Of("race length {raced} min, briefing says {briefing}", ("raced", session.RaceMinutes), ("briefing", round.RaceMinutes)));
         if (Math.Abs(session.FuelMultiplier - round.FuelMultiplier) > MultiplierTolerance)
@@ -176,4 +187,13 @@ public static class RoundMatcher
             : round.Sim != Sim.Lmu && round.TrackFolder.Length > 0
                 ? session.TrackFolder.Equals(round.TrackFolder, StringComparison.OrdinalIgnoreCase)
                 : session.TrackCourse == round.TrackCourse;
+
+    /// <summary>How long the race ran: the player's time, or the winner's when the player didn't finish.</summary>
+    private static double? RaceSeconds(SessionResult session, EntryResult player) =>
+        player.Status == FinishStatus.Finished && player.FinishTimeSeconds is { } own
+            ? own
+            : session.Entries.Where(e => e.Status == FinishStatus.Finished && e.FinishTimeSeconds > 0).MinBy(e => e.Position)?.FinishTimeSeconds;
+
+    private static string Clock(double seconds) =>
+        TimeSpan.FromSeconds(Math.Round(seconds)) is var t && t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss") : t.ToString(@"m\:ss");
 }

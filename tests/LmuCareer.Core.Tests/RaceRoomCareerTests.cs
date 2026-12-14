@@ -123,7 +123,7 @@ public sealed class RaceRoomCareerTests
     }
 
     // A RaceRoom report of an FRJ race at RaceRoom Raceway, built the way 0.9.9.38 writes them.
-    private static SessionResult Report(int layout, int laps = 0) =>
+    private static SessionResult Report(int layout, int laps = 0, double raceSeconds = 1200) =>
         RaceRoomReports.Parse(new JsonObject
         {
             ["schemaVersion"] = 1,
@@ -132,8 +132,8 @@ public sealed class RaceRoomCareerTests
             ["track"] = new JsonObject { ["trackId"] = 262, ["trackName"] = "RaceRoom Raceway", ["layoutId"] = layout, ["layoutName"] = "Grand Prix", ["lapLengthCm"] = 400000 },
             ["conditions"] = new JsonObject { ["tireWear"] = "off", ["fuelUse"] = "off", ["mechanicalDamage"] = true, ["sessionLengthFormat"] = laps > 0 ? "lap_based" : "time_based", ["sessionMinutes"] = laps > 0 ? 0 : 20, ["sessionLaps"] = laps },
             ["drivers"] = new JsonArray(
-                Driver("Sam Sample", 1, 5001, player: true),
-                Driver("AI Driver", 2, 5002, player: false)),
+                Driver("Sam Sample", 1, 5001, player: true, raceSeconds),
+                Driver("AI Driver", 2, 5002, player: false, raceSeconds)),
         }.ToJsonString(), Names);
 
     private static readonly R3eData Names = R3eData.Parse("""
@@ -141,11 +141,11 @@ public sealed class RaceRoomCareerTests
           "liveries": { "5001": { "Name": "#7", "Car": 4865, "Id": 5001, "TeamName": "Team Samsung" }, "5002": { "Name": "#12", "Car": 4865, "Id": 5002, "TeamName": "Castrol Edge Racing" } } }
         """);
 
-    private static JsonObject Driver(string name, int position, int livery, bool player) => new()
+    private static JsonObject Driver(string name, int position, int livery, bool player, double raceSeconds) => new()
     {
         ["name"] = name, ["userId"] = 0, ["carId"] = 4865, ["classId"] = 253, ["liveryId"] = livery, ["isPlayer"] = player,
         ["startPosition"] = 0, ["positionOverall"] = position, ["positionClass"] = position, ["finishStatus"] = "FINISHED",
-        ["totalTimeMs"] = 1200000 + position, ["bestLapTimeMs"] = 95000,
+        ["totalTimeMs"] = (long)(raceSeconds * 1000) + position, ["bestLapTimeMs"] = 95000,
         ["laps"] = new JsonArray([.. Enumerable.Range(1, 12).Select(i => (JsonNode)new JsonObject { ["lapNumber"] = i, ["lapTimeMs"] = 100000, ["valid"] = true, ["lapStartEtMs"] = -1 })]),
     };
 
@@ -163,16 +163,21 @@ public sealed class RaceRoomCareerTests
     }
 
     [Fact]
-    public void A_lap_race_against_a_timed_briefing_says_how_many_laps_it_was()
+    public void A_lap_race_passes_when_it_ran_within_half_a_lap_of_the_briefing()
     {
         var car = new CareerCar("Formula RaceRoom Junior", "FRJ Cup", "7", "Team Samsung") { Folder = "4865" };
         var round = CalendarBuilder.RoundFor(Catalog, Catalog.Event("r3e-sprint-raceroom-gp")!, "FRJ Cup", DriverRating.Silver);
         round.State = RoundState.Armed;
         round.ArmedAt = ArmedAt;
 
-        var check = RoundMatcher.Check(Report(263, laps: 5), ArmedAt.AddMinutes(50), round, car);
+        MatchVerdict Verdict(int laps, double seconds) => RoundMatcher.Check(Report(263, laps, seconds), ArmedAt.AddMinutes(50), round, car).Verdict;
 
-        Assert.Equal(MatchVerdict.NearMiss, check.Verdict);
-        Assert.Contains("race set to 5 laps, briefing says 20 min", check.Reasons.Select(r => r.ToString()));
+        // The briefing is 20 min: 5 laps of 3:50 come 50 s short, under half a lap.
+        Assert.Equal(MatchVerdict.Match, Verdict(5, 1150));
+        Assert.Equal(MatchVerdict.Match, Verdict(7, 1610));
+        // 4 laps of 4:20 come 2:40 short, more than half a lap: another lap was closer.
+        Assert.Equal(MatchVerdict.NearMiss, Verdict(4, 1040));
+        var shortRace = RoundMatcher.Check(Report(263, laps: 5, raceSeconds: 646), ArmedAt.AddMinutes(50), round, car);
+        Assert.Contains("race ran 10:46, briefing says 20 min", shortRace.Reasons.Select(r => r.ToString()));
     }
 }

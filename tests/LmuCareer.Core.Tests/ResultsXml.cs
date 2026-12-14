@@ -16,7 +16,8 @@ internal sealed class ResultsXml
     public string Course { get; init; } = "Circuit de la Sarthe";
     public long DateTime { get; init; } = 1_790_000_000;
     public int RaceMinutes { get; init; } = 30;
-    public int? RaceLaps { get; init; }
+    // Real LMU and rF2 files write 0 here for a timed race.
+    public int? RaceLaps { get; init; } = 0;
     public double Fuel { get; init; } = 3.5;
     public double Tires { get; init; } = 3.5;
     public string TrackData { get; init; } = "";
