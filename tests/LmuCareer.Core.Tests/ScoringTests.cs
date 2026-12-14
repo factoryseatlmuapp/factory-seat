@@ -164,6 +164,37 @@ public class ScoringTests
     }
 
     [Fact]
+    public void A_one_make_grid_is_not_mistaken_for_copies_of_one_car()
+    {
+        var race = RaceScorer.Score(new ResultsXml()
+            .Car("Kurt McClane", vehicle: "Formula RaceRoom Junior", number: "20", team: "Shell Powered")
+            .Car("Kate Reese", classPos: 2, vehicle: "Formula RaceRoom Junior", number: "30", team: "Sparco Racing")
+            .Car("Jerry Callahan", classPos: 3, vehicle: "Formula RaceRoom Junior", number: "24", team: "Orange Sports")
+            .Parse());
+
+        var table = Standings.Build([race]).Single();
+
+        Assert.Equal(3, table.Drivers.Count);
+        Assert.Equal(0, table.Wildcards);
+    }
+
+    [Fact]
+    public void A_raceroom_copy_under_the_same_name_scores_once()
+    {
+        // RaceRoom copies keep the livery's driver name: 42 AI on 18 liveries put K. van der Linde in twice.
+        var race = RaceScorer.Score(new ResultsXml()
+            .Car("K. van der Linde", classPos: 2, vehicle: "Audi R8 LMS GT3", number: "1", team: "WRT")
+            .Car("K. van der Linde", classPos: 6, vehicle: "Audi R8 LMS GT3", number: "1", team: "WRT")
+            .Car("B. Dörr", vehicle: "Audi R8 LMS GT3", number: "7", team: "Phoenix")
+            .Parse());
+
+        var driver = Standings.Build([race]).Single().Drivers.Single(d => d.Name == "K. van der Linde");
+
+        Assert.Equal(1, driver.Starts);
+        Assert.Equal(18, driver.Points);
+    }
+
+    [Fact]
     public void A_crew_listed_under_a_different_driver_each_race_stays_in_the_table()
     {
         var round1 = RaceScorer.Score(new ResultsXml().Car("Nicklas Nielsen", vehicle: "Ferrari 499P #50", number: "50").Parse());

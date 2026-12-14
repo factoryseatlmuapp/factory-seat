@@ -108,7 +108,9 @@ public static class Standings
     /// </summary>
     private static HashSet<ScoredEntry> Wildcards(List<(int Round, ScoredEntry Scored)> entries)
     {
-        static string CarKey(EntryResult e) => e.VehicleName.Trim().ToUpperInvariant();
+        // RaceRoom's vehicle name is just the model, the same for a whole one-make grid: the number
+        // and team are what make it one livery.
+        static string CarKey(EntryResult e) => $"{e.VehicleName}|{e.CarNumber}|{e.TeamName}".Trim().ToUpperInvariant();
 
         var inCar = entries
             .Where(x => x.Scored.Entry.VehicleName.Length > 0)
@@ -129,7 +131,9 @@ public static class Standings
                 .Select(x => x.Scored)
                 .OrderByDescending(s => inCar[(shared.Key.Car, NameKey(s.Entry.Name))])
                 .ThenByDescending(s => anywhere[NameKey(s.Entry.Name)])
-                .ThenBy(s => s.Entry.ClassPosition)
+                // Still level (a restarted weekend keeps its copies): settle it the same way every
+                // round, or the car's points split between two names.
+                .ThenBy(s => NameKey(s.Entry.Name), StringComparer.Ordinal)
                 .FirstOrDefault();
             foreach (var (_, scored) in shared)
             {
