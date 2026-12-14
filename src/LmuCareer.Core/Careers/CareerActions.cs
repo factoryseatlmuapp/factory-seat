@@ -25,6 +25,7 @@ public static class CareerActions
 
         var checks = ReadChecks(store, career, round, resultsFolder, armedAt, until: null);
         var evaluation = RoundFlow.Evaluate(checks);
+        RoundEvents.Sessions(store.Root, career, round, checks);
 
         // Practice since the weekend started is read for pace, and kept with the round.
         if (Preparation.ReadPractice(checks, round, season.CarFor(round)) is { } practice && practice != round.Practice)
@@ -83,7 +84,9 @@ public static class CareerActions
             var checks = ReadChecks(store, career, round, resultsFolder, round.ArmedAt!.Value, until: null);
             test.Floor = FloorChecks.ForTest(career, round, Preparation.PracticeSessions(checks, round, career.CurrentSeason.CarFor(round)), install);
         }
-        return TestDays.Complete(career, now);
+        var result = TestDays.Complete(career, now);
+        RoundEvents.TestJudged(store.Root, career, round, result.Passed, now);
+        return result;
     }
 
     private static List<SessionCheck> ReadChecks(
@@ -214,6 +217,7 @@ public static class CareerActions
         Rivals.AfterRace(career, round, now);
         career.LastPlayedAt = now;
         store.Save(career);
+        RoundEvents.Counted(store.Root, career, round, now);
         return scored;
     }
 

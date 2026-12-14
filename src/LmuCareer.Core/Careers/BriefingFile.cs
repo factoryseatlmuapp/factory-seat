@@ -27,6 +27,12 @@ public sealed record BriefingFile(
     BriefingRound? Round,
     IReadOnlyList<BriefingSponsor> Sponsors)
 {
+    /// <summary>Since 2.0: a Factory Seat career's seat on the ladder; null for an LMU career.</summary>
+    public BriefingSeat? Seat { get; init; }
+
+    /// <summary>Since 2.0: the newest counted race; null before the first.</summary>
+    public BriefingResult? LastRound { get; init; }
+
     public const string FormatName = "factory-seat-briefing";
     public const int CurrentVersion = 1;
     public const string FileName = "briefing.json";
@@ -39,9 +45,11 @@ public sealed record BriefingFile(
     };
 
     /// <param name="strengthNow">LMU's AI Strength as of its last exit (Settings.JSON), when it could be read.</param>
-    public static BriefingFile For(Career career, ContentCatalog catalog, string? app, DateTimeOffset now, int? strengthNow = null)
+    /// <param name="driver">2.0: the career's driver, when it has one.</param>
+    public static BriefingFile For(Career career, ContentCatalog catalog, string? app, DateTimeOffset now, int? strengthNow = null, Drivers.Driver? driver = null)
     {
         var season = career.CurrentSeason;
+        var ladder = TierLadder.Default;
         return new BriefingFile(FormatName, CurrentVersion, app, now, true,
             new BriefingCareer(career.Id, career.Name, season.Number, season.Car.CarClass, Math.Round(career.Reputation, 1),
                 season.Contract?.TeamName is { Length: > 0 } team ? team : season.Car.TeamName,
@@ -56,7 +64,35 @@ public sealed record BriefingFile(
                     Local = deal.Local,
                     SignedAfterRound = deal.SignedAfterRound,
                 };
-            }).ToList());
+            }).ToList())
+        {
+            Seat = career.Kind == CareerKind.FactorySeat && FactorySeatRules.Current(season, ladder, catalog) is { } current
+                ? new BriefingSeat(driver?.Name, current.Id, current.Tier, current.Discipline, current.Factory,
+                    FactorySeatRules.SeriesIn(season, ladder, catalog).OrderByDescending(s => s.Tier).Select(s => s.Name).ToList())
+                : null,
+            LastRound = LastOf(career, catalog),
+        };
+    }
+
+    /// <summary>The newest counted race, this season or the one before, for a debrief.</summary>
+    private static BriefingResult? LastOf(Career career, ContentCatalog catalog)
+    {
+        var counted = career.PastSeasons.TakeLast(1).Append(career.CurrentSeason)
+            .SelectMany(s => s.Rounds.Where(r => r.State == RoundState.Completed && r.Result is not null).Select(r => (Season: s, Round: r)))
+            .ToList();
+        if (counted.Count == 0) return null;
+        var last = counted.MaxBy(x => x.Round.Result!.AcceptedAt);
+        var round = last.Round;
+        var result = round.Result!;
+        var player = result.Entries.FirstOrDefault(e => e.Entry.IsPlayer);
+        var contract = last.Season.SeriesOf(round)?.Contract ?? last.Season.Contract;
+        return new BriefingResult(last.Season.Number, round.Number, round.EventName, round.Guest, player?.ClassRank,
+            player?.Entry.Status ?? Results.FinishStatus.None, player?.DriverPoints ?? 0,
+            round.Guest ? null : contract?.TargetPosition ?? Progression.DefaultTarget, result.AcceptedAt)
+        {
+            Series = round.SeriesId.Length > 0 ? round.SeriesId : null,
+            GtClass = round.GtClass,
+        };
     }
 
     private static BriefingRound RoundOf(Round round, Career career, ContentCatalog catalog, int? strengthNow)
@@ -108,6 +144,7 @@ public sealed record BriefingFile(
                 ? new BriefingFloor(floor.AiStrength, Careers.Floor.Aggression, floor.Wet && round.Test is null, floor.MinDamage)
                 : null,
             Weather = round.Weather,
+            GtClass = round.GtClass,
         };
     }
 
@@ -223,6 +260,25 @@ public sealed record BriefingRound(
 
     /// <summary>Since 1.4: a New Game+ round's floor; null in a normal career.</summary>
     public BriefingFloor? Floor { get; init; }
+
+    /// <summary>Since 2.0: an IMSA GT3 round's class, "GTD" or "GTD Pro"; null otherwise. Places count in that class only.</summary>
+    public string? GtClass { get; init; }
+}
+
+/// <summary>
+/// Since 2.0, Factory Seat careers only: where the driver sits on the ladder. <paramref name="Series"/>
+/// names every series of the season, highest first; <paramref name="Id"/> is the highest.
+/// </summary>
+public sealed record BriefingSeat(string? Driver, string Id, Tier Tier, Discipline Discipline, bool Factory, IReadOnlyList<string> Series);
+
+/// <summary>
+/// Since 2.0: the newest counted race, for a debrief. <paramref name="Finish"/> is the class place;
+/// <paramref name="Target"/> the team's target place, null for a guest drive.
+/// </summary>
+public sealed record BriefingResult(int Season, int Round, string Event, bool Guest, int? Finish, Results.FinishStatus Status, decimal Points, int? Target, DateTimeOffset CountedAt)
+{
+    public string? Series { get; init; }
+    public string? GtClass { get; init; }
 }
 
 /// <param name="Id">The catalog event; null for a custom event.</param>

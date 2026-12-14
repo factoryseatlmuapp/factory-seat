@@ -151,6 +151,41 @@ The weekend's weather, when the career has random weather on (`null` when it's o
   "race":       [ { "sky": 2, "temperature": 20 }, { "sky": 7, "temperature": 17 }, "..." ] }
 ```
 
+## Added in 2.0 (still version 1)
+
+- `seat`: a Factory Seat career's place on the ladder; `null` for an LMU career. `driver` is the
+  driver's name, `id` the highest series of the season (e.g. `lmu-imsa-gtdpro`), `tier` one of
+  `Junior`, `Mid`, `Advanced`, `Expert`, `discipline` `Prototype` or `SportsGt` (and others as more
+  sims come), `factory` true in a make's factory GT seat, and `series` the names of every series the
+  season is raced in, highest first.
+- `lastRound`: the newest counted race, this season or the last, for a debrief; `null` before the
+  first. `finish` is the class place, `status` as in `history`, `points` what the driver scored,
+  `target` the team's target place (`null` for a guest drive), `countedAt` when it was counted, and
+  `series` / `gtClass` as on `round`.
+- `round.gtClass`: an IMSA GT3 round's class, `GTD` or `GTD Pro`; `null` otherwise. Places and the
+  target count in that class only, though LMU's results file has both as one class.
+
+## round-events.jsonl (2.0)
+
+Next to `briefing.json`, one JSON object per line, oldest first, for a companion that wants to know
+when something happened to a round without comparing briefings. Read the whole file each time it
+changes; it's cut back to its newest 200 lines once it reaches 400. Skip a line that doesn't parse
+(one a crash cut short).
+
+```json
+{"at":"2026-12-13T19:02:11-05:00","kind":"Armed","career":"5f0c…","season":3,"round":4}
+{"at":"2026-12-13T19:31:40-05:00","kind":"Session","career":"5f0c…","season":3,"round":4,"session":"Qualifying","file":"2026_12_13_19_31_40-25Q1.xml"}
+{"at":"2026-12-13T20:40:02-05:00","kind":"Counted","career":"5f0c…","season":3,"round":4,"finish":2,"status":"Finished","points":18}
+```
+
+- `Armed`: the race weekend was started; brief now.
+- `Session`: Factory Seat found a results file for the round (`Practice`, `Qualifying` or `Race`),
+  once per file. It's noted when Factory Seat checks the round, so it can come a while after LMU
+  wrote the file.
+- `Counted`: the race counted; debrief now (`briefing.json`'s `lastRound` has the rest). A test day
+  says `passed` instead of a place.
+- `Disarmed` and `Skipped`: the weekend was called off, or the round skipped.
+
 ## Starting the race weekend from a companion (1.5)
 
 A companion can press **Start race weekend** for the player, so they don't have to Alt-Tab out of

@@ -216,13 +216,20 @@ public sealed class ApiHost
         "retireCareer" => RetireCareer(args),
         "carryOverChoices" => CarryOverChoices(),
         "hallOfFame" => new { entries = _hall.Entries(), headStarts = HeadStarts.Unlocked(_hall.Entries()) },
-        "disarmRound" => Change(args, c => RoundFlow.Disarm(c.CurrentSeason.ArmedRound ?? throw new InvalidOperationException("No round is armed."))),
+        "disarmRound" => Change(args, c =>
+        {
+            var round = c.CurrentSeason.ArmedRound ?? throw new InvalidOperationException("No round is armed.");
+            RoundFlow.Disarm(round);
+            RoundEvents.Disarmed(_store.Root, c, round, DateTimeOffset.Now);
+        }),
         "setRoundLength" => Change(args, c => RoundFlow.SetLength(c.CurrentSeason, OptInt(args, "minutes"), OptInt(args, "fuel"))),
         // 1.5: the pit plans the next round offers at a length, for the Race length window.
         "pitPlans" => PitPlans(Load(args), OptInt(args, "minutes")),
         "skipRound" => Change(args, c =>
         {
-            RoundFlow.Skip(c.CurrentSeason.NextRound ?? throw new InvalidOperationException("No rounds left."));
+            var round = c.CurrentSeason.NextRound ?? throw new InvalidOperationException("No rounds left.");
+            RoundFlow.Skip(round);
+            RoundEvents.Skipped(_store.Root, c, round, DateTimeOffset.Now);
             RookieTryouts.Settle(c, DateTimeOffset.Now);
         }),
         "checkRound" => EvaluationView(CareerActions.CheckArmedRound(_store, Load(args), ResultsFolder, _install?.RaceSavesFolder)),
@@ -771,7 +778,8 @@ public sealed class ApiHost
     {
         try
         {
-            BriefingFile.For(career, ContentCatalog.Default, Updates.CurrentLabel, DateTimeOffset.Now, AiStrengthNow())
+            BriefingFile.For(career, ContentCatalog.Default, Updates.CurrentLabel, DateTimeOffset.Now, AiStrengthNow(),
+                career.DriverId is { } driverId ? Drivers.Load(driverId) : null)
                 .Write(CareerStore.DefaultRoot);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -910,6 +918,7 @@ public sealed class ApiHost
     {
         var round = RoundFlow.Arm(career.CurrentSeason, DateTimeOffset.Now);
         if (_install is not null) round.AiAtStart = AiProof.Settings(_install.SettingsFile);
+        RoundEvents.Armed(_store.Root, career, round, DateTimeOffset.Now);
     }
 
     private static Lineups LineupsOf(string value) =>
