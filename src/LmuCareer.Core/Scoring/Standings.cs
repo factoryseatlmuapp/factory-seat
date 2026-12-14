@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using LmuCareer.Core.Results;
 
 namespace LmuCareer.Core.Scoring;
 
@@ -18,10 +19,12 @@ public sealed record DriverStanding(
 
 public sealed record TeamStanding(string TeamName, decimal Points, int Wins, IReadOnlyList<int?> BestRoundRanks);
 
+/// <param name="Wildcards">Starts by wildcard entries this season, left out of both tables.</param>
 public sealed record ClassStandings(
     string CarClass,
     IReadOnlyList<DriverStanding> Drivers,
-    IReadOnlyList<TeamStanding> Teams);
+    IReadOnlyList<TeamStanding> Teams,
+    int Wildcards = 0);
 
 public static class Standings
 {
@@ -43,8 +46,10 @@ public static class Standings
                 .Where(e => e.Entry.CarClass == carClass)
                 .Select(e => (Round: index, Scored: e)))
             .ToList();
+        var wildcards = Wildcards(entries);
+        var regulars = entries.Where(x => !wildcards.Contains(x.Scored)).ToList();
 
-        var drivers = entries
+        var drivers = regulars
             .GroupBy(x => NameKey(x.Scored.Entry.Name))
             .Select(g =>
             {
@@ -70,7 +75,7 @@ public static class Standings
             .ThenBy(d => d.Name, StringComparer.Ordinal)
             .ToList();
 
-        var teams = entries
+        var teams = regulars
             .GroupBy(x => x.Scored.Entry.TeamName)
             .Select(g =>
             {
@@ -91,7 +96,47 @@ public static class Standings
             .ThenBy(t => t.TeamName, StringComparer.Ordinal)
             .ToList();
 
-        return new ClassStandings(carClass, drivers, teams);
+        return new ClassStandings(carClass, drivers, teams, wildcards.Count);
+    }
+
+    /// <summary>
+    /// rF2 fills a grid bigger than the class by running extra copies of its cars under made-up
+    /// names that change every session. A car is one championship entry, so when it turns up more
+    /// than once in a race, only its regular driver (the name seen in it most often this season)
+    /// and the player are scored; the copies are wildcards. A car raced once per round is never
+    /// touched, which keeps LMU crews that swap the listed driver between races in the table.
+    /// </summary>
+    private static HashSet<ScoredEntry> Wildcards(List<(int Round, ScoredEntry Scored)> entries)
+    {
+        static string CarKey(EntryResult e) => e.VehicleName.Trim().ToUpperInvariant();
+
+        var inCar = entries
+            .Where(x => x.Scored.Entry.VehicleName.Length > 0)
+            .GroupBy(x => (Car: CarKey(x.Scored.Entry), Name: NameKey(x.Scored.Entry.Name)))
+            .ToDictionary(g => g.Key, g => g.Select(x => x.Round).Distinct().Count());
+        var anywhere = entries
+            .GroupBy(x => NameKey(x.Scored.Entry.Name))
+            .ToDictionary(g => g.Key, g => g.Select(x => x.Round).Distinct().Count());
+
+        var wildcards = new HashSet<ScoredEntry>(ReferenceEqualityComparer.Instance);
+        foreach (var shared in entries
+                     .Where(x => x.Scored.Entry.VehicleName.Length > 0)
+                     .GroupBy(x => (x.Round, Car: CarKey(x.Scored.Entry)))
+                     .Where(g => g.Count() > 1))
+        {
+            var regular = shared
+                .Where(x => !x.Scored.Entry.IsPlayer)
+                .Select(x => x.Scored)
+                .OrderByDescending(s => inCar[(shared.Key.Car, NameKey(s.Entry.Name))])
+                .ThenByDescending(s => anywhere[NameKey(s.Entry.Name)])
+                .ThenBy(s => s.Entry.ClassPosition)
+                .FirstOrDefault();
+            foreach (var (_, scored) in shared)
+            {
+                if (!scored.Entry.IsPlayer && !ReferenceEquals(scored, regular)) wildcards.Add(scored);
+            }
+        }
+        return wildcards;
     }
 
     /// <summary>

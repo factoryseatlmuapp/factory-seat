@@ -133,6 +133,48 @@ public class ScoringTests
         Assert.Equal(25, scored.DriverPoints);
     }
 
+    // rF2 at 33 AI with a 26-car IndyCar field (Doc's Indy files, 12/13): the #77 ran twice, once with
+    // its own driver and once under a filler name that is different every session.
+    private static ScoredRace Overrun(string filler, bool fillerAhead) => RaceScorer.Score(new ResultsXml()
+        .Car("Doc Holliday", player: true, classPos: 3, vehicle: "Dallara IR18 #2", number: "2", team: "Penske")
+        .Car("Josef Newgarden", classPos: fillerAhead ? 5 : 1, vehicle: "Dallara IR18 #2", number: "2", team: "Penske")
+        .Car("Callum Ilott", classPos: fillerAhead ? 4 : 2, vehicle: "Dallara IR18 #77", number: "77", team: "Juncos")
+        .Car(filler, classPos: fillerAhead ? 1 : 4, vehicle: "Dallara IR18 #77", number: "77", team: "Juncos")
+        .Car("Alex Palou", classPos: fillerAhead ? 2 : 5, vehicle: "Dallara IR18 #10", number: "10", team: "Ganassi")
+        .Parse());
+
+    [Fact]
+    public void Copies_of_a_car_are_wildcards_left_out_of_the_tables()
+    {
+        var table = Standings.Build([Overrun("Tim Privett", false), Overrun("Brady Buskirk", true), Overrun("Ken Pavlov", false)]).Single();
+
+        Assert.Equal(["Alex Palou", "Callum Ilott", "Doc Holliday", "Josef Newgarden"], table.Drivers.Select(d => d.Name).Order());
+        Assert.Equal(3, table.Wildcards);
+        // A wildcard's points don't reach the teams' table either.
+        Assert.Equal(table.Drivers.Where(d => d.TeamName == "Juncos").Sum(d => d.Points), table.Teams.Single(t => t.TeamName == "Juncos").Points);
+    }
+
+    [Fact]
+    public void The_player_and_the_cars_regular_both_score_when_they_share_a_car()
+    {
+        var table = Standings.Build([Overrun("Tim Privett", false)]).Single();
+
+        Assert.Contains(table.Drivers, d => d.Name == "Doc Holliday");
+        Assert.Contains(table.Drivers, d => d.Name == "Josef Newgarden");
+    }
+
+    [Fact]
+    public void A_crew_listed_under_a_different_driver_each_race_stays_in_the_table()
+    {
+        var round1 = RaceScorer.Score(new ResultsXml().Car("Nicklas Nielsen", vehicle: "Ferrari 499P #50", number: "50").Parse());
+        var round2 = RaceScorer.Score(new ResultsXml().Car("Antonio Fuoco", vehicle: "Ferrari 499P #50", number: "50").Parse());
+
+        var table = Standings.Build([round1, round2]).Single();
+
+        Assert.Equal(2, table.Drivers.Count);
+        Assert.Equal(0, table.Wildcards);
+    }
+
     [Fact]
     public void Standings_merge_accented_and_plain_spellings_of_one_driver()
     {

@@ -2506,6 +2506,8 @@ export async function careerView(view, id, tab) {
             d.roundRanks.map((rank) => h("td", { class: "num" + (rank === 1 ? "" : " muted") }, rank ?? "–")),
             h("td", { class: "num" }, d.wins), h("td", { class: "num" }, d.poles),
             h("td", { class: "num", style: { fontWeight: 700 } }, number(+d.points.toFixed(1)))))))),
+      table.wildcards ? h("div", { class: "faint", style: { marginTop: "6px" } },
+        t("{n} entries are registered for this championship. Any extra cars on the grid are wildcard entries: they race for the win, but they don't score championship points.", { n: table.drivers.length })) : null,
       h("div", { class: "section-title", style: { marginTop: "24px" } }, t("Teams")),
       h("div", { class: "card quiet", style: { padding: "4px 8px", maxWidth: "620px" } },
         h("table", { class: "table" },
