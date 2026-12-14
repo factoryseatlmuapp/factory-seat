@@ -91,6 +91,11 @@ public sealed class RaceRoomCareerTests
         Assert.Equal("LMP3", Progression.NextClass("Aquila CR1 Cup", _ => true));
         Assert.Equal("GT3", Progression.NextClass("Alpine A110 Cup", c => c == "GT3"));
         Assert.Equal("Hyper", Progression.NextClass("P2", c => c == "Hyper"));
+        // Free RaceRoom has no open-wheel step past Junior: its juniors go to the Silhouette Series,
+        // unless rF2 has an open-wheel seat for them.
+        bool FreeOnly(string c) => Catalog.Cars.Any(car => car.Class == c && Progression.CanOffer(car, new Career { RaceRoom = true }, null));
+        Assert.Equal("Silhouette Series", Progression.NextClass("FRJ Cup", FreeOnly));
+        Assert.Equal("USF Pro 2000", Progression.NextClass("FRJ Cup", c => FreeOnly(c) || c == "USF Pro 2000"));
         Assert.Equal(25, Progression.Threshold("Silhouette Series"));
         Assert.Equal(40, Progression.Threshold("P2"));
     }

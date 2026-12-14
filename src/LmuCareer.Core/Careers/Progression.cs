@@ -675,13 +675,15 @@ public static class Progression
     /// </summary>
     public static string? NextClass(string carClass, Func<string, bool> available, CareerPath? path = null)
     {
-        // Another sim's class goes up a tier in its discipline, to whichever sim has the seat.
+        // Another sim's class goes up a tier in its discipline, to whichever sim has the seat. With
+        // nothing there, it goes up in its own sim: free RaceRoom's open-wheel junior has no open-wheel
+        // step in RaceRoom or LMU, so its drivers move to the Silhouette Series rather than stall.
         if (LmuLadder.IsOtherSim(carClass))
         {
             var from = TierLadder.Default.Series.First(s => s.Sim != Sim.Lmu && s.CarClass == carClass);
-            return TierLadder.Default.Series
-                .Where(s => s.Discipline == from.Discipline && s.Tier == from.Tier + 1 && s.Era == Era.Modern && s.StandIn is null)
-                .Select(s => s.CarClass).Distinct().FirstOrDefault(available);
+            var up = TierLadder.Default.Series.Where(s => s.Tier == from.Tier + 1 && s.Era == Era.Modern && s.StandIn is null).ToList();
+            return up.Where(s => s.Discipline == from.Discipline).Select(s => s.CarClass).Distinct().FirstOrDefault(available)
+                ?? up.Where(s => s.Sim == from.Sim).Select(s => s.CarClass).Distinct().FirstOrDefault(available);
         }
         var ladder = LadderFor(path);
         var rank = Ladder.ToList().IndexOf(carClass);
