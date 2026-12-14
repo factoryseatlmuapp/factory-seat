@@ -1,0 +1,214 @@
+using LmuCareer.Core.Careers;
+using LmuCareer.Core.Content;
+using LmuCareer.Core.Drivers;
+using LmuCareer.Core.Scoring;
+
+namespace LmuCareer.Core.Tests;
+
+public class GtPathwayTests
+{
+    private static readonly ContentCatalog Catalog = ContentCatalog.Default;
+    private static readonly TierLadder Ladder = TierLadder.Default;
+    private const string Elms = "barcelona-4";
+    private const string Wec = "spa-6";
+    private const string Daytona = "daytona-24";
+
+    /// <summary>A 2.0 GT3 career whose season just ended with the player finishing every race in <paramref name="rank"/>.</summary>
+    private static Career Gt(decimal reputation, int rank, string eventId, string team = "Sample Racing", params (string EventId, string Team)[] past)
+    {
+        var rounds = Enumerable.Range(1, 6).Select(n => ProgressionTests.Counted(n, rank, "GT3")).ToArray();
+        foreach (var r in rounds) r.EventId = eventId;
+        var career = ProgressionTests.CareerWith(reputation, "GT3", rounds);
+        career.Kind = CareerKind.FactorySeat;
+        career.CurrentSeason.Car = career.CurrentSeason.Car with { TeamName = team };
+        career.CurrentSeason.Contract = new Contract { TeamName = team, Tier = 2, TargetPosition = 6 };
+        foreach (var (pastEvent, pastTeam) in past)
+        {
+            career.PastSeasons.Add(new Season
+            {
+                Number = career.PastSeasons.Count + 1,
+                Car = new CareerCar("Lexus RCF LMGT3", "GT3", "69", pastTeam),
+                Contract = new Contract { TeamName = pastTeam },
+                Rounds = [new Round { Number = 1, EventId = pastEvent }],
+            });
+        }
+        career.CurrentSeason.Number = past.Length + 1;
+        return career;
+    }
+
+    private static Career WithoutImsa(Career career)
+    {
+        career.OwnedContent = [.. career.OwnedContent.Where(p => !p.StartsWith("us-"))];
+        return career;
+    }
+
+    private static List<TeamOffer> End(Career career, Pace pace)
+    {
+        Progression.EndSeason(career, Catalog, install: null, seed: 1, pace: pace);
+        return career.Offers;
+    }
+
+    private static Tier TopTier(TeamOffer offer) => FactorySeatRules.SeatsOf(offer, Ladder, Catalog).First().Tier;
+
+    [Fact]
+    public void A_GT_driver_starts_in_the_ELMS_and_a_good_season_brings_WEC_or_GTD()
+    {
+        var offers = End(Gt(0, 1, Elms), Pace.QuickClimb);
+        Assert.All(offers, o => Assert.False(string.IsNullOrEmpty(o.SeriesId)));
+        Assert.Contains(offers, o => o.Kind == OfferKind.Promotion && o.SeriesId is "lmu-wec-lmgt3" or "lmu-imsa-gtd");
+        Assert.DoesNotContain(offers, o => TopTier(o) == Tier.Expert);
+    }
+
+    [Fact]
+    public void Missing_the_target_keeps_a_GT_driver_in_the_ELMS()
+    {
+        var offers = End(Gt(0, 10, Elms), Pace.QuickClimb);
+        Assert.All(offers.Where(o => o.CarClass == "GT3"), o => Assert.Equal("lmu-elms-lmgt3", o.SeriesId));
+    }
+
+    [Fact]
+    public void A_proper_career_races_GTD_as_well_as_the_WEC_before_the_factory_calls()
+    {
+        var held = End(Gt(80, 1, Wec, past: (Elms, "Kessel Racing")), Pace.ProperCareer);
+        Assert.DoesNotContain(held, o => TopTier(o) == Tier.Expert);
+        Assert.Contains(held, o => o.SeriesId == "lmu-imsa-gtd");
+
+        var called = End(Gt(80, 1, Wec, past: [(Elms, "Kessel Racing"), (Daytona, "Kessel Racing")]), Pace.ProperCareer);
+        Assert.Contains(called, o => TopTier(o) == Tier.Expert);
+    }
+
+    [Fact]
+    public void The_top_GT_seat_is_GTD_Pro_with_the_makes_factory_team()
+    {
+        var offers = End(Gt(80, 1, Wec), Pace.QuickClimb).Where(o => TopTier(o) == Tier.Expert).ToList();
+        Assert.NotEmpty(offers);
+        foreach (var offer in offers)
+        {
+            Assert.True(ImsaGt.IsProSeat(offer.TeamName, Catalog.Car(offer.CarFolder)!.Brand), offer.TeamName);
+            Assert.Contains("lmu-imsa-gtdpro", FactorySeatRules.SeatsOf(offer, Ladder, Catalog).Select(s => s.Id));
+        }
+    }
+
+    [Fact]
+    public void Without_IMSA_the_factory_teams_WEC_seat_is_the_top_GT_seat()
+    {
+        var offers = End(WithoutImsa(Gt(80, 1, Wec)), Pace.QuickClimb).Where(o => TopTier(o) == Tier.Expert).ToList();
+        Assert.NotEmpty(offers);
+        Assert.All(offers, o => Assert.Equal("lmu-wec-lmgt3-factory", o.SeriesId));
+        Assert.All(offers, o => Assert.True(ImsaGt.IsProSeat(o.TeamName, Catalog.Car(o.CarFolder)!.Brand)));
+    }
+
+    [Fact]
+    public void The_top_GT_seat_still_needs_the_top_tiers_reputation()
+    {
+        Assert.DoesNotContain(End(Gt(20, 1, Wec), Pace.QuickClimb), o => TopTier(o) == Tier.Expert);
+    }
+
+    [Fact]
+    public void Without_IMSA_the_GT_tier_below_the_top_is_the_WEC_alone()
+    {
+        var offers = End(WithoutImsa(Gt(0, 1, Elms)), Pace.ProperCareer);
+        Assert.DoesNotContain(offers, o => o.SeriesId?.StartsWith("lmu-imsa") == true || o.ImsaTeam.Length > 0);
+    }
+
+    [Fact]
+    public void IMSA_beside_a_seat_stays_only_at_its_tier()
+    {
+        foreach (var offer in End(Gt(80, 1, Wec, past: (Daytona, "Kessel Racing")), Pace.QuickClimb).Where(o => o.ImsaTeam.Length > 0))
+        {
+            var seats = FactorySeatRules.SeatsOf(offer, Ladder, Catalog).ToList();
+            // The only mix of tiers is the factory deal: the WEC seat with GTD Pro, at the same team.
+            if (seats.Select(s => s.Tier).Distinct().Count() > 1)
+            {
+                Assert.Equal("lmu-imsa-gtdpro", seats[0].Id);
+                Assert.Equal(offer.TeamName, offer.ImsaTeam);
+            }
+        }
+    }
+
+    [Fact]
+    public void Every_make_has_a_GTD_Pro_team_on_the_grid_in_its_car()
+    {
+        var brands = Catalog.Teams.Where(t => t.Class == "GT3").SelectMany(t => t.Cars).Select(f => Catalog.Car(f)?.Brand).OfType<string>().Distinct();
+        foreach (var brand in brands)
+        {
+            var team = ImsaGt.ProTeam(brand);
+            Assert.NotNull(team);
+            Assert.Contains(Catalog.Teams, t => t.Class == "GT3" && t.Name == team && t.Cars.Any(f => Catalog.Car(f)?.Brand == brand));
+        }
+    }
+
+    [Fact]
+    public void Team_names_match_loosely_but_not_a_team_running_under_anothers_name()
+    {
+        Assert.True(ImsaGt.SameTeam("Heart of Racing", "Heart of Racing Team"));
+        Assert.True(ImsaGt.SameTeam("Iron Lynx", "Iron Lynx"));
+        Assert.False(ImsaGt.SameTeam("Iron Lynx", "Team Qatar by Iron Lynx"));
+        Assert.False(ImsaGt.SameTeam("The Bend Manthey", "Manthey DK Engineering"));
+        Assert.False(ImsaGt.IsProSeat("Iron Lynx", "porsche"));
+    }
+
+    private static Results.SessionResult ImsaRace()
+    {
+        var aston = Catalog.Car("Vantage_AMR_GT3Evo_2024")!.CarTypes[0];
+        var ferrari = Catalog.Car("Ferrari_296GT3_2023")!.CarTypes[0];
+        return new ResultsXml()
+            .Car("Pro 1", carType: aston, classPos: 1, team: "Heart of Racing Team", number: "23")
+            .Car("Am 1", carType: ferrari, classPos: 2, team: "Kessel Racing", number: "57")
+            .Car("Me", classPos: 3, team: "Sample Racing", number: "69", player: true)
+            .Car("Pro 2", carType: ferrari, classPos: 4, team: "Vista AF Corse", number: "21")
+            .Parse();
+    }
+
+    [Fact]
+    public void An_IMSA_race_counts_the_players_class_only()
+    {
+        var gtd = RaceScorer.Score(ImsaGt.Split(ImsaRace(), ImsaGt.Gtd, Catalog));
+        var me = gtd.Entries.Single(e => e.Entry.IsPlayer);
+        Assert.Equal(2, me.ClassRank);
+        Assert.Equal(["Pro 1", "Pro 2"], gtd.Entries.Where(e => e.Entry.CarClass == ImsaGt.GtdPro).Select(e => e.Entry.Name));
+
+        // In a GTD Pro seat the player's own team counts as GTD Pro, whatever the file calls it.
+        var pro = RaceScorer.Score(ImsaGt.Split(ImsaRace(), ImsaGt.GtdPro, Catalog));
+        Assert.Equal(2, pro.Entries.Single(e => e.Entry.IsPlayer).ClassRank);
+        Assert.Equal(["Am 1"], pro.Entries.Where(e => e.Entry.CarClass == ImsaGt.Gtd).Select(e => e.Entry.Name));
+    }
+
+    [Fact]
+    public void The_ELMS_and_IMSA_calendars_come_from_their_own_events()
+    {
+        var owned = Catalog.Packs.Select(p => p.Id).ToList();
+        var elms = CalendarBuilder.DefaultSeason(Catalog, "GT3", DriverRating.Silver, owned, championship: Championships.Elms);
+        Assert.All(elms, r => Assert.StartsWith("european", Catalog.Event(r.EventId)!.Series));
+
+        var imsa = CalendarBuilder.DefaultSeason(Catalog, "GT3", DriverRating.Silver, owned, championship: Imsa.Championship);
+        Assert.True(imsa.Count >= Imsa.MinRounds);
+        Assert.All(imsa, r => { Assert.True(Catalog.Event(r.EventId)!.Imsa); Assert.Equal("", r.SeriesId); });
+    }
+
+    [Fact]
+    public void A_GTD_Pro_season_marks_its_IMSA_rounds_and_reads_as_GTD_Pro()
+    {
+        var career = Gt(80, 1, Wec);
+        var season = career.CurrentSeason;
+        season.Rounds = CalendarBuilder.DefaultSeason(Catalog, "GT3", DriverRating.Silver, career.OwnedContent, championship: Imsa.Championship);
+        season.Car = season.Car with { CarType = Catalog.Car("Vantage_AMR_GT3Evo_2024")!.CarTypes[0], TeamName = "Heart of Racing Team", Folder = "Vantage_AMR_GT3Evo_2024" };
+        season.Contract = new Contract { TeamName = "Heart of Racing Team" };
+        FactorySeatRules.Signed(season, new TeamOffer { SeriesId = "lmu-imsa-gtdpro" }, Ladder, Catalog);
+        Assert.All(season.Rounds, r => Assert.Equal(ImsaGt.GtdPro, r.GtClass));
+        Assert.Equal("lmu-imsa-gtdpro", FactorySeatRules.SeriesOf(season, Ladder, Catalog)!.Id);
+
+        // Worked out from the rounds and the team alone, for a season with no named series.
+        season.Contract.SeriesId = null;
+        Assert.Equal("lmu-imsa-gtdpro", FactorySeatRules.SeriesOf(season, Ladder, Catalog)!.Id);
+    }
+
+    [Fact]
+    public void An_LMU_careers_seasons_read_as_before()
+    {
+        var lmu = ProgressionTests.CareerWith(0, "GT3", ProgressionTests.Season(8, _ => 1));
+        foreach (var r in lmu.CurrentSeason.Rounds) r.EventId = Wec;
+        Assert.Equal("lmu-wec-lmgt3", FactorySeatRules.SeriesOf(lmu.CurrentSeason, Ladder, Catalog)!.Id);
+        Assert.All(lmu.CurrentSeason.Rounds, r => Assert.Null(r.GtClass));
+    }
+}

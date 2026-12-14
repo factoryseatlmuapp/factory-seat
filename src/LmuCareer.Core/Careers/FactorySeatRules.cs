@@ -11,28 +11,77 @@ namespace LmuCareer.Core.Careers;
 /// </summary>
 public static class FactorySeatRules
 {
-    private static bool Playable(SeriesInfo s) => s.Sim == Sim.Lmu && s.Era == Era.Modern;
-
-    /// <summary>The series a season is raced in, from its class and, for LMP2, which championship its rounds come from.</summary>
-    public static SeriesInfo? SeriesOf(Season season, TierLadder ladder, ContentCatalog catalog)
+    /// <summary>
+    /// Whether the player can race a series: an LMU one of today, and for IMSA, enough of its
+    /// events owned for a season. A stand-in only while the series it stands in for can't be raced.
+    /// </summary>
+    public static bool Playable(SeriesInfo s, Career career, TierLadder ladder, ContentCatalog catalog)
     {
-        var carClass = season.Car.CarClass;
-        var matches = ladder.Series.Where(s => s.Sim == Sim.Lmu && s.CarClass.Equals(carClass, StringComparison.OrdinalIgnoreCase)).ToList();
-        if (matches.Count <= 1) return matches.FirstOrDefault();
-        var european = season.ChampionshipRounds.Any(r => Championships.Of(r, catalog) == Championships.Elms);
-        return matches.FirstOrDefault(s => s.Championship == (european ? Championships.Elms : Championships.Wec)) ?? matches[0];
+        if (s.Sim != Sim.Lmu || s.Era != Era.Modern) return false;
+        if (s.StandIn is { } standIn) return ladder.Get(standIn) is not { } target || !Playable(target, career, ladder, catalog);
+        return s.Championship != Imsa.Championship
+            || Imsa.Calendar(catalog, s.CarClass, career.Rating, career.OwnedContent).Count >= Imsa.MinRounds;
     }
 
-    /// <summary>The series a class leads to by default: the one a team offering that class races in.</summary>
-    public static SeriesInfo? SeriesFor(string carClass, TierLadder ladder) =>
-        ladder.Series.Where(s => s.Sim == Sim.Lmu && s.CarClass.Equals(carClass, StringComparison.OrdinalIgnoreCase)).OrderBy(s => s.Championship == Championships.Elms ? 0 : 1).FirstOrDefault();
+    private static string? BrandOf(CareerCar car, ContentCatalog catalog) =>
+        (catalog.Car(car.Folder) ?? catalog.CarByType(car.CarType))?.Brand;
+
+    /// <summary>
+    /// The series a seat is in, from its class, the championship its rounds are from and, for GT3
+    /// in IMSA, whether the team is the make's GTD Pro one. Stand-ins are only ever picked by name.
+    /// </summary>
+    public static SeriesInfo? Infer(string carClass, string championship, string teamName, string? brand, TierLadder ladder)
+    {
+        var matches = ladder.Series.Where(s => s.Sim == Sim.Lmu && s.StandIn is null && s.CarClass.Equals(carClass, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (matches.Count <= 1) return matches.FirstOrDefault();
+        var here = matches.Where(s => s.Championship == championship).ToList();
+        if (here.Count == 0) here = matches.Where(s => s.Championship == Championships.Wec).DefaultIfEmpty(matches[0]).ToList();
+        return here.Count == 1 ? here[0] : here.FirstOrDefault(s => s.Factory == ImsaGt.IsProSeat(teamName, brand)) ?? here[0];
+    }
+
+    /// <summary>The championship a season's own rounds are from: the ELMS if any are, IMSA if all are, else the WEC.</summary>
+    private static string ChampionshipOf(Season season, ContentCatalog catalog)
+    {
+        var rounds = season.ChampionshipRounds.ToList();
+        if (rounds.Any(r => Championships.Of(r, catalog) == Championships.Elms)) return Championships.Elms;
+        return rounds.Count > 0 && rounds.All(r => Imsa.IsImsa(r, catalog)) ? Imsa.Championship : Championships.Wec;
+    }
+
+    /// <summary>The series of the season's own championship: the one its deal names, or else worked out from its rounds.</summary>
+    public static SeriesInfo? SeriesOf(Season season, TierLadder ladder, ContentCatalog catalog)
+    {
+        if (season.Contract?.SeriesId is { Length: > 0 } id && ladder.Get(id) is { } named) return named;
+        var team = season.Contract?.TeamName is { Length: > 0 } contracted ? contracted : season.Car.TeamName;
+        return Infer(season.Car.CarClass, ChampionshipOf(season, catalog), team, BrandOf(season.Car, catalog), ladder);
+    }
+
+    /// <summary>The series of IMSA raced beside the season's own, or null.</summary>
+    public static SeriesInfo? SideSeries(Season season, TierLadder ladder, ContentCatalog catalog) =>
+        season.Series.FirstOrDefault(s => s.Id == Imsa.Id) is { } side
+            ? Infer(side.Car.CarClass, Imsa.Championship, side.Contract?.TeamName ?? side.Car.TeamName, BrandOf(side.Car, catalog), ladder)
+            : null;
+
+    /// <summary>The series a round counts for: IMSA's beside the season, or the season's own.</summary>
+    public static SeriesInfo? SeriesOf(Season season, Round round, TierLadder ladder, ContentCatalog catalog) =>
+        round.SeriesId == Imsa.Id ? SideSeries(season, ladder, catalog) : SeriesOf(season, ladder, catalog);
+
+    /// <summary>Every series the season is raced in.</summary>
+    public static IEnumerable<SeriesInfo> SeriesIn(Season season, TierLadder ladder, ContentCatalog catalog) =>
+        new[] { SeriesOf(season, ladder, catalog), SideSeries(season, ladder, catalog) }.OfType<SeriesInfo>().DistinctBy(s => s.Id);
+
+    /// <summary>
+    /// Where the season puts the driver on the ladder: its highest series. A factory GT deal of WEC
+    /// and GTD Pro is a GTD Pro season.
+    /// </summary>
+    public static SeriesInfo? Current(Season season, TierLadder ladder, ContentCatalog catalog) =>
+        SeriesIn(season, ladder, catalog).OrderByDescending(s => s.Tier).FirstOrDefault();
 
     /// <summary>The different series of a tier the career has raced, this season included.</summary>
     public static IReadOnlySet<string> RacedIn(Career career, Tier tier, TierLadder ladder, ContentCatalog catalog) =>
         career.PastSeasons.Append(career.CurrentSeason)
-            .Select(s => SeriesOf(s, ladder, catalog))
-            .Where(s => s?.Tier == tier)
-            .Select(s => s!.Id)
+            .SelectMany(s => SeriesIn(s, ladder, catalog))
+            .Where(s => s.Tier == tier)
+            .Select(s => s.Id)
             .ToHashSet();
 
     /// <summary>
@@ -52,7 +101,7 @@ public static class FactorySeatRules
     /// </summary>
     public static bool Held(Career career, Pace pace, SeriesInfo current, TierLadder ladder, ContentCatalog catalog)
     {
-        var there = ladder.Series.Count(s => Playable(s) && s.Tier == current.Tier && s.Discipline == current.Discipline);
+        var there = ladder.Series.Count(s => s.Tier == current.Tier && s.Discipline == current.Discipline && Playable(s, career, ladder, catalog));
         return RacedIn(career, current.Tier, ladder, catalog).Count < Math.Min(FactorySeatTuning.HeldSeries(pace), there);
     }
 
@@ -65,8 +114,9 @@ public static class FactorySeatRules
     {
         var season = career.CurrentSeason;
         if (season.Review is not { TargetMet: true }) return null;
-        if (SeriesOf(season, ladder, catalog) is not { } current) return null;
-        var up = ladder.Series.FirstOrDefault(s => Playable(s) && s.Discipline == current.Discipline && s.Tier == current.Tier + 1 && drivable(s.CarClass));
+        if (Current(season, ladder, catalog) is not { } current) return null;
+        var up = ladder.Series.FirstOrDefault(s => s.Discipline == current.Discipline && s.Tier == current.Tier + 1
+            && Playable(s, career, ladder, catalog) && drivable(s.CarClass));
         if (up is null || Held(career, pace, current, ladder, catalog)) return null;
         if (up.Tier == Tier.Expert && career.Reputation < FactorySeatTuning.TopTierReputation) return null;
         return up;
@@ -74,8 +124,8 @@ public static class FactorySeatRules
 
     /// <summary>
     /// Makes a freshly built career a Factory Seat one for this driver. A new driver starts in the
-    /// ladder's start tier; one carried over from LMU brings the reputation they earned, which teams
-    /// in another discipline see at a discount.
+    /// ladder's start tier, in GT or prototypes; one carried over from LMU brings the reputation they
+    /// earned, which teams in another discipline see at a discount.
     /// </summary>
     public static void Begin(Career career, Driver driver, TierLadder ladder, ContentCatalog catalog)
     {
@@ -83,8 +133,9 @@ public static class FactorySeatRules
             ?? throw new PlayerError("Factory Seat doesn't race that class yet.");
         if (driver.CarriedFrom is null && driver.Record.Count == 0)
         {
-            var start = ladder.StartTier(s => s.Sim == Sim.Lmu);
-            if (series.Tier != start) throw new PlayerError("A new driver starts in {series}.", ("series", string.Join(" or ", ladder.InTier(start, s => s.Sim == Sim.Lmu).Select(s => s.Name))));
+            bool Lmu(SeriesInfo s) => s.Sim == Sim.Lmu && s.StandIn is null;
+            var start = ladder.StartTier(Lmu);
+            if (series.Tier != start) throw new PlayerError("A new driver starts in {series}.", ("series", string.Join(" or ", ladder.InTier(start, Lmu).Where(s => s.Era == Era.Modern).Select(s => s.Name))));
         }
         career.Kind = CareerKind.FactorySeat;
         career.DriverId = driver.Id;
@@ -92,20 +143,132 @@ public static class FactorySeatRules
         career.Nationality = driver.Nationality;
         career.Reputation = driver.ReputationSeenBy(series.Discipline);
         career.Rating = Progression.RatingFor(career.Reputation);
+        if (career.CurrentSeason.Contract is { } contract) contract.SeriesId = series.Id;
+        MarkGtClasses(career.CurrentSeason, ladder, catalog);
+    }
+
+    /// <summary>A season signed from an offer: its deal names the seat's series, and its IMSA GT3 rounds their class.</summary>
+    public static void Signed(Season season, TeamOffer offer, TierLadder ladder, ContentCatalog catalog)
+    {
+        if (season.Contract is { } contract && offer.SeriesId is { Length: > 0 } id) contract.SeriesId = id;
+        MarkGtClasses(season, ladder, catalog);
+    }
+
+    /// <summary>Each IMSA round raced in GT3 counts in GTD Pro or GTD, by the seat it's raced in.</summary>
+    public static void MarkGtClasses(Season season, TierLadder ladder, ContentCatalog catalog)
+    {
+        foreach (var round in season.Rounds.Where(r => !r.Guest && r.Test is null && Imsa.IsImsa(r, catalog)))
+        {
+            round.GtClass = season.CarFor(round).CarClass.Equals(LmuLadder.Gt3, StringComparison.OrdinalIgnoreCase)
+                && SeriesOf(season, round, ladder, catalog) is { Championship: Imsa.Championship } series
+                ? series.Factory ? ImsaGt.GtdPro : ImsaGt.Gtd
+                : null;
+        }
+    }
+
+    /// <summary>The series an offer's seat puts the driver in, its highest first: a factory GT deal names two.</summary>
+    public static IEnumerable<SeriesInfo> SeatsOf(TeamOffer offer, TierLadder ladder, ContentCatalog catalog)
+    {
+        if (offer.SeriesId is not { Length: > 0 } id || ladder.Get(id) is not { } main) yield break;
+        var side = offer.ImsaTeam.Length > 0
+            ? Infer(offer.CarClass, Imsa.Championship, offer.ImsaTeam, catalog.Car(offer.CarFolder)?.Brand, ladder)
+            : null;
+        if (side is not null && side.Tier > main.Tier) yield return side;
+        yield return main;
+        if (side is not null && side.Tier <= main.Tier && side.Id != main.Id) yield return side;
     }
 
     /// <summary>
-    /// Takes away the offers the ladder doesn't allow: a different discipline only at the same tier
-    /// or below, and the tier above only from the series this season earned. A re-sign always stays.
+    /// Names the series of each offer's seat and takes away the ones the ladder doesn't allow: a
+    /// different discipline only at the same tier or below, the tier above only from the series
+    /// this season earned. GT3 is one class from the ELMS to GTD Pro, so the seat, not the car,
+    /// says where an offer stands. IMSA beside a seat stays only at the same tier, except the
+    /// factory deal of WEC and GTD Pro. A re-sign, or a deal signed mid-season, always stays, in the
+    /// same series unless the pace is <paramref name="held"/> for one of the tier's others.
     /// </summary>
-    public static List<TeamOffer> Filter(Career career, IEnumerable<TeamOffer> offers, SeriesInfo? stepUp, TierLadder ladder, ContentCatalog catalog)
+    public static List<TeamOffer> Seat(Career career, IEnumerable<TeamOffer> offers, SeriesInfo? stepUp, TierLadder ladder, ContentCatalog catalog, Random random, bool held = false)
     {
-        if (SeriesOf(career.CurrentSeason, ladder, catalog) is not { } from) return offers.ToList();
-        return offers.Where(o =>
+        var season = career.CurrentSeason;
+        if (Current(season, ladder, catalog) is not { } from) return offers.ToList();
+        var main = SeriesOf(season, ladder, catalog);
+        var all = offers.ToList();
+        var kept = new List<TeamOffer>();
+
+        bool Allowed(SeriesInfo to) => TierLadder.CanMove(from, to)
+            && (to.Tier <= from.Tier || (stepUp is not null && to.Tier == stepUp.Tier && to.Discipline == stepUp.Discipline));
+
+        foreach (var offer in all)
         {
-            if (o.Kind == OfferKind.ReSign) return true;
-            if (SeriesFor(o.CarClass, ladder) is not { } to || !TierLadder.CanMove(from, to)) return false;
-            return to.Tier <= from.Tier || (stepUp is not null && o.CarClass.Equals(stepUp.CarClass, StringComparison.OrdinalIgnoreCase));
-        }).ToList();
+            var brand = catalog.Car(offer.CarFolder)?.Brand;
+            // A deal already signed mid-season stands, like a re-sign.
+            var reSign = offer.Kind == OfferKind.ReSign || offer.Early is not null;
+            var promotion = offer.Kind == OfferKind.Promotion;
+
+            // A step up to the top GT seat comes from the make's factory team, whichever of its teams noticed the player.
+            if (promotion && stepUp is { Factory: true } && offer.CarClass.Equals(stepUp.CarClass, StringComparison.OrdinalIgnoreCase)
+                && !ImsaGt.IsProSeat(offer.TeamName, brand) && ImsaGt.ProTeam(brand) is { } proTeam)
+            {
+                if (all.Any(o => o != offer && o.TeamName.Equals(proTeam, StringComparison.OrdinalIgnoreCase) && o.CarClass == offer.CarClass)) continue;
+                if (catalog.Team(proTeam, offer.CarClass) is { } factory)
+                {
+                    offer.TeamName = factory.Name;
+                    offer.Tier = factory.Tier;
+                    offer.Numbers = factory.Numbers;
+                    offer.TargetPosition = Progression.TargetFor(factory.Tier);
+                }
+            }
+
+            var proSeat = ImsaGt.IsProSeat(offer.TeamName, brand);
+            var options = ladder.Series
+                .Where(s => s.CarClass.Equals(offer.CarClass, StringComparison.OrdinalIgnoreCase) && Playable(s, career, ladder, catalog))
+                // The factory team races GT3 in IMSA as GTD Pro, never GTD; only it has the factory seats.
+                .Where(s => s.Factory ? proSeat : !(proSeat && s.Championship == Imsa.Championship && s.CarClass == LmuLadder.Gt3))
+                .Where(s => promotion ? Allowed(s) : s.Tier <= from.Tier && (reSign || Allowed(s)))
+                .ToList();
+            if (options.Count == 0)
+            {
+                if (reSign && main is not null) { offer.SeriesId = main.Id; kept.Add(offer); }
+                continue;
+            }
+
+            // The highest tier on offer, and in it a series the driver hasn't raced before one they have.
+            var tier = options.Max(s => s.Tier);
+            var raced = RacedIn(career, tier, ladder, catalog);
+            var seat = options.Where(s => s.Tier == tier)
+                .OrderBy(s => reSign && !held && s.Id == main?.Id ? 0 : 1)
+                .ThenBy(s => raced.Contains(s.Id) ? 1 : 0)
+                .ThenBy(s => s.Id == stepUp?.Id ? 0 : 1)
+                .ThenBy(s => reSign && s.Id == main?.Id ? 0 : 1)
+                .FirstOrDefault();
+            if (seat is null) continue;
+
+            offer.SeriesId = seat.Id;
+            if (seat.Factory && seat.Championship == Imsa.Championship)
+            {
+                // The factory deal: GTD Pro alone, or with the team's WEC seat beside it.
+                var wec = ladder.Series.FirstOrDefault(s => s.Championship == Championships.Wec && s.StandIn is null && !s.Factory
+                        && s.CarClass.Equals(offer.CarClass, StringComparison.OrdinalIgnoreCase) && Playable(s, career, ladder, catalog));
+                var withWec = reSign ? SideSeries(season, ladder, catalog)?.Id == seat.Id : random.Next(2) == 0;
+                if (wec is not null && withWec)
+                {
+                    offer.SeriesId = wec.Id;
+                    offer.ImsaTeam = offer.TeamName;
+                }
+                else offer.ImsaTeam = "";
+            }
+            else if (seat.Championship == Imsa.Championship)
+            {
+                offer.ImsaTeam = "";
+            }
+            else if (offer.ImsaTeam.Length > 0
+                && (Infer(offer.CarClass, Imsa.Championship, offer.ImsaTeam, brand, ladder) is not { } side
+                    || side.Tier != seat.Tier || !Playable(side, career, ladder, catalog)))
+            {
+                offer.ImsaTeam = "";
+            }
+
+            if (reSign || SeatsOf(offer, ladder, catalog).All(Allowed)) kept.Add(offer);
+        }
+        return kept;
     }
 }

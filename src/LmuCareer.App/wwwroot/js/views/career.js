@@ -1433,6 +1433,18 @@ export async function careerView(view, id, tab) {
     return null;
   }
 
+  // 2.0: the seat's series by name, since one GT3 car races the ELMS, the WEC, GTD and GTD Pro.
+  // The names say IMSA too, so the IMSA chip is for LMU careers.
+  function seatLine(offer) {
+    const names = data.seats?.[offer.id]?.names;
+    return names?.length ? h("div", { class: "offer-seat" }, t("Seat: {series}", { series: names.join(" + ") })) : null;
+  }
+
+  function imsaChip(offer) {
+    if (!offer.imsaTeam || data.seats) return null;
+    return h("span", { class: "chip pack" }, offer.imsaTeam === offer.teamName ? t("+ IMSA") : t("+ IMSA with {team}", { team: offer.imsaTeam }));
+  }
+
   function offerCard(offer) {
     const car = cat.cars.find((c) => c.folder === offer.carFolder);
     const gone = offer.walkedAway;
@@ -1450,7 +1462,8 @@ export async function careerView(view, id, tab) {
       h("div", { class: "row", style: { margin: "8px 0 4px" } },
         h("h3", {}, offer.teamName),
         offer.status ? h("span", { class: `status-chip ${offer.status}` }, teamStatusName(offer.status)) : null,
-        offer.imsaTeam ? h("span", { class: "chip pack" }, offer.imsaTeam === offer.teamName ? t("+ IMSA") : t("+ IMSA with {team}", { team: offer.imsaTeam })) : null),
+        imsaChip(offer)),
+      seatLine(offer),
       h("div", { class: "muted" }, offerFacts(offer, car).filter((f) => f !== tierName(offer.tier)).join(" · ")),
       offerWarnings(offer),
       offer.perks?.length ? h("div", { class: "offer-perks" }, offer.perks.map((p) =>
@@ -1838,7 +1851,8 @@ export async function careerView(view, id, tab) {
           h("span", { class: "faint" }, tierName(offer.tier))),
         h("div", { class: "row", style: { margin: "8px 0 4px" } },
           h("h3", {}, offer.teamName),
-          offer.imsaTeam ? h("span", { class: "chip pack" }, offer.imsaTeam === offer.teamName ? t("+ IMSA") : t("+ IMSA with {team}", { team: offer.imsaTeam })) : null),
+          imsaChip(offer)),
+        seatLine(offer),
         h("div", { class: "muted" }, offerFacts(offer, car).filter((f) => f !== tierName(offer.tier)).join(" · ")),
         offerWarnings(offer),
         offer.perks?.length ? h("div", { class: "offer-perks" }, offer.perks.map((p) =>

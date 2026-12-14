@@ -23,17 +23,24 @@ public sealed class FactorySeatCareerTests : IDisposable
     }
 
     [Fact]
-    public void A_new_driver_starts_in_LMP3_while_LMU_is_the_only_sim()
+    public void A_new_driver_starts_in_the_ELMS_in_LMP3_or_GT3_while_LMU_is_the_only_sim()
     {
         var driver = new Driver { Name = "Rookie", Nationality = "US" };
         var career = Fresh("LMP3");
+        career.CurrentSeason.Contract = new Contract { TeamName = "Sample Racing" };
         FactorySeatRules.Begin(career, driver, Ladder, Catalog);
         Assert.Equal(CareerKind.FactorySeat, career.Kind);
         Assert.Equal(driver.Id, career.DriverId);
         Assert.Equal("Rookie", career.DriverName);
+        Assert.Equal("lmu-elms-lmp3", career.CurrentSeason.Contract!.SeriesId);
 
-        var error = Assert.Throws<PlayerError>(() => FactorySeatRules.Begin(Fresh("GT3"), new Driver(), Ladder, Catalog));
-        Assert.Contains("LMP3", error.Message);
+        var gt = Fresh("GT3");
+        FactorySeatRules.Begin(gt, new Driver(), Ladder, Catalog);
+        Assert.Equal("lmu-elms-lmgt3", FactorySeatRules.SeriesOf(gt.CurrentSeason, Ladder, Catalog)!.Id);
+
+        var error = Assert.Throws<PlayerError>(() => FactorySeatRules.Begin(Fresh("GT3", new Round { Number = 1, EventId = "spa-6" }), new Driver(), Ladder, Catalog));
+        Assert.Contains("LMGT3", error.Message);
+        Assert.Throws<PlayerError>(() => FactorySeatRules.Begin(Fresh("LMP2"), new Driver(), Ladder, Catalog));
     }
 
     [Fact]

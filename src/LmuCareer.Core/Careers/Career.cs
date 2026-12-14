@@ -114,6 +114,12 @@ public sealed class Round
     public string SeriesId { get; set; } = "";
 
     /// <summary>
+    /// 2.0: an IMSA round in GT3 counts in this class, "GTD" or "GTD Pro": the field is split by
+    /// team when the result is read. Null everywhere else.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? GtClass { get; set; }
+
+    /// <summary>
     /// A test day rather than a race: practice laps in another team's car (<see cref="GuestCar"/>),
     /// at their invitation. Outside every championship, like a guest drive.
     /// </summary>
@@ -264,6 +270,12 @@ public sealed class Contract
 
     /// <summary>New Game+: when the team let the player go mid-season; the rest of its rounds were skipped.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public DateTimeOffset? LetGoAt { get; set; }
+
+    /// <summary>
+    /// 2.0: the series the deal is for, from the tier ladder. GT3 alone can't tell them apart: the
+    /// same car races the ELMS, the WEC, GTD and GTD Pro. Null for an LMU career's deals.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? SeriesId { get; set; }
 }
 
 /// <summary>A team that noticed a big result mid-season: it makes an offer when the season ends.</summary>
@@ -382,6 +394,9 @@ public sealed class TeamOffer
     /// the same make, or empty when the deal is for the one championship.
     /// </summary>
     public string ImsaTeam { get; set; } = "";
+
+    /// <summary>2.0: the seat's series from the tier ladder; with <see cref="ImsaTeam"/>, IMSA beside it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? SeriesId { get; set; }
 
     /// <summary>
     /// 1.5: what the season's reputation gains and losses are multiplied by under this deal. The team

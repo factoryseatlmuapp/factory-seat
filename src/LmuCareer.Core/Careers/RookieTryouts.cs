@@ -92,6 +92,7 @@ public static class RookieTryouts
             Tier = test.Tier,
             TargetPosition = Progression.TargetFor(test.Tier),
             Numbers = tryout.GuestNumbers,
+            SeriesId = season.Contract?.SeriesId,
         };
     }
 

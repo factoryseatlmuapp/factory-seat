@@ -17,9 +17,18 @@ public sealed record SeriesInfo
     /// <summary>The car class as the sim's results files name it.</summary>
     public string CarClass { get; init; } = "";
 
-    /// <summary>LMU only: the Race Weekend season the rounds come from ("WEC" or "ELMS").</summary>
+    /// <summary>LMU only: the championship the rounds come from ("WEC", "ELMS" or "IMSA").</summary>
     public string? Championship { get; init; }
     public Era Era { get; init; }
+
+    /// <summary>Only a make's factory team races it: in GT, the top seat.</summary>
+    public bool Factory { get; init; }
+
+    /// <summary>
+    /// The series this one takes the place of when that one can't be raced: the factory team's WEC
+    /// seat is the top GT seat for a player who owns too little of IMSA to race GTD Pro.
+    /// </summary>
+    public string? StandIn { get; init; }
 }
 
 /// <summary>
@@ -48,7 +57,7 @@ public sealed class TierLadder
     /// tier with something playable.
     /// </summary>
     public Tier StartTier(Func<SeriesInfo, bool> playable) =>
-        Series.Where(s => s.Era == Era.Modern && playable(s)).Select(s => s.Tier).DefaultIfEmpty(Tier.Junior).Min();
+        Series.Where(s => s.Era == Era.Modern && s.StandIn is null && playable(s)).Select(s => s.Tier).DefaultIfEmpty(Tier.Junior).Min();
 
     /// <summary>Whether a team racing in <paramref name="to"/> could offer a driver now racing in <paramref name="from"/> a seat.</summary>
     public static bool CanMove(SeriesInfo from, SeriesInfo to) =>

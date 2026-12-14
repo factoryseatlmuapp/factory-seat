@@ -202,7 +202,8 @@ public sealed class ApiHost
         "setTitleBar" => SetTitleBar(args.GetProperty("dark").GetBoolean()),
         "catalog" => CatalogView(),
         "defaultSeason" => CalendarBuilder.DefaultSeason(_catalog, Str(args, "carClass"), DriverRating.Silver,
-            Strings(args, "ownedPacks"), _install, fullWec: args.TryGetProperty("fullWec", out var fullWec) && fullWec.GetBoolean()),
+            Strings(args, "ownedPacks"), _install, fullWec: args.TryGetProperty("fullWec", out var fullWec) && fullWec.GetBoolean(),
+            championship: args.TryGetProperty("championship", out var championship) && championship.ValueKind == JsonValueKind.String ? championship.GetString() : null),
         "roundFor" => RoundFor(args),
         "createCareer" => CreateCareer(args),
         "listCareers" => _store.List(),
@@ -789,6 +790,15 @@ public sealed class ApiHost
         atLastResort = Retirement.AtLastResort(career),
         // 2.0: which LMP2 calendar the next season's builder starts on.
         suggestFullWec = FactorySeatRules.SuggestFullWec(career, LmuLadder.Lmp2, TierLadder.Default, _catalog),
+        // 2.0: the series each offer's seat is in, highest first, and the championship its calendar comes from.
+        seats = career.Kind != CareerKind.FactorySeat ? null : career.Offers.Concat(career.EarlyOffers).DistinctBy(o => o.Id).ToDictionary(o => o.Id, o => new
+        {
+            names = FactorySeatRules.SeatsOf(o, TierLadder.Default, _catalog).Select(s => s.Name).ToList(),
+            championship = o.SeriesId is { Length: > 0 } id ? TierLadder.Default.Get(id)?.Championship : null,
+        }),
+        // 2.0: the series the season is raced in, highest first.
+        series = career.Kind != CareerKind.FactorySeat ? null
+            : FactorySeatRules.SeriesIn(career.CurrentSeason, TierLadder.Default, _catalog).OrderByDescending(s => s.Tier).Select(s => s.Name).ToList(),
         achievements = new
         {
             all = Achievements.All,

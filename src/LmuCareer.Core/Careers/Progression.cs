@@ -138,13 +138,15 @@ public static class Progression
         {
             var stepUp = FactorySeatRules.StepUp(career, pace ?? Drivers.Pace.ProperCareer, TierLadder.Default, catalog,
                 c => catalog.Cars.Any(car => car.Class == c && CanOffer(car, career, install)));
-            career.Offers = FactorySeatRules.Filter(career,
-                MakeOffers(career, catalog, install, new Random(seed ?? Seed(career)), stepUp?.CarClass ?? ""), stepUp, TierLadder.Default, catalog);
+            career.Offers = MakeOffers(career, catalog, install, new Random(seed ?? Seed(career)), stepUp?.CarClass ?? "").ToList();
+            AddImsa(career, catalog, install, new Random((seed ?? Seed(career)) ^ 0x1A5A));
+            var held = FactorySeatRules.Current(season, TierLadder.Default, catalog) is { } current
+                && FactorySeatRules.Held(career, pace ?? Drivers.Pace.ProperCareer, current, TierLadder.Default, catalog);
+            career.Offers = FactorySeatRules.Seat(career, career.Offers, stepUp, TierLadder.Default, catalog, new Random((seed ?? Seed(career)) ^ 0x5EA7), held);
+            return true;
         }
-        else
-        {
-            career.Offers = MakeOffers(career, catalog, install, new Random(seed ?? Seed(career))).ToList();
-        }
+
+        career.Offers = MakeOffers(career, catalog, install, new Random(seed ?? Seed(career))).ToList();
         AddImsa(career, catalog, install, new Random((seed ?? Seed(career)) ^ 0x1A5A));
         return true;
     }
@@ -741,6 +743,8 @@ public static class Progression
                 Imsa.Calendar(catalog, offer.CarClass, career.Rating, career.OwnedContent),
                 catalog);
         }
+
+        if (career.Kind == CareerKind.FactorySeat) FactorySeatRules.Signed(next, offer, TierLadder.Default, catalog);
 
         career.PastSeasons.Add(finished);
         career.CurrentSeason = next;

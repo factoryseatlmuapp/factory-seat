@@ -81,10 +81,10 @@ export async function newCareerView(view) {
   const factorySeat = () => draft.kind === "factorySeat";
   // Only an LMU career has a path to pick: Factory Seat's road is the tier ladder.
   const tabs = () => ALL_TABS.filter((x) => x.id !== "path" || (draft.mode === "career" && !factorySeat()));
-  // A new Factory Seat driver starts at the bottom of the ladder LMU can race (LMP3 until the
-  // RaceRoom Junior series land); a carried-over driver can start where they left off.
+  // A new Factory Seat driver starts at the bottom of the ladder LMU can race, the ELMS, in GT3
+  // or LMP3 (until the RaceRoom Junior series land); a carried-over driver can start where they left off.
   const startClasses = () => factorySeat()
-    ? (draft.carryFrom ? ["GT3", "LMP3", "LMP2", "Hyper"] : ["LMP3"])
+    ? (draft.carryFrom ? ["GT3", "LMP3", "LMP2", "Hyper"] : ["LMP3", "GT3"])
     : START_CLASSES[draft.mode === "career" ? draft.path : draft.mode];
 
   function show(next) {
@@ -317,7 +317,7 @@ export async function newCareerView(view) {
           h("div", { class: "hero-facts" }, factorySeat()
             ? (draft.carryFrom
               ? t("Your driver starts where they left off. Teams in another kind of racing rate their reputation at half.")
-              : t("For now a new Factory Seat driver starts in LMP3. The Junior series, in RaceRoom (free), come in a later test."))
+              : t("A new Factory Seat driver starts in the European Le Mans Series: LMP3 for the prototype road, LMGT3 for the GT road. The Junior series, in RaceRoom (free), come in a later test."))
             : draft.mode === "gte"
             ? t("GTE Classic starts in a privateer Am seat. Results and reputation bring the factory Pro teams.")
             : draft.mode === "career" && draft.path === "prototype"
@@ -379,6 +379,8 @@ export async function newCareerView(view) {
       carClass: draft.carClass,
       ownedPacks: draft.ownedPacks,
       draft,
+      // A new 2.0 GT driver starts in the ELMS's LMGT3 class, not the WEC.
+      championship: factorySeat() && !draft.carryFrom && draft.carClass === "GT3" ? "ELMS" : null,
       mark: t("Season {number}", { number: 1 }),
       note: t("Factory Seat plans each race; you set it up and drive it in LMU's {mode}, and the result comes back here.", { mode: lmu("Race Weekend") }),
       confirmLabel: t("Create career"),

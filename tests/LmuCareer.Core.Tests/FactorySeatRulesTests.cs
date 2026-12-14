@@ -80,7 +80,19 @@ public class FactorySeatRulesTests
     [Fact]
     public void The_long_road_never_asks_for_more_series_than_the_tier_has()
     {
-        Assert.Contains("Hyper", Classes(Finished("LMP2", 80, 1, Wec, ("LMP2", Elms)), Pace.LongRoad));
+        // Without the US packs there's no IMSA LMP2 season to race: the ELMS and the WEC are all of it.
+        var career = Finished("LMP2", 80, 1, Wec, ("LMP2", Elms));
+        career.OwnedContent = [.. career.OwnedContent.Where(p => !p.StartsWith("us-"))];
+        Assert.Contains("Hyper", Classes(career, Pace.LongRoad));
+    }
+
+    [Fact]
+    public void With_IMSA_owned_the_long_road_also_holds_for_IMSA_LMP2()
+    {
+        var career = Finished("LMP2", 80, 1, Wec, ("LMP2", Elms));
+        Progression.EndSeason(career, Catalog, install: null, seed: 1, pace: Pace.LongRoad);
+        Assert.DoesNotContain(career.Offers, o => o.CarClass == "Hyper");
+        Assert.Contains(career.Offers, o => o.SeriesId == "lmu-imsa-lmp2");
     }
 
     [Fact]
@@ -94,19 +106,23 @@ public class FactorySeatRulesTests
     public void Nothing_calls_from_two_tiers_up_or_from_a_higher_tier_in_another_discipline()
     {
         // A big reputation opens LMU's Hypercar doors from any class; the 2.0 ladder doesn't.
-        var classes = Classes(Finished("LMP3", 90, 1, Elms), Pace.QuickClimb).ToList();
-        Assert.DoesNotContain("Hyper", classes);
-        Assert.DoesNotContain("GT3", classes);
+        var career = Finished("LMP3", 90, 1, Elms);
+        Progression.EndSeason(career, Catalog, install: null, seed: 1, pace: Pace.QuickClimb);
+        Assert.DoesNotContain(career.Offers, o => o.CarClass == "Hyper");
+        Assert.All(career.Offers.Where(o => o.CarClass == "GT3"), o => Assert.Equal("lmu-elms-lmgt3", o.SeriesId));
     }
 
     [Fact]
     public void An_LMP2_driver_can_cross_to_GT3_at_the_same_tier()
     {
         var career = Finished("LMP2", 45, 1, Elms);
-        var kept = FactorySeatRules.Filter(career,
-            [new TeamOffer { Id = "a", Kind = OfferKind.Move, CarClass = "GT3" }, new TeamOffer { Id = "b", Kind = OfferKind.Promotion, CarClass = "Hyper" }],
-            stepUp: null, Ladder, Catalog);
-        Assert.Equal(["GT3"], kept.Select(o => o.CarClass));
+        var kept = FactorySeatRules.Seat(career,
+            [
+                new TeamOffer { Id = "a", Kind = OfferKind.Move, CarClass = "GT3", TeamName = "Garage 59", CarFolder = "McLaren_720sGT3Evo_2023" },
+                new TeamOffer { Id = "b", Kind = OfferKind.Promotion, CarClass = "Hyper", TeamName = "Ferrari AF Corse", CarFolder = "Ferrari_499P_2023" },
+            ],
+            stepUp: null, Ladder, Catalog, new Random(1));
+        Assert.Equal(["lmu-wec-lmgt3"], kept.Select(o => o.SeriesId));
     }
 
     [Fact]

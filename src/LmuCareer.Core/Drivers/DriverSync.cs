@@ -15,7 +15,7 @@ public static class DriverSync
         if (round.State != RoundState.Completed || round.Result is not { } result || round.Test is not null) return null;
         var me = result.Entries.FirstOrDefault(e => e.Entry.IsPlayer);
         if (me is null) return null;
-        var series = FactorySeatRules.SeriesOf(season, ladder, catalog);
+        var series = FactorySeatRules.SeriesOf(season, round, ladder, catalog);
         return new RecordLine
         {
             Year = YearOf(career, season.Number),
@@ -45,7 +45,7 @@ public static class DriverSync
             foreach (var round in season.Rounds)
                 if (LineFor(career, season, round, ladder, catalog) is { } line) driver.Write(line);
 
-        var discipline = FactorySeatRules.SeriesOf(career.CurrentSeason, ladder, catalog)?.Discipline ?? Discipline.Prototype;
+        var discipline = FactorySeatRules.Current(career.CurrentSeason, ladder, catalog)?.Discipline ?? Discipline.Prototype;
         driver.Reputation[discipline] = career.Reputation;
         driver.Rating = career.Rating;
         driver.Year = YearOf(career, career.CurrentSeason.Number);

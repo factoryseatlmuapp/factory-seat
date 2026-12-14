@@ -152,7 +152,13 @@ public static class RoundFlow
             throw new InvalidOperationException("The race doesn't match the briefing: " + string.Join("; ", check.Reasons));
 
         var race = Classified(check.Session);
-        var scored = RaceScorer.Score(race, evaluation.Qualifying?.Session,
+        var qualifying = evaluation.Qualifying?.Session;
+        if (round.GtClass is { } seat)
+        {
+            race = ImsaGt.Split(race, seat, Content.ContentCatalog.Default);
+            if (qualifying is not null) qualifying = ImsaGt.Split(qualifying, seat, Content.ContentCatalog.Default);
+        }
+        var scored = RaceScorer.Score(race, qualifying,
             weight: round.PointsWeight,
             playerMinimumDriveShare: Features.AiDriverSwaps ? round.MinimumDriveShare : 0,
             roundName: round.EventName);

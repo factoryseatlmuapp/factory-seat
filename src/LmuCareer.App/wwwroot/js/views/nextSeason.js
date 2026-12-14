@@ -10,7 +10,7 @@ import { t } from "../i18n.js";
 
 export async function nextSeasonView(view, id, offerId) {
   const cat = await catalog();
-  const { career, suggestFullWec } = await call("getCareer", { id });
+  const { career, suggestFullWec, seats } = await call("getCareer", { id });
   if (offerId === "free" && career.championshipOnly) return freeSeason(view, id, career, cat);
   const offer = career.offers.find((o) => o.id === offerId);
   if (!offer) return go(`#/career/${id}/briefing`);
@@ -23,6 +23,7 @@ export async function nextSeasonView(view, id, offerId) {
     h("span", { class: "lmu-path" }, t("Signing with")),
     chip(offer.carClass),
     h("span", { class: "car-name" }, offer.teamName),
+    seats?.[offerId]?.names?.length ? h("span", { class: "offer-seat" }, seats[offerId].names.join(" + ")) : null,
     h("span", { class: "muted" }, offerFacts(offer, car).join(" · ")),
     termsNote(offer));
 
@@ -32,6 +33,8 @@ export async function nextSeasonView(view, id, offerId) {
     ownedPacks: career.ownedContent,
     // A 2.0 driver who has raced the ELMS starts on the WEC, the tier's other LMP2 series.
     draft: { fullWec: suggestFullWec },
+    // 2.0: the seat's championship decides the calendar, GT3 and LMP2 race in more than one.
+    championship: seats?.[offerId]?.championship ?? null,
     mark: t("Season {number}", { number }),
     intro,
     confirmLabel: t("Start season {number}", { number }),

@@ -17,12 +17,26 @@ public static class CalendarBuilder
     /// out, and rounds the real championship has run on base-game tracks fill the gaps.
     /// </summary>
     /// <param name="fullWec">LMP2 only: a full WEC season, as LMP2 raced until 2023, instead of the ELMS and Le Mans.</param>
+    /// <param name="championship">
+    /// 2.0: the championship the seat is in ("ELMS", "WEC" or "IMSA"), for a class that races more
+    /// than one: GT3 starts in the ELMS. Null for the class's usual one.
+    /// </param>
     public static List<Round> DefaultSeason(
         ContentCatalog catalog, string carClass, DriverRating rating,
-        IReadOnlyCollection<string> ownedPacks, LmuInstall? install = null, bool fullWec = false)
+        IReadOnlyCollection<string> ownedPacks, LmuInstall? install = null, bool fullWec = false, string? championship = null)
     {
+        if (championship == Imsa.Championship)
+        {
+            var imsa = Imsa.Calendar(catalog, carClass, rating, ownedPacks, install);
+            foreach (var round in imsa) round.SeriesId = "";
+            return Number(imsa);
+        }
+
         var lmp2 = carClass.Equals(LmuLadder.Lmp2, StringComparison.OrdinalIgnoreCase);
-        var european = lmp2 && !fullWec || carClass.Equals(LmuLadder.Lmp3, StringComparison.OrdinalIgnoreCase);
+        if (lmp2 && championship is not null) fullWec = championship == Championships.Wec;
+        var european = championship is null
+            ? lmp2 && !fullWec || carClass.Equals(LmuLadder.Lmp3, StringComparison.OrdinalIgnoreCase)
+            : championship == Championships.Elms;
         var (series, fallback, size) = european
             ? ("european", "european-base", EuropeanSeasonRounds)
             : ("world", "world-base", WorldSeasonRounds);

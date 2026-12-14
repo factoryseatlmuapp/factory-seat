@@ -13,6 +13,12 @@ public static class Imsa
     public const string Id = "imsa";
     public const string Name = "IMSA";
 
+    /// <summary>The championship's name on the tier ladder.</summary>
+    public const string Championship = "IMSA";
+
+    /// <summary>Whether a round is one of IMSA's events.</summary>
+    public static bool IsImsa(Round round, ContentCatalog catalog) => catalog.Event(round.EventId)?.Imsa == true;
+
     /// <summary>Fewer IMSA rounds than this owned (the base game has only Sebring) and no team offers an IMSA season.</summary>
     public const int MinRounds = 3;
 

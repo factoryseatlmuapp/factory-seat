@@ -16,7 +16,8 @@ const SHORT_SEASON = 6;
  * onConfirm receives the round specs to send to the app: [{ eventId | custom, minutes }].
  */
 export async function seasonBuilder(view, options) {
-  const { cat, carClass, ownedPacks, draft, mark: heroMark, intro = null, note = null, confirmLabel, onConfirm } = options;
+  // championship: 2.0's seat names it ("ELMS", "WEC" or "IMSA"); null for the class's usual one.
+  const { cat, carClass, ownedPacks, draft, mark: heroMark, intro = null, note = null, confirmLabel, onConfirm, championship = null } = options;
   const events = new Map(cat.events.map((e) => [e.id, e]));
   const tracks = new Map(cat.tracks.map((track) => [track.folder, track]));
   const owns = (pack) => pack === null || pack === "base" || ownedPacks.includes(pack);
@@ -25,9 +26,9 @@ export async function seasonBuilder(view, options) {
 
   // LMP2 races the ELMS plus Le Mans, or (as until 2023) the full WEC.
   const fullWec = carClass === "LMP2" && !!draft.fullWec;
-  const key = `${carClass}|${fullWec}|${[...ownedPacks].sort().join(",")}`;
+  const key = `${carClass}|${fullWec}|${championship}|${[...ownedPacks].sort().join(",")}`;
   if (!draft.rounds || draft.seasonFor !== key) {
-    const rounds = await attempt(call("defaultSeason", { carClass, ownedPacks, fullWec }));
+    const rounds = await attempt(call("defaultSeason", { carClass, ownedPacks, fullWec, championship }));
     if (!rounds) return;
     draft.rounds = rounds.map((round) => ({ spec: { eventId: round.eventId }, round }));
     draft.seasonFor = key;
@@ -109,7 +110,7 @@ export async function seasonBuilder(view, options) {
     h("div", { class: "row", style: { marginBottom: "10px" } },
       h("div", { class: "section-title", style: { margin: 0 } }, t("Calendar")),
       h("div", { class: "spacer" }),
-      carClass === "LMP2" ? h("div", { class: "pills", style: { marginRight: "8px" } },
+      carClass === "LMP2" && !championship ? h("div", { class: "pills", style: { marginRight: "8px" } },
         [[false, t("ELMS + Le Mans")], [true, t("Full WEC")]].map(([value, label]) =>
           h("button", { class: "pill" + (fullWec === value ? " active" : ""), onclick: () => {
             if (fullWec === value) return;
