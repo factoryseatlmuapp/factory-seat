@@ -100,6 +100,28 @@ public sealed class RaceRoomCareerTests
         Assert.Equal(40, Progression.Threshold("P2"));
     }
 
+    [Fact]
+    public void A_raceroom_junior_who_meets_the_target_moves_up_to_an_lmu_season()
+    {
+        var rounds = Enumerable.Range(1, 8).Select(n => ProgressionTests.Counted(n, 1, "Aquila CR1 Cup")).ToArray();
+        foreach (var r in rounds) { r.Sim = Sim.RaceRoom; r.EventId = "r3e-sprint-raceroom-gp"; }
+        var career = ProgressionTests.CareerWith(0, "Aquila CR1 Cup", rounds);
+        career.Kind = CareerKind.FactorySeat;
+        career.RaceRoom = true;
+
+        Progression.EndSeason(career, Catalog, install: null, seed: 1, pace: Drivers.Pace.QuickClimb);
+        var offer = career.Offers.First(o => o.Kind == OfferKind.Promotion);
+        Assert.Equal("LMP3", offer.CarClass);
+
+        var calendar = CalendarBuilder.DefaultSeason(Catalog, offer.CarClass, DriverRating.Silver, career.OwnedContent);
+        var next = Progression.StartNextSeason(career, offer.Id, calendar, Catalog);
+
+        Assert.Equal("LMP3", next.Car.CarClass);
+        Assert.Equal(Sim.Lmu, Catalog.Car(next.Car.Folder!)!.Sim);
+        Assert.All(next.Rounds, r => Assert.Equal(Sim.Lmu, r.Sim));
+        Assert.Equal(Sim.RaceRoom, career.PastSeasons.Single().Rounds[0].Sim);
+    }
+
     // A RaceRoom report of an FRJ race at RaceRoom Raceway, built the way 0.9.9.38 writes them.
     private static SessionResult Report(int layout) =>
         RaceRoomReports.Parse(new JsonObject
