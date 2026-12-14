@@ -5,6 +5,7 @@ using LmuCareer.Core;
 using LmuCareer.Core.Careers;
 using LmuCareer.Core.Content;
 using LmuCareer.Core.Drivers;
+using LmuCareer.Core.Sims;
 using Microsoft.Win32;
 
 namespace LmuCareer.Host;
@@ -37,6 +38,10 @@ public sealed class ApiHost
     private readonly ResultsWatcher _requests;
     private LmuInstall? _install;
 
+    // 2.0: rFactor 2, for Factory Seat's rF2 seasons. Its results are watched beside LMU's.
+    private readonly ResultsWatcher _rf2Watcher;
+    private string? _rf2Root;
+
     // The career whose screen is open: only it listens for new results.
     private Guid? _watchedCareer;
     private string? _lastPosted;
@@ -47,6 +52,9 @@ public sealed class ApiHost
         _watcher = new ResultsWatcher(window.Invoke);
         _watcher.Settled += OnResultsSettled;
         if (_settings.LmuRoot is { } root && LmuInstall.LooksLikeInstall(root)) UseInstall(root);
+        _rf2Watcher = new ResultsWatcher(window.Invoke);
+        _rf2Watcher.Settled += OnResultsSettled;
+        UseRf2(_settings.Rf2Root is { } rf2 && Rf2Adapter.Instance.LooksLikeInstall(rf2) ? rf2 : DetectRf2());
 
         // A request left from an earlier run is stale: it must never start a weekend later.
         try { File.Delete(StartRequestPath); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
@@ -119,13 +127,32 @@ public sealed class ApiHost
         _watcher.Watch(_install.ResultsFolder);
     }
 
+    private void UseRf2(string? root)
+    {
+        _rf2Root = root;
+        _rf2Watcher.Watch(root is null ? null : Rf2Adapter.Instance.ResultsFolder(root));
+    }
+
+    /// <summary>The rFactor 2 folders installed, or null without rF2.</summary>
+    private List<string>? Rf2Content() => _rf2Root is null ? null : Rf2Adapter.Content(_rf2Root);
+
+    /// <summary>A Factory Seat career's rF2 content as installed now: rF2 adds and removes content as the player subscribes.</summary>
+    private bool RefreshRf2(Career career)
+    {
+        if (career.Kind != CareerKind.FactorySeat) return false;
+        var now = Rf2Content();
+        if (now is null ? career.Rf2Content is null : career.Rf2Content?.SequenceEqual(now, StringComparer.OrdinalIgnoreCase) == true) return false;
+        career.Rf2Content = now;
+        return true;
+    }
+
     /// <summary>
     /// New results files have settled: re-check the open career's armed round and tell the page
     /// when something it should show has changed (a race to count, or a qualifying session).
     /// </summary>
     private void OnResultsSettled()
     {
-        if (_watchedCareer is not Guid id || _install is null) return;
+        if (_watchedCareer is not Guid id) return;
 
         Career career;
         try
@@ -136,9 +163,9 @@ public sealed class ApiHost
         {
             return;
         }
-        if (career.CurrentSeason.ArmedRound is null) return;
+        if (career.CurrentSeason.ArmedRound is not { } armed || ResultsFolderFor(armed) is not { } folder) return;
 
-        var evaluation = CareerActions.CheckArmedRound(_store, career, _install.ResultsFolder, _install.RaceSavesFolder);
+        var evaluation = CareerActions.CheckArmedRound(_store, career, folder, SavesFolderFor(armed));
         // New practice: the briefing's pace advice changed, so the page redraws it.
         if (evaluation.PracticeChanged)
             _window.PostEvent(JsonSerializer.Serialize(new { @event = "practiceRead", careerId = id }, Json));
@@ -196,6 +223,9 @@ public sealed class ApiHost
         "updateCardSeen" => UpdateCardSeen(Str(args, "version")),
         "browseLmu" => BrowseLmu(),
         "setLmuRoot" => SetLmuRoot(Str(args, "path")),
+        "browseRf2" => BrowseRf2(),
+        "setRf2Root" => SetRf2Root(Str(args, "path")),
+        "rf2Catalog" => CatalogView(_catalog.Only(Sim.Rf2)),
         "setPrefs" => SetPrefs(args),
         "openLocales" => OpenLocales(),
         "setUpOverlay" => SetUpOverlay(),
@@ -203,7 +233,8 @@ public sealed class ApiHost
         "catalog" => CatalogView(),
         "defaultSeason" => CalendarBuilder.DefaultSeason(_catalog, Str(args, "carClass"), DriverRating.Silver,
             Strings(args, "ownedPacks"), _install, fullWec: args.TryGetProperty("fullWec", out var fullWec) && fullWec.GetBoolean(),
-            championship: args.TryGetProperty("championship", out var championship) && championship.ValueKind == JsonValueKind.String ? championship.GetString() : null),
+            championship: args.TryGetProperty("championship", out var championship) && championship.ValueKind == JsonValueKind.String ? championship.GetString() : null,
+            rf2Content: Rf2Content()),
         "roundFor" => RoundFor(args),
         "createCareer" => CreateCareer(args),
         "listCareers" => _store.List(),
@@ -232,14 +263,14 @@ public sealed class ApiHost
             RoundEvents.Skipped(_store.Root, c, round, DateTimeOffset.Now);
             RookieTryouts.Settle(c, DateTimeOffset.Now);
         }),
-        "checkRound" => EvaluationView(CareerActions.CheckArmedRound(_store, Load(args), ResultsFolder, _install?.RaceSavesFolder)),
+        "checkRound" => CheckRound(Load(args)),
         "seeAchievements" => See(args),
         "trophyRoom" => TrophyRooms(),
         "seasonRecap" => SeasonRecap.For(Load(args), args.GetProperty("season").GetInt32(), TrophyRooms()),
         "saveImage" => SaveImage(args),
         "countRaceBeforeStart" => Change(args, c => CareerActions.CountRaceBeforeStart(
             c.CurrentSeason.ArmedRound ?? throw new InvalidOperationException("No round is armed."),
-            CareerActions.CheckArmedRound(_store, c, ResultsFolder, _install?.RaceSavesFolder))),
+            CareerActions.CheckArmedRound(_store, c, ArmedResultsFolder(c), ArmedSavesFolder(c)))),
         "acceptRound" => AcceptRound(args),
         "endSeason" => EndSeason(args),
         "setOwnedContent" => Change(args, c => c.OwnedContent = Strings(args, "ownedPacks")
@@ -315,6 +346,26 @@ public sealed class ApiHost
     private string ResultsFolder => _install?.ResultsFolder
         ?? throw new PlayerError("Choose your Le Mans Ultimate folder in Settings first.");
 
+    private string? ResultsFolderFor(Round round) => round.Sim switch
+    {
+        Sim.Rf2 => _rf2Root is null ? null : Rf2Adapter.Instance.ResultsFolder(_rf2Root),
+        _ => _install?.ResultsFolder,
+    };
+
+    /// <summary>The results folder of the sim the armed round is raced in.</summary>
+    private string ArmedResultsFolder(Career career) =>
+        career.CurrentSeason.ArmedRound is { Sim: Sim.Rf2 } round
+            ? ResultsFolderFor(round) ?? throw new PlayerError("Choose your rFactor 2 folder in Settings first.")
+            : ResultsFolder;
+
+    // Only LMU saves race weekends to resume.
+    private string? SavesFolderFor(Round round) => round.Sim == Sim.Lmu ? _install?.RaceSavesFolder : null;
+
+    private object CheckRound(Career career) =>
+        EvaluationView(CareerActions.CheckArmedRound(_store, career, ArmedResultsFolder(career), ArmedSavesFolder(career)));
+
+    private string? ArmedSavesFolder(Career career) => career.CurrentSeason.ArmedRound is { } round ? SavesFolderFor(round) : _install?.RaceSavesFolder;
+
     private object? WatchCareer(string id)
     {
         _watchedCareer = Guid.TryParse(id, out var guid) ? guid : null;
@@ -355,6 +406,7 @@ public sealed class ApiHost
         settings = _settings,
         lmu = LmuView(_settings.LmuRoot),
         detectedLmu = _install is null ? DetectLmu() : null,
+        rf2 = new { root = _rf2Root, chosen = _settings.Rf2Root is not null },
         careers = _store.List(),
         features = new { aiDriverSwaps = Features.AiDriverSwaps },
         version = Updates.CurrentLabel,
@@ -448,6 +500,25 @@ public sealed class ApiHost
         if (_window.PickFolder(T("Choose your Le Mans Ultimate folder")) is not { } folder) return new { path = (string?)null, valid = false };
         return new { path = folder, valid = LmuInstall.LooksLikeInstall(folder) };
     }
+
+    private object BrowseRf2()
+    {
+        if (_window.PickFolder(T("Choose your rFactor 2 folder")) is not { } folder) return new { path = (string?)null, valid = false };
+        return new { path = folder, valid = Rf2Adapter.Instance.LooksLikeInstall(folder) };
+    }
+
+    private object SetRf2Root(string path)
+    {
+        if (!Rf2Adapter.Instance.LooksLikeInstall(path))
+            throw new PlayerError("That folder doesn't look like an rFactor 2 install. It should contain Installed, UserData and Bin64 folders.");
+        UseRf2(path);
+        _settings.Rf2Root = path;
+        _settings.Save();
+        return new { root = path, chosen = true };
+    }
+
+    private static string? DetectRf2() =>
+        SteamRoots().Where(Directory.Exists).Select(Rf2Adapter.Instance.FindViaSteam).FirstOrDefault(r => r is not null);
 
     private object SetLmuRoot(string path)
     {
@@ -612,6 +683,8 @@ public sealed class ApiHost
         }
         driver.Pace = args.TryGetProperty("pace", out var pace) && Enum.TryParse<Pace>(pace.GetString(), out var p) ? p : Pace.ProperCareer;
         career.Path = null;
+        career.Kind = CareerKind.FactorySeat;
+        RefreshRf2(career);
         FactorySeatRules.Begin(career, driver, TierLadder.Default, _catalog);
         return driver;
     }
@@ -759,7 +832,8 @@ public sealed class ApiHost
         var phrases = CareerActions.AddPhrases(career);
         var debriefs = Debriefs.Backfill(career, _install?.ResultsFolder);
         var inbox = Inbox.Start(career, DateTimeOffset.Now);
-        if (sponsors || guests || customTeam || phrases || debriefs || inbox) _store.Save(career);
+        var rf2 = RefreshRf2(career);
+        if (sponsors || guests || customTeam || phrases || debriefs || inbox || rf2) _store.Save(career);
         return CareerView(career);
     }
 
@@ -919,7 +993,7 @@ public sealed class ApiHost
     private void Arm(Career career)
     {
         var round = RoundFlow.Arm(career.CurrentSeason, DateTimeOffset.Now);
-        if (_install is not null) round.AiAtStart = AiProof.Settings(_install.SettingsFile);
+        if (_install is not null && round.Sim == Sim.Lmu) round.AiAtStart = AiProof.Settings(_install.SettingsFile);
         RoundEvents.Armed(_store.Root, career, round, DateTimeOffset.Now);
     }
 
@@ -1042,7 +1116,7 @@ public sealed class ApiHost
     private object AcceptRound(JsonElement args)
     {
         var career = StillRacing(Load(args));
-        var evaluation = CareerActions.CheckArmedRound(_store, career, ResultsFolder, _install?.RaceSavesFolder);
+        var evaluation = CareerActions.CheckArmedRound(_store, career, ArmedResultsFolder(career), ArmedSavesFolder(career));
         var round = career.CurrentSeason.ArmedRound;
 
         // A test day is judged on its practice laps, which the check above has just read.

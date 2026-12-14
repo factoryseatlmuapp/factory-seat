@@ -195,6 +195,8 @@ public static class CareerActions
     {
         var season = career.CurrentSeason;
         var round = season.ArmedRound ?? throw new InvalidOperationException("No round is armed.");
+        // LMU's settings and saves say nothing about a race in another sim.
+        if (round.Sim != Sim.Lmu) install = null;
         // 1.5.1: worked out before the round counts, since a counted round can tell where the number is from.
         var catalog = Content.ContentCatalog.Default;
         var keepNumber = Championships.AnyLivery(season, round, catalog);

@@ -76,7 +76,7 @@ public static class Debriefs
         var changed = false;
         foreach (var round in career.PastSeasons.Append(career.CurrentSeason).SelectMany(s => s.Rounds))
         {
-            if (round.Result is not { Debrief: null } result || result.RaceFile.Length == 0) continue;
+            if (round.Sim != Sim.Lmu || round.Result is not { Debrief: null } result || result.RaceFile.Length == 0) continue;
             var path = Path.Combine(resultsFolder, result.RaceFile);
             if (!File.Exists(path)) continue;
 
