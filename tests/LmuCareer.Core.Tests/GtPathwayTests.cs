@@ -285,4 +285,16 @@ public class GtPathwayTests
         FactorySeatRules.Signed(career, career.CurrentSeason, next, new TeamOffer { SeriesId = "lmu-wec-hyper" }, driver, Ladder, Catalog);
         Assert.Equal(50, career.Reputation);
     }
+
+    [Fact]
+    public void A_GT_driver_guests_in_an_LMP2_at_the_biggest_race()
+    {
+        var career = Gt(30, 1, Wec);
+        var offers = GuestDrives.MakeOffers(career, Catalog, null, new Random(3));
+        Assert.True(offers.Count >= 2);
+        var lmp2 = Assert.Single(offers, o => o.CarClass == LmuLadder.Lmp2);
+        Assert.False(lmp2.Audition);
+        Assert.Equal(offers.Max(o => Catalog.Event(o.EventId)!.Hours), Catalog.Event(lmp2.EventId)!.Hours);
+        Assert.All(offers.Where(o => o != lmp2), o => Assert.Equal("GT3", o.CarClass));
+    }
 }

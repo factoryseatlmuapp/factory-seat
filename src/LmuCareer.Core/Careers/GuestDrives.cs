@@ -58,12 +58,19 @@ public static class GuestDrives
         var next = Progression.NextClass(season.Car.CarClass, c => c != LmuLadder.Lmp3 && catalog.Cars.Any(car => car.Class == c && Progression.CanOffer(car, career, install)), career.Path);
         var auditionOpen = !career.GteClassic && next is not null && next != ownClass && reputation >= Progression.Threshold(next) - AuditionMargin;
 
+        // 2.0 GT drivers climb GT seats, not classes; their one-off at the biggest race is in an LMP2,
+        // the way real GT drivers get prototype miles.
+        var lmp2Guest = career.Kind == CareerKind.FactorySeat && season.Car.CarClass == LmuLadder.Gt3
+            && catalog.Cars.Any(c => c.Class == LmuLadder.Lmp2 && Progression.CanOffer(c, career, install));
+        if (career.Kind == CareerKind.FactorySeat && season.Car.CarClass == LmuLadder.Gt3) auditionOpen = false;
+
         var offers = new List<GuestOffer>();
         foreach (var e in events)
         {
             // One audition at most, at the biggest race on offer.
             var audition = auditionOpen && !offers.Any(o => o.Audition) && e == events.MaxBy(x => x.Hours);
-            var carClass = audition ? next! : ownClass;
+            var prototype = lmp2Guest && !offers.Any(o => o.CarClass == LmuLadder.Lmp2) && e == events.MaxBy(x => x.Hours);
+            var carClass = audition ? next! : prototype ? LmuLadder.Lmp2 : ownClass;
             var tier = Progression.BestTier(reputation, carClass);
 
             var pool = RealLineups.Teams(catalog, career)
