@@ -163,7 +163,7 @@ public static class ResultsParser
     /// Each lap's class position, from when every car in the class crossed the line to end it:
     /// the cars that finished that lap sooner are ahead, including any a lap up.
     /// </summary>
-    private static List<EntryResult> WithClassPositions(List<EntryResult> entries)
+    internal static List<EntryResult> WithClassPositions(List<EntryResult> entries)
     {
         // A lap ends when the next one starts; the last lap ends at its start plus its time.
         static Dictionary<int, double> LapEnds(EntryResult entry)

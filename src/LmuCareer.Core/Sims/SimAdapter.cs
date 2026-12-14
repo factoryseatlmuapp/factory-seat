@@ -28,11 +28,11 @@ public abstract class SimAdapter
 
     public string? FindViaSteam(string steamRoot) => SteamLibrary.Find(steamRoot, SteamAppId, DefaultInstallDir, LooksLikeInstall);
 
-    /// <summary>The adapter for a sim. RaceRoom has none yet.</summary>
     public static SimAdapter For(Sim sim) => sim switch
     {
         Sim.Lmu => LmuAdapter.Instance,
         Sim.Rf2 => Rf2Adapter.Instance,
+        Sim.RaceRoom => RaceRoomAdapter.Instance,
         _ => throw new NotSupportedException($"{sim} isn't supported yet."),
     };
 }

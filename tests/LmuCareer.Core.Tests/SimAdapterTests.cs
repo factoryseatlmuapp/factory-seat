@@ -73,8 +73,8 @@ public sealed class SimAdapterTests : IDisposable
     }
 
     [Fact]
-    public void Sims_without_an_adapter_say_so()
+    public void Every_sim_has_an_adapter()
     {
-        Assert.Throws<NotSupportedException>(() => SimAdapter.For(Sim.RaceRoom));
+        Assert.All(Enum.GetValues<Sim>(), sim => Assert.Equal(sim, SimAdapter.For(sim).Sim));
     }
 }
