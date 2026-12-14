@@ -6,6 +6,9 @@
 `build` writes src/LmuCareer.App/wwwroot/data/trackmaps.json: one SVG path per track layout,
 traced from the OSM circuit relation (type=circuit) that maps it. Map data (c) OpenStreetMap
 contributors, ODbL; the app credits it wherever an outline shows. Nothing comes from the game.
+
+A layout OSM can't give (a fictional track, or one mapped in pieces) can use a lap recorded with
+laprecord.py instead: its source is "lap", and its outline is marked so the OSM credit isn't shown.
 """
 import json
 import math
@@ -17,6 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = Path(__file__).with_name("trackmaps.sources.json")
+LAPS = Path(__file__).with_name("laps")
 OUT = ROOT / "src/LmuCareer.App/wwwroot/data/trackmaps.json"
 API = "https://api.openstreetmap.org/api/0.6"
 AGENT = "FactorySeat-trackmaps/0.1 (fan-made career mode, run by hand a few times a year)"
@@ -164,11 +168,17 @@ def simplify(points: list[tuple[float, float]], tolerance: float) -> list[tuple[
     return simplify(points[: index + 1], tolerance)[:-1] + simplify(points[index:], tolerance)
 
 
-def to_svg(points: list[tuple[float, float]], size: float = 1000) -> dict:
-    """Projects lon/lat flat (fine at circuit scale) into a viewBox whose longer side is `size`."""
-    lat0 = sum(p[1] for p in points) / len(points)
-    k = math.cos(math.radians(lat0))
-    xy = [(lon * k, -lat) for lon, lat in points]
+def to_svg(points: list[tuple[float, float]], size: float = 1000, planar: bool = False) -> dict:
+    """
+    Projects lon/lat flat (fine at circuit scale) into a viewBox whose longer side is `size`.
+    planar: the points are a recorded lap's ground-plane metres (x, z) instead, z pointing away.
+    """
+    if planar:
+        xy = [(x, -z) for x, z in points]
+    else:
+        lat0 = sum(p[1] for p in points) / len(points)
+        k = math.cos(math.radians(lat0))
+        xy = [(lon * k, -lat) for lon, lat in points]
     xs, ys = [p[0] for p in xy], [p[1] for p in xy]
     span = max(max(xs) - min(xs), max(ys) - min(ys))
     scaled = [((x - min(xs)) / span * size, (y - min(ys)) / span * size) for x, y in xy]
@@ -183,6 +193,12 @@ def build() -> None:
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))
     maps, traced = {}, {}
     for key, source in sources["layouts"].items():
+        if source == "lap":
+            lap = json.loads((LAPS / f"{key.replace('/', '-')}.json").read_text(encoding="utf-8"))
+            print(f"drawing {key} from its recorded lap")
+            # A recorded lap ends just short of the line; closing it is the last few metres.
+            maps[key] = {**to_svg(lap["points"] + lap["points"][:1], planar=True), "lap": True}
+            continue
         id_ = json.dumps(source)
         if id_ not in traced:
             print(f"tracing {key}: {id_}")

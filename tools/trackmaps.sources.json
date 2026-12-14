@@ -1,5 +1,5 @@
 {
-  "about": "A layout (LMU and rFactor 2: folder/layoutFile; RaceRoom: track id/layout id) to the OSM source that traces it: a relation id, or a list of way ids stitched in order. Layouts with nothing suitable in OSM are left out and show no map. ELMS and endurance variants that only differ by a chicane share the main outline.",
+  "about": "A layout (LMU and rFactor 2: folder/layoutFile; RaceRoom: track id/layout id) to the OSM source that traces it: a relation id, a list of way ids stitched in order, or "lap" for a lap recorded with laprecord.py (tools/laps). Layouts with nothing suitable in OSM are left out and show no map. ELMS and endurance variants that only differ by a chicane share the main outline.",
   "layouts": {
     "LeMans_2023/layoutLeMans": 2126739,
     "Spa_2023/layoutSpa": 284560,
