@@ -49,6 +49,7 @@ public static class ResultsParser
         {
             TrackFolder = trackFolder,
             LayoutFile = layoutFile,
+            RaceLaps = Int(results, "RaceLaps"),
             DamageMultiplier = Double(results, "DamageMult"),
             MechanicalFailures = Int(results, "MechFailRate"),
         };

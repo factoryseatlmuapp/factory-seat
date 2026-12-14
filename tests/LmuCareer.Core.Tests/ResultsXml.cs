@@ -16,6 +16,7 @@ internal sealed class ResultsXml
     public string Course { get; init; } = "Circuit de la Sarthe";
     public long DateTime { get; init; } = 1_790_000_000;
     public int RaceMinutes { get; init; } = 30;
+    public int? RaceLaps { get; init; }
     public double Fuel { get; init; } = 3.5;
     public double Tires { get; init; } = 3.5;
     public string TrackData { get; init; } = "";
@@ -86,6 +87,7 @@ internal sealed class ResultsXml
             <TrackLength>13626.0</TrackLength>
             <GameVersion>1.4200</GameVersion>
             <RaceTime>{RaceMinutes}</RaceTime>
+            {(RaceLaps is int laps ? $"<RaceLaps>{laps}</RaceLaps>" : "")}
             <FuelMult>{Fuel.ToString(CultureInfo.InvariantCulture)}</FuelMult>
             <TireMult>{Tires.ToString(CultureInfo.InvariantCulture)}</TireMult>
             <MechFailRate>{MechFail}</MechFailRate>

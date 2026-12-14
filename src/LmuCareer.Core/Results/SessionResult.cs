@@ -159,6 +159,9 @@ public sealed record SessionResult(
     IReadOnlyList<EntryResult> Entries,
     IReadOnlyList<RaceEvent> Events)
 {
+    /// <summary>The race's lap count from the session settings; null in a file without it.</summary>
+    public int? RaceLaps { get; init; }
+
     /// <summary>LMU's damage setting, in percent (0 = none); null in a file without it.</summary>
     public double? DamageMultiplier { get; init; }
 

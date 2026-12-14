@@ -81,7 +81,15 @@ public sealed class Round
     /// <summary>Length of the real-world race this round stands in for.</summary>
     public double RealDurationHours { get; set; }
 
+    /// <summary>For a race run to a lap count, its rough length: what the scoring weighs it by.</summary>
     public int RaceMinutes { get; set; }
+
+    /// <summary>
+    /// 2.0: a race run to a lap count, as rF2's IndyCar races are; sessions are then matched on laps,
+    /// not minutes. Null for a timed race.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? RaceLaps { get; set; }
+
     public int Stints { get; set; } = 2;
     public double TimeScale { get; set; } = 1;
     public double FuelMultiplier { get; set; } = 1;

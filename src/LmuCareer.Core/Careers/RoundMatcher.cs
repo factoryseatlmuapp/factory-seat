@@ -141,7 +141,12 @@ public static class RoundMatcher
                 differences.Add(Phrase.Of("only {cars} cars in your class on the grid, a full field is at least {min}",
                     ("cars", classCars), ("min", minGrid)));
         }
-        if (session.RaceMinutes != round.RaceMinutes)
+        if (round.RaceLaps is int laps)
+        {
+            if (session.RaceLaps != laps)
+                differences.Add(Phrase.Of("race length {raced} laps, briefing says {briefing}", ("raced", session.RaceLaps ?? 0), ("briefing", laps)));
+        }
+        else if (session.RaceMinutes != round.RaceMinutes)
             differences.Add(Phrase.Of("race length {raced} min, briefing says {briefing}", ("raced", session.RaceMinutes), ("briefing", round.RaceMinutes)));
         if (Math.Abs(session.FuelMultiplier - round.FuelMultiplier) > MultiplierTolerance)
             differences.Add(Phrase.Of("fuel x{raced}, briefing says x{briefing}", ("raced", session.FuelMultiplier), ("briefing", round.FuelMultiplier)));
