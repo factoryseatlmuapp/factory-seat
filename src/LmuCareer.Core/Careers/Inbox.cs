@@ -163,7 +163,15 @@ public static class Inbox
         // How the race went, start to finish.
         var grid = ("grid", (object?)r.GridPosition);
         var lap1 = ("lap1", (object?)r.Lap1Position);
-        notes.Add((r.Status, r.FinishPosition, r.Lap1Position) switch
+        // A RaceRoom race with no qualifying before it has no grid to start from.
+        notes.Add(r.GridPosition <= 0 ? (r.Status, r.FinishPosition, r.Lap1Position) switch
+        {
+            (FinishStatus.Dq, _, _) => Phrase.Of("Disqualified."),
+            (_, null, { }) => Phrase.Of("P{lap1} after lap 1, then retired.", lap1),
+            (_, null, null) => Phrase.Of("Retired."),
+            (_, { } finish, { }) => Phrase.Of("P{lap1} after lap 1, finished P{finish}.", lap1, ("finish", finish)),
+            (_, { } finish, null) => Phrase.Of("Finished P{finish}.", ("finish", finish)),
+        } : (r.Status, r.FinishPosition, r.Lap1Position) switch
         {
             (FinishStatus.Dq, _, _) => Phrase.Of("Started P{grid} and were disqualified.", grid),
             (_, null, { }) => Phrase.Of("Started P{grid}, P{lap1} after lap 1, and retired.", grid, lap1),

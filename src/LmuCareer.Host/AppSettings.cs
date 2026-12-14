@@ -15,6 +15,9 @@ public sealed class AppSettings
     /// <summary>2.0: the rFactor 2 folder the player chose; null to find it through Steam.</summary>
     public string? Rf2Root { get; set; }
 
+    /// <summary>2.0: the RaceRoom folder the player chose; null to find it through Steam.</summary>
+    public string? RaceRoomRoot { get; set; }
+
     /// <summary>"system", "dark" or "light".</summary>
     public string Theme { get; set; } = "system";
 

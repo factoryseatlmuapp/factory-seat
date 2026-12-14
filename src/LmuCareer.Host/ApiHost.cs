@@ -42,6 +42,10 @@ public sealed class ApiHost
     private readonly ResultsWatcher _rf2Watcher;
     private string? _rf2Root;
 
+    // 2.0: RaceRoom, whose reports land under Documents whatever drive the game is on.
+    private readonly ResultsWatcher _raceRoomWatcher;
+    private string? _raceRoomRoot;
+
     // The career whose screen is open: only it listens for new results.
     private Guid? _watchedCareer;
     private string? _lastPosted;
@@ -55,6 +59,9 @@ public sealed class ApiHost
         _rf2Watcher = new ResultsWatcher(window.Invoke);
         _rf2Watcher.Settled += OnResultsSettled;
         UseRf2(_settings.Rf2Root is { } rf2 && Rf2Adapter.Instance.LooksLikeInstall(rf2) ? rf2 : DetectRf2());
+        _raceRoomWatcher = new ResultsWatcher(window.Invoke);
+        _raceRoomWatcher.Settled += OnResultsSettled;
+        UseRaceRoom(_settings.RaceRoomRoot is { } r3e && RaceRoomAdapter.Instance.LooksLikeInstall(r3e) ? r3e : DetectRaceRoom());
 
         // A request left from an earlier run is stale: it must never start a weekend later.
         try { File.Delete(StartRequestPath); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
@@ -133,6 +140,13 @@ public sealed class ApiHost
         _rf2Watcher.Watch(root is null ? null : Rf2Adapter.Instance.ResultsFolder(root));
     }
 
+    private void UseRaceRoom(string? root)
+    {
+        _raceRoomRoot = root;
+        RaceRoomAdapter.Instance.UseInstall(root);
+        _raceRoomWatcher.Watch(root is null ? null : RaceRoomAdapter.Instance.ResultsFolder(root), RaceRoomAdapter.Instance.ResultsPattern);
+    }
+
     /// <summary>The rFactor 2 folders installed, or null without rF2.</summary>
     private List<string>? Rf2Content() => _rf2Root is null ? null : Rf2Adapter.Content(_rf2Root);
 
@@ -145,6 +159,16 @@ public sealed class ApiHost
         career.Rf2Content = now;
         return true;
     }
+
+    /// <summary>Whether a Factory Seat career has RaceRoom as found now: a player can install or remove it between seasons.</summary>
+    private bool RefreshRaceRoom(Career career)
+    {
+        if (career.Kind != CareerKind.FactorySeat || career.RaceRoom == (_raceRoomRoot is not null)) return false;
+        career.RaceRoom = _raceRoomRoot is not null;
+        return true;
+    }
+
+    private bool RefreshSims(Career career) => RefreshRf2(career) | RefreshRaceRoom(career);
 
     /// <summary>
     /// New results files have settled: re-check the open career's armed round and tell the page
@@ -226,8 +250,11 @@ public sealed class ApiHost
         "browseRf2" => BrowseRf2(),
         "setRf2Root" => SetRf2Root(Str(args, "path")),
         "rf2Catalog" => CatalogView(_catalog.Only(Sim.Rf2)),
+        "browseRaceRoom" => BrowseRaceRoom(),
+        "setRaceRoomRoot" => SetRaceRoomRoot(Str(args, "path")),
+        "raceRoomCatalog" => CatalogView(_catalog.Only(Sim.RaceRoom)),
         "factorySeatStarts" => FactorySeatRules.StartSeries(
-            new Career { Kind = CareerKind.FactorySeat, OwnedContent = Strings(args, "ownedPacks").ToList(), Rf2Content = Rf2Content() },
+            new Career { Kind = CareerKind.FactorySeat, OwnedContent = Strings(args, "ownedPacks").ToList(), Rf2Content = Rf2Content(), RaceRoom = _raceRoomRoot is not null },
             TierLadder.Default, _catalog).Select(s => new { s.Id, s.Name, s.Sim, s.CarClass, s.Championship, s.Discipline }),
         "setPrefs" => SetPrefs(args),
         "openLocales" => OpenLocales(),
@@ -352,14 +379,18 @@ public sealed class ApiHost
     private string? ResultsFolderFor(Round round) => round.Sim switch
     {
         Sim.Rf2 => _rf2Root is null ? null : Rf2Adapter.Instance.ResultsFolder(_rf2Root),
+        Sim.RaceRoom => _raceRoomRoot is null ? null : RaceRoomAdapter.Instance.ResultsFolder(_raceRoomRoot),
         _ => _install?.ResultsFolder,
     };
 
     /// <summary>The results folder of the sim the armed round is raced in.</summary>
     private string ArmedResultsFolder(Career career) =>
-        career.CurrentSeason.ArmedRound is { Sim: Sim.Rf2 } round
-            ? ResultsFolderFor(round) ?? throw new PlayerError("Choose your rFactor 2 folder in Settings first.")
-            : ResultsFolder;
+        career.CurrentSeason.ArmedRound switch
+        {
+            { Sim: Sim.Rf2 } round => ResultsFolderFor(round) ?? throw new PlayerError("Choose your rFactor 2 folder in Settings first."),
+            { Sim: Sim.RaceRoom } round => ResultsFolderFor(round) ?? throw new PlayerError("Choose your RaceRoom folder in Settings first."),
+            _ => ResultsFolder,
+        };
 
     // Only LMU saves race weekends to resume.
     private string? SavesFolderFor(Round round) => round.Sim == Sim.Lmu ? _install?.RaceSavesFolder : null;
@@ -410,6 +441,7 @@ public sealed class ApiHost
         lmu = LmuView(_settings.LmuRoot),
         detectedLmu = _install is null ? DetectLmu() : null,
         rf2 = new { root = _rf2Root, chosen = _settings.Rf2Root is not null },
+        raceRoom = new { root = _raceRoomRoot, chosen = _settings.RaceRoomRoot is not null },
         careers = _store.List(),
         features = new { aiDriverSwaps = Features.AiDriverSwaps },
         version = Updates.CurrentLabel,
@@ -519,6 +551,25 @@ public sealed class ApiHost
         _settings.Save();
         return new { root = path, chosen = true };
     }
+
+    private object BrowseRaceRoom()
+    {
+        if (_window.PickFolder(T("Choose your RaceRoom folder")) is not { } folder) return new { path = (string?)null, valid = false };
+        return new { path = folder, valid = RaceRoomAdapter.Instance.LooksLikeInstall(folder) };
+    }
+
+    private object SetRaceRoomRoot(string path)
+    {
+        if (!RaceRoomAdapter.Instance.LooksLikeInstall(path))
+            throw new PlayerError("That folder doesn't look like a RaceRoom install. It should contain a Game folder with RRRE64.exe in it.");
+        UseRaceRoom(path);
+        _settings.RaceRoomRoot = path;
+        _settings.Save();
+        return new { root = path, chosen = true };
+    }
+
+    private static string? DetectRaceRoom() =>
+        SteamRoots().Where(Directory.Exists).Select(RaceRoomAdapter.Instance.FindViaSteam).FirstOrDefault(r => r is not null);
 
     private static string? DetectRf2() =>
         SteamRoots().Where(Directory.Exists).Select(Rf2Adapter.Instance.FindViaSteam).FirstOrDefault(r => r is not null);
@@ -704,7 +755,7 @@ public sealed class ApiHost
         driver.Pace = args.TryGetProperty("pace", out var pace) && Enum.TryParse<Pace>(pace.GetString(), out var p) ? p : Pace.ProperCareer;
         career.Path = null;
         career.Kind = CareerKind.FactorySeat;
-        RefreshRf2(career);
+        RefreshSims(career);
         FactorySeatRules.Begin(career, driver, TierLadder.Default, _catalog);
         return driver;
     }
@@ -852,7 +903,7 @@ public sealed class ApiHost
         var phrases = CareerActions.AddPhrases(career);
         var debriefs = Debriefs.Backfill(career, _install?.ResultsFolder);
         var inbox = Inbox.Start(career, DateTimeOffset.Now);
-        var rf2 = RefreshRf2(career);
+        var rf2 = RefreshSims(career);
         if (sponsors || guests || customTeam || phrases || debriefs || inbox || rf2) _store.Save(career);
         return CareerView(career);
     }

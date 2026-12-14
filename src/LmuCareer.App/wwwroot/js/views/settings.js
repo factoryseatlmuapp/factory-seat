@@ -37,6 +37,16 @@ export async function openSettings() {
     render();
   }
 
+  async function chooseRaceRoom() {
+    const picked = await attempt(call("browseRaceRoom"));
+    if (!picked?.path) return;
+    if (!picked.valid) { toast(t("That folder doesn't look like a RaceRoom install. It should contain a Game folder with RRRE64.exe in it."), { error: true }); return; }
+    const raceRoom = await attempt(call("setRaceRoomRoot", { path: picked.path }));
+    if (!raceRoom) return;
+    state.raceRoom = raceRoom;
+    render();
+  }
+
   /** A new language takes a fresh start of the page, so every screen is drawn in it. */
   async function setLanguage(code) {
     if (await attempt(call("setPrefs", { language: code }))) location.reload();
@@ -132,6 +142,11 @@ export async function openSettings() {
       h("div", { class: "rows" },
         setting(t("Install folder"), h("button", { class: "btn ghost small", onclick: chooseRf2 }, t("Change")),
           { hint: state.rf2?.root ?? t("Not found. Factory Seat careers race rFactor 2's series when it's installed.") })),
+
+      h("div", { class: "rows-title" }, "RaceRoom"),
+      h("div", { class: "rows" },
+        setting(t("Install folder"), h("button", { class: "btn ghost small", onclick: chooseRaceRoom }, t("Change")),
+          { hint: state.raceRoom?.root ?? t("Not found. A new Factory Seat driver starts in RaceRoom's free junior series, so install it (free on Steam) before starting one.") })),
 
       h("div", { class: "rows-title" }, t("My sponsor liveries")),
       h("div", { class: "faint", style: { fontSize: "12px", marginBottom: "6px" } },

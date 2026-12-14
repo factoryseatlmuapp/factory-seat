@@ -1,6 +1,6 @@
 import { call } from "../api.js";
 import { h, put, clear, chip } from "../dom.js";
-import { setChrome, go, attempt, catalog, rf2Catalog, toast, state, countryPicker } from "../app.js";
+import { setChrome, go, attempt, catalog, allCatalogs, toast, state, countryPicker } from "../app.js";
 import { seasonBuilder } from "./seasonBuilder.js";
 import { packChecklist } from "./packs.js";
 import { careerGuide } from "./guide.js";
@@ -28,7 +28,7 @@ const CLASSES = [
   { id: "GTE", label: "LMGTE" },
 ];
 
-// rFactor 2's series by the kind of racing they are.
+// Other sims' series by the kind of racing they are.
 export const DISCIPLINES = {
   OpenWheel: mark("Open-wheel"),
   SportsGt: mark("GT and sports cars"),
@@ -50,9 +50,9 @@ export async function newCareerView(view) {
   const latest = [...hall.entries].sort((a, b) => b.retiredAt.localeCompare(a.retiredAt))[0];
 
   const carryChoices = await call("carryOverChoices").catch(() => []);
-  // 2.0: with rFactor 2 installed, a new Factory Seat driver starts in one of its junior series.
-  const rf2Cat = await rf2Catalog().catch(() => null);
-  const rf2Starts = rf2Cat ? (await call("factorySeatStarts", { ownedPacks: [] }).catch(() => [])).filter((s) => s.sim === "Rf2") : [];
+  // 2.0: with RaceRoom or rFactor 2 installed, a new Factory Seat driver starts in a junior series there.
+  const simCat = await allCatalogs().catch(() => null);
+  const juniorStarts = simCat ? (await call("factorySeatStarts", { ownedPacks: [] }).catch(() => [])).filter((s) => s.sim !== "Lmu") : [];
 
   const draft = {
     // lmu (an LMU career) or factorySeat (2.0: a driver who climbs the tier ladder).
@@ -88,19 +88,20 @@ export async function newCareerView(view) {
   let tab = "driver";
 
   const owns = (pack) => pack === null || pack === "base" || draft.ownedPacks.includes(pack);
-  // rFactor 2 installs only what the player owns, so there are no packs to tick for it.
+  // rFactor 2 installs only what the player owns, so there are no packs to tick for it; RaceRoom's free cars are base.
   const ownsCar = (c) => (c.sim === "Rf2" ? c.installed : owns(c.pack));
 
   const factorySeat = () => draft.kind === "factorySeat";
   // Only an LMU career has a path to pick: Factory Seat's road is the tier ladder.
   const tabs = () => ALL_TABS.filter((x) => x.id !== "path" || (draft.mode === "career" && !factorySeat()));
-  // A new Factory Seat driver starts at the bottom of the ladder LMU can race, the ELMS, in GT3
-  // or LMP3 (until the RaceRoom Junior series land); a carried-over driver can start where they left off.
-  const rf2Start = () => factorySeat() && !draft.carryFrom && rf2Starts.length > 0;
-  const startSeries = () => rf2Starts.find((s) => s.carClass === draft.carClass);
-  const carCat = () => (rf2Start() ? rf2Cat : cat);
+  // A new Factory Seat driver starts in a Junior series, in RaceRoom (free) or rFactor 2. Without
+  // either, the bottom of the ladder LMU can race: the ELMS, in GT3 or LMP3. A carried-over driver
+  // can start where they left off.
+  const juniorStart = () => factorySeat() && !draft.carryFrom && juniorStarts.length > 0;
+  const startSeries = () => juniorStarts.find((s) => s.carClass === draft.carClass);
+  const carCat = () => (juniorStart() ? simCat : cat);
   const startClasses = () => factorySeat()
-    ? (rf2Start() ? rf2Starts.map((s) => s.carClass) : draft.carryFrom ? ["GT3", "LMP3", "LMP2", "Hyper"] : ["LMP3", "GT3"])
+    ? (juniorStart() ? juniorStarts.map((s) => s.carClass) : draft.carryFrom ? ["GT3", "LMP3", "LMP2", "Hyper"] : ["LMP3", "GT3"])
     : START_CLASSES[draft.mode === "career" ? draft.path : draft.mode];
 
   function show(next) {
@@ -199,7 +200,7 @@ export async function newCareerView(view) {
     return h("div", { class: "field" }, h("label", {}, t("Which career")),
       h("div", { class: "grid-2" },
         [["lmu", t("LMU career"), t("The career you know: LMU's championships, from your first seat to Hypercar.")],
-          ["factorySeat", t("Factory Seat (alpha)"), t("One driver, one record, climbing a four-tier ladder across sims. An early test: it starts in rFactor 2's junior series when rF2 is installed, otherwise in LMU's LMP3 or LMGT3.")]]
+          ["factorySeat", t("Factory Seat (alpha)"), t("One driver, one record, climbing a four-tier ladder across sims. An early test: it starts in a junior series in RaceRoom (free) or rFactor 2.")]]
           .map(([value, title, text]) => h("div", {
             class: "card quiet clickable" + (draft.kind === value ? " selected" : ""),
             onclick: () => setKind(value),
@@ -330,22 +331,23 @@ export async function newCareerView(view) {
         h("div", { class: "hero-mark" }, t("Car")),
         h("div", {},
           h("h1", { class: "hero-title" }, t("Your first seat")),
-          h("div", { class: "hero-facts" }, rf2Start()
-            ? t("A new Factory Seat driver starts in a junior series in rFactor 2. Pick one: each uses cars you have installed, and your results take you up the ladder.")
+          h("div", { class: "hero-facts" }, juniorStart()
+            ? t("A new Factory Seat driver starts in a junior series. Pick one: each uses cars you own, and your results take you up the ladder.")
             : factorySeat()
             ? (draft.carryFrom
               ? t("Your driver starts where they left off. Teams in another kind of racing rate their reputation at half.")
-              : t("A new Factory Seat driver starts in the European Le Mans Series: LMP3 for the prototype road, LMGT3 for the GT road. The Junior series, in RaceRoom (free), come in a later test."))
+              : t("Without RaceRoom or rFactor 2, a new Factory Seat driver starts in the European Le Mans Series: LMP3 for the prototype road, LMGT3 for the GT road. Install RaceRoom (free on Steam) to start in its junior series."))
             : draft.mode === "gte"
             ? t("GTE Classic starts in a privateer Am seat. Results and reputation bring the factory Pro teams.")
             : draft.mode === "career" && draft.path === "prototype"
               ? t("The prototype road starts in LMP3. Want to start higher? LMP2 or Hypercar work too.")
               : t("Careers start in LMGT3 and move up through team offers between seasons. Want to start higher? Any class works.")))),
-      rf2Start() ? h("div", { class: "grid-3", style: { marginBottom: "18px" } },
-        rf2Starts.map((s) => h("div", {
+      juniorStart() ? h("div", { class: "grid-3", style: { marginBottom: "18px" } },
+        juniorStarts.map((s) => h("div", {
           class: "card quiet clickable" + (s.carClass === draft.carClass ? " selected" : ""),
           onclick: () => pickClass(s.carClass),
-        }, h("h3", {}, s.name), h("div", { class: "faint", style: { marginTop: "6px" } }, t(DISCIPLINES[s.discipline] ?? s.discipline)))))
+        }, h("h3", {}, s.name), h("div", { class: "faint", style: { marginTop: "6px" } },
+          [t(DISCIPLINES[s.discipline] ?? s.discipline), s.sim === "RaceRoom" ? "RaceRoom" : "rFactor 2"].join(" · ")))))
       : h("div", { class: "row", style: { marginBottom: "18px" } },
         CLASSES.filter((c) => startClasses().includes(c.id)).map((c) => {
           const locked = c.id === "LMP3" && !hasLmp3;
@@ -371,8 +373,8 @@ export async function newCareerView(view) {
                 : c.sim === "Rf2" ? t("rFactor 2's name for it is learned on your first race") : t("LMU's name for it is learned on your first race"))
                 : t("Needs {pack}", { pack: cat.packs.find((p) => p.id === c.pack)?.name ?? t("a DLC pack") })));
         })),
-      // rFactor 2's grids have no Race Control teams: the first race says which car and number are yours.
-      tryouts() || rf2Start() ? null : h("div", { class: "grid-2", style: { marginTop: "24px", maxWidth: "820px" } },
+      // Other sims' grids have no Race Control teams: the first race says which car and number are yours.
+      tryouts() || juniorStart() ? null : h("div", { class: "grid-2", style: { marginTop: "24px", maxWidth: "820px" } },
         h("div", { class: "field" }, h("label", {}, t("Car number (optional)")), number,
           h("small", { class: "faint" },
             t("Have a custom team in Race Control? Enter its number. Racing a real team's livery? Leave it blank: your first race tells the app which number and team you drive for."))),
@@ -382,11 +384,11 @@ export async function newCareerView(view) {
   }
 
   // Tryouts are held in LMU.
-  const tryouts = () => draft.mode === "career" && draft.tryouts && !rf2Start();
+  const tryouts = () => draft.mode === "career" && draft.tryouts && !juniorStart();
 
   /** Pick a team yourself or try out for one; only a career has teams to try out for. */
   function tryoutField() {
-    if (draft.mode !== "career" || rf2Start()) return null;
+    if (draft.mode !== "career" || juniorStart()) return null;
     const pick = (value) => { draft.tryouts = value; show("car"); };
     return h("div", { class: "grid-2", style: { marginBottom: "18px", maxWidth: "820px" } },
       [[false, t("Pick your team"), t("Choose your car below. Your first race tells the app which team and number you drive for.")],
@@ -406,10 +408,12 @@ export async function newCareerView(view) {
       ownedPacks: draft.ownedPacks,
       draft,
       // A new 2.0 GT driver starts in the ELMS's LMGT3 class, not the WEC; an rF2 series has its own calendar.
-      championship: rf2Start() ? startSeries()?.championship ?? null
+      championship: juniorStart() ? startSeries()?.championship ?? null
         : factorySeat() && !draft.carryFrom && draft.carClass === "GT3" ? "ELMS" : null,
       mark: t("Season {number}", { number: 1 }),
-      note: rf2Start()
+      note: juniorStart() && startSeries()?.sim === "RaceRoom"
+        ? t("Factory Seat plans each race; you set it up and drive it in a single-player race in RaceRoom, and the result comes back here.")
+        : juniorStart()
         ? t("Factory Seat plans each race; you set it up and drive it in a single-player race weekend in rFactor 2, and the result comes back here.")
         : t("Factory Seat plans each race; you set it up and drive it in LMU's {mode}, and the result comes back here.", { mode: lmu("Race Weekend") }),
       confirmLabel: t("Create career"),

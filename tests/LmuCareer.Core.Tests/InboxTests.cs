@@ -99,6 +99,17 @@ public sealed class InboxTests : IDisposable
         Assert.DoesNotContain(notes, n => n.Text.Contains("tyre wear"));
     }
 
+    [Fact]
+    public void A_race_with_no_grid_never_says_it_started_p0()
+    {
+        var report = DebriefReport.For(CareerWith(Field(playerLaps: Laps([100, 100, 100]))).CurrentSeason.Rounds[0])! with { GridPosition = 0 };
+
+        var first = Inbox.EngineerNotes(report)[0].ToString();
+
+        Assert.DoesNotContain("P0", first);
+        Assert.StartsWith("P1 after lap 1, finished P", first);
+    }
+
     /// <summary>One lap's XML with its own first and third sectors (the second is 30 s).</summary>
     private static string Lap(int n, double et, double time, double s1) => string.Create(CultureInfo.InvariantCulture,
         $"<Lap num=\"{n}\" p=\"1\" et=\"{et}\" s1=\"{s1}\" s2=\"30\" s3=\"{time - s1 - 30:0.000}\" topspeed=\"250\" fcompound=\"0,Medium\">{time}</Lap>");

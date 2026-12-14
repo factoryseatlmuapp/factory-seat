@@ -31,6 +31,7 @@ export async function seasonBuilder(view, options) {
     return track?.sim === "Rf2" ? track.installed : owns(track?.pack ?? "base");
   };
   const rf2 = championship?.startsWith("rf2-") ?? false;
+  const raceRoom = championship?.startsWith("r3e-") ?? false;
   const layoutName = (folder, file) => tracks.get(folder)?.layouts.find((l) => l.file === file)?.name ?? file;
 
   // LMP2 races the ELMS plus Le Mans, or (as until 2023) the full WEC.
@@ -111,7 +112,9 @@ export async function seasonBuilder(view, options) {
           : tn(draft.rounds.length, "{n} round · {time} of racing", "{n} rounds · {time} of racing", { time })),
       draft.rounds.length < SHORT_SEASON && draft.rounds.length > 0
         ? h("div", { class: "notice" }, h("b", {}, t("Short season")),
-          h("div", {}, rf2
+          h("div", {}, raceRoom
+            ? t("Only the RaceRoom tracks you own made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less towards your reputation.")
+            : rf2
             ? t("Only the tracks you have installed in rFactor 2 made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less towards your reputation.")
             : t("Only the rounds your packs cover made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less towards your reputation.")))
         : null);
@@ -163,7 +166,7 @@ export async function seasonBuilder(view, options) {
     try {
       const keep = draft.rounds.filter((entry) => entry.round.realDurationHours >= 24);
       // A season races in one sim: an rF2 class only on rF2 tracks, LMU's only on LMU's.
-      const sim = rf2 ? "Rf2" : "Lmu";
+      const sim = rf2 ? "Rf2" : raceRoom ? "RaceRoom" : "Lmu";
       const count = Math.max(draft.rounds.length || SHORT_SEASON, keep.length);
       const taken = new Set(keep.map((entry) => entry.round.trackFolder));
       const pool = cat.events.filter((e) => (e.sim ?? "Lmu") === sim && trackOwned(e.folder) && !taken.has(e.folder));
@@ -192,8 +195,9 @@ export async function seasonBuilder(view, options) {
   // ---------- Event library ----------
 
   function addEvent() {
-    const rf2Series = [...new Set(cat.events.map((e) => e.series))].filter((s) => s !== championship && s !== `${championship}-base`);
-    const groups = rf2 ? [
+    const prefix = rf2 ? "rf2-" : "r3e-";
+    const rf2Series = [...new Set(cat.events.map((e) => e.series))].filter((s) => s.startsWith(prefix) && s !== championship && s !== `${championship}-base`);
+    const groups = rf2 || raceRoom ? [
       { title: mark("This series' calendar"), series: [championship, `${championship}-base`] },
       { title: mark("More events"), series: rf2Series },
     ] : [
