@@ -696,6 +696,13 @@ public sealed class Career
 
     public bool OwnsRf2(string folder) => Rf2Content?.Contains(folder, StringComparer.OrdinalIgnoreCase) == true;
 
+    /// <summary>
+    /// 2.0: RaceRoom was found on this PC at the last check. It installs every car and track,
+    /// owned or not, so what the player owns there is their ticks plus RaceRoom's free content.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RaceRoom { get; set; }
+
     public Season CurrentSeason { get; set; } = new();
     public List<Season> PastSeasons { get; set; } = [];
 

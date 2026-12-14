@@ -37,6 +37,13 @@
     { "id": "rf2-formula-e", "name": "Formula E", "sim": "Rf2", "tier": "Expert", "discipline": "OpenWheel", "carClass": "Formula E", "championship": "rf2-formula-e" },
     { "id": "rf2-super-gt", "name": "Super GT GT500", "sim": "Rf2", "tier": "Expert", "discipline": "SportsGt", "carClass": "Super GT GT500", "championship": "rf2-japan" },
     { "id": "rf2-dtm", "name": "DTM (Class 1)", "sim": "Rf2", "tier": "Expert", "discipline": "Touring", "carClass": "DTM Class 1", "championship": "rf2-dtm" },
-    { "id": "rf2-hypercar", "name": "Hypercar (rFactor 2)", "sim": "Rf2", "tier": "Expert", "discipline": "Prototype", "carClass": "rF2 Hypercar", "championship": "rf2-endurance" }
+    { "id": "rf2-hypercar", "name": "Hypercar (rFactor 2)", "sim": "Rf2", "tier": "Expert", "discipline": "Prototype", "carClass": "rF2 Hypercar", "championship": "rf2-endurance" },
+    { "id": "r3e-frj", "name": "Formula RaceRoom Junior", "sim": "RaceRoom", "tier": "Junior", "discipline": "OpenWheel", "carClass": "FRJ Cup", "championship": "r3e-sprint" },
+    { "id": "r3e-alpine-cup", "name": "Alpine A110 Cup", "sim": "RaceRoom", "tier": "Junior", "discipline": "SportsGt", "carClass": "Alpine A110 Cup", "championship": "r3e-sprint" },
+    { "id": "r3e-aquila-cup", "name": "Aquila CR1 Cup", "sim": "RaceRoom", "tier": "Junior", "discipline": "Prototype", "carClass": "Aquila CR1 Cup", "championship": "r3e-sprint" },
+    { "id": "r3e-silhouette", "name": "Silhouette Series", "sim": "RaceRoom", "tier": "Mid", "discipline": "Touring", "carClass": "Silhouette Series", "championship": "r3e-sprint" },
+    { "id": "r3e-tc-cup", "name": "Touring Cars Cup", "sim": "RaceRoom", "tier": "Mid", "discipline": "Touring", "carClass": "Touring Cars Cup", "championship": "r3e-sprint" },
+    { "id": "r3e-p2", "name": "P2 Prototypes", "sim": "RaceRoom", "tier": "Advanced", "discipline": "Prototype", "carClass": "P2", "championship": "r3e-endurance" },
+    { "id": "r3e-gt1", "name": "GT1 (2000s)", "sim": "RaceRoom", "tier": "Advanced", "discipline": "SportsGt", "carClass": "GTR 1", "championship": "r3e-endurance" }
   ]
 }

@@ -257,7 +257,9 @@ public sealed record ContentCatalog(
         };
 
     private static ContentCatalog LoadEmbedded() =>
-        Parse(ReadResource("LmuCareer.Core.Content.catalog.json")).With(Parse(ReadResource("LmuCareer.Core.Content.catalog.rf2.json")));
+        Parse(ReadResource("LmuCareer.Core.Content.catalog.json"))
+            .With(Parse(ReadResource("LmuCareer.Core.Content.catalog.rf2.json")))
+            .With(Parse(ReadResource("LmuCareer.Core.Content.catalog.r3e.json")));
 
     private static string ReadResource(string name)
     {

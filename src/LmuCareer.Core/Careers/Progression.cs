@@ -655,15 +655,19 @@ public static class Progression
     /// <summary>
     /// Whether a team can offer the player this car: it's installed and in a pack they own, and in a
     /// true-to-life career it raced that year. A car whose pack isn't known yet may not be theirs to
-    /// drive, so it's never offered. An rFactor 2 car is the player's when it's installed.
+    /// drive, so it's never offered. An rFactor 2 car is the player's when it's installed; a RaceRoom
+    /// one when it's free or its pack is ticked (RaceRoom installs every car, owned or not).
     /// </summary>
     public static bool CanOffer(CarInfo car, Career career, LmuInstall? install) =>
-        car.Sim == Sim.Rf2
-            ? career.OwnsRf2(car.Folder)
-            : car.Pack is not null
+        car.Sim switch
+        {
+            Sim.Rf2 => career.OwnsRf2(car.Folder),
+            Sim.RaceRoom => car.Pack is not null && ContentCatalog.IsOwned(car.Pack, career.OwnedContent),
+            _ => car.Pack is not null
                 && ContentCatalog.IsOwned(car.Pack, career.OwnedContent)
                 && (install is null || install.CarFolders.Contains(car.Folder, StringComparer.OrdinalIgnoreCase))
-                && RealLineups.CarFits(car, career);
+                && RealLineups.CarFits(car, career),
+        };
 
     /// <summary>
     /// The next class up the player's road they can race, skipping one they own no car for (LMP3

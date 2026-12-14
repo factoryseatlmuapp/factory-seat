@@ -1,0 +1,1405 @@
+{
+  "packs": [],
+  "brands": [],
+  "tracks": [
+    {
+      "folder": "262",
+      "name": "RaceRoom Raceway",
+      "location": "Fictional circuit",
+      "country": "",
+      "lengthKm": 4.0,
+      "pack": "base",
+      "layouts": {
+        "263": "Grand Prix",
+        "266": "Bridge",
+        "264": "Classic",
+        "265": "Classic Sprint",
+        "267": "National"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "1771",
+      "name": "Autodromo Internacional do Algarve",
+      "location": "Portimão, Portugal",
+      "country": "PT",
+      "lengthKm": 4.653,
+      "pack": "base",
+      "layouts": {
+        "1778": "Grand Prix",
+        "1783": "Moto",
+        "1784": "Chicane",
+        "1785": "Short"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "6009",
+      "name": "Mantorp Park",
+      "location": "Mantorp, Sweden",
+      "country": "SE",
+      "lengthKm": 3.106,
+      "pack": "base",
+      "layouts": {
+        "6010": "Long Circuit",
+        "6167": "Short Circuit"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "6340",
+      "name": "Sepang International Circuit",
+      "location": "Sepang, Malaysia",
+      "country": "MY",
+      "lengthKm": 5.543,
+      "pack": "base",
+      "layouts": {
+        "6341": "Grand Prix",
+        "6578": "North",
+        "6579": "South"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "6657",
+      "name": "Twin Ring Motegi",
+      "location": "Motegi, Japan",
+      "country": "JP",
+      "lengthKm": 4.801,
+      "pack": "base",
+      "layouts": {
+        "6658": "Road Course",
+        "7026": "West Course",
+        "7027": "East Course"
+      },
+      "sim": "RaceRoom"
+    }
+  ],
+  "cars": [
+    {
+      "folder": "4865",
+      "name": "Formula RaceRoom Junior",
+      "class": "FRJ Cup",
+      "pack": "base",
+      "carTypes": [
+        "Formula RaceRoom Junior"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "13394",
+      "name": "Alpine A110 Cup",
+      "class": "Alpine A110 Cup",
+      "pack": "base",
+      "carTypes": [
+        "Alpine A110 Cup"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "252",
+      "name": "Aquila CR1 Sports GT",
+      "class": "Aquila CR1 Cup",
+      "pack": "base",
+      "carTypes": [
+        "Aquila CR1 Sports GT"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "1694",
+      "name": "Canhard R51",
+      "class": "Silhouette Series",
+      "pack": "base",
+      "carTypes": [
+        "Canhard R51"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "1741",
+      "name": "Canhard R52",
+      "class": "Silhouette Series",
+      "pack": "base",
+      "carTypes": [
+        "Canhard R52"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "1750",
+      "name": "Cougar C14-1",
+      "class": "Silhouette Series",
+      "pack": "base",
+      "carTypes": [
+        "Cougar C14-1"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "1753",
+      "name": "Cougar C14-2",
+      "class": "Silhouette Series",
+      "pack": "base",
+      "carTypes": [
+        "Cougar C14-2"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "1759",
+      "name": "DMD P21",
+      "class": "P2",
+      "pack": "base",
+      "carTypes": [
+        "DMD P21"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "1803",
+      "name": "Mistral M531",
+      "class": "P2",
+      "pack": "base",
+      "carTypes": [
+        "Mistral M531"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "1686",
+      "name": "Saleen S7R",
+      "class": "GTR 1",
+      "pack": "base",
+      "carTypes": [
+        "Saleen S7R"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "8698",
+      "name": "Lada Vesta",
+      "class": "Touring Cars Cup",
+      "pack": "base",
+      "carTypes": [
+        "Lada Vesta"
+      ],
+      "sim": "RaceRoom"
+    }
+  ],
+  "teams": [
+    {
+      "name": "Motorcats Racing",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 1,
+      "numbers": [
+        "3"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Breitling Motorsports",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 1,
+      "numbers": [
+        "5"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Team Samsung",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 1,
+      "numbers": [
+        "7"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Mountaintop Racing",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 1,
+      "numbers": [
+        "9"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Deutsche Post Team",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 1,
+      "numbers": [
+        "10"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Castrol Edge Racing",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 1,
+      "numbers": [
+        "12"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Recaro Motorsports",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 1,
+      "numbers": [
+        "14"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Etihad Racing",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 2,
+      "numbers": [
+        "16"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "TM Race Academy",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 2,
+      "numbers": [
+        "18"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Shell Powered",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 2,
+      "numbers": [
+        "20"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Mobil 1",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 2,
+      "numbers": [
+        "22"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Orange Sports",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 2,
+      "numbers": [
+        "24"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "BJS Racing",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 2,
+      "numbers": [
+        "25"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Gulf Racing",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 2,
+      "numbers": [
+        "27"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Blue Arrow Team",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 3,
+      "numbers": [
+        "28"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Sparco Racing",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 3,
+      "numbers": [
+        "30"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Team Schaeffler",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 3,
+      "numbers": [
+        "32"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "JVC Racing",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 3,
+      "numbers": [
+        "33"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Hero Racing",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 3,
+      "numbers": [
+        "35"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Snap-On Team",
+      "class": "FRJ Cup",
+      "cars": [
+        "4865"
+      ],
+      "tier": 3,
+      "numbers": [
+        "38"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Race Cars Consulting",
+      "class": "Alpine A110 Cup",
+      "cars": [
+        "13394"
+      ],
+      "tier": 1,
+      "numbers": [
+        "04",
+        "41",
+        "88"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Code Racing Development",
+      "class": "Alpine A110 Cup",
+      "cars": [
+        "13394"
+      ],
+      "tier": 1,
+      "numbers": [
+        "03"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Chazel Technologie Course",
+      "class": "Alpine A110 Cup",
+      "cars": [
+        "13394"
+      ],
+      "tier": 1,
+      "numbers": [
+        "08",
+        "10",
+        "63",
+        "77",
+        "97",
+        "111",
+        "324"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Forestier Racing by VPS",
+      "class": "Alpine A110 Cup",
+      "cars": [
+        "13394"
+      ],
+      "tier": 2,
+      "numbers": [
+        "09",
+        "36",
+        "38"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Sport Auto Racing",
+      "class": "Alpine A110 Cup",
+      "cars": [
+        "13394"
+      ],
+      "tier": 2,
+      "numbers": [
+        "11"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Herrero Racing",
+      "class": "Alpine A110 Cup",
+      "cars": [
+        "13394"
+      ],
+      "tier": 2,
+      "numbers": [
+        "07",
+        "25",
+        "29",
+        "74",
+        "85"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Chazel Events",
+      "class": "Alpine A110 Cup",
+      "cars": [
+        "13394"
+      ],
+      "tier": 3,
+      "numbers": [
+        "13",
+        "19"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Schumacher GP",
+      "class": "Alpine A110 Cup",
+      "cars": [
+        "13394"
+      ],
+      "tier": 3,
+      "numbers": [
+        "55"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "No Regrets Racing",
+      "class": "Aquila CR1 Cup",
+      "cars": [
+        "252"
+      ],
+      "tier": 1,
+      "numbers": [
+        "1",
+        "2"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Candid Motorsports",
+      "class": "Aquila CR1 Cup",
+      "cars": [
+        "252"
+      ],
+      "tier": 1,
+      "numbers": [
+        "3",
+        "4"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Media Corp Racing",
+      "class": "Aquila CR1 Cup",
+      "cars": [
+        "252"
+      ],
+      "tier": 1,
+      "numbers": [
+        "5",
+        "6"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Aquila Racingcars",
+      "class": "Aquila CR1 Cup",
+      "cars": [
+        "252"
+      ],
+      "tier": 2,
+      "numbers": [
+        "68",
+        "69",
+        "452",
+        "453",
+        "503",
+        "504"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Brax Racing",
+      "class": "Aquila CR1 Cup",
+      "cars": [
+        "252"
+      ],
+      "tier": 2,
+      "numbers": [
+        "222",
+        "223"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "CC Competition",
+      "class": "Aquila CR1 Cup",
+      "cars": [
+        "252"
+      ],
+      "tier": 2,
+      "numbers": [
+        "401",
+        "402",
+        "408",
+        "409",
+        "501",
+        "502"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "CR1 Racing",
+      "class": "Aquila CR1 Cup",
+      "cars": [
+        "252"
+      ],
+      "tier": 3,
+      "numbers": [
+        "256",
+        "257"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Toleman Motorsports",
+      "class": "Aquila CR1 Cup",
+      "cars": [
+        "252"
+      ],
+      "tier": 3,
+      "numbers": [
+        "08",
+        "09"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "East Sea Motorsports",
+      "class": "Silhouette Series",
+      "cars": [
+        "1694"
+      ],
+      "tier": 1,
+      "numbers": [
+        "5",
+        "7"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Masters Motorsport",
+      "class": "Silhouette Series",
+      "cars": [
+        "1694"
+      ],
+      "tier": 1,
+      "numbers": [
+        "12"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Arctic Energy Racing",
+      "class": "Silhouette Series",
+      "cars": [
+        "1694"
+      ],
+      "tier": 2,
+      "numbers": [
+        "15"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Team Omega",
+      "class": "Silhouette Series",
+      "cars": [
+        "1694"
+      ],
+      "tier": 2,
+      "numbers": [
+        "22"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Mobil 1 Racing",
+      "class": "Silhouette Series",
+      "cars": [
+        "1694"
+      ],
+      "tier": 3,
+      "numbers": [
+        "25"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Young Talent Racing",
+      "class": "Silhouette Series",
+      "cars": [
+        "1741"
+      ],
+      "tier": 1,
+      "numbers": [
+        "9",
+        "10"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Euronics",
+      "class": "Silhouette Series",
+      "cars": [
+        "1741"
+      ],
+      "tier": 1,
+      "numbers": [
+        "29"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Samsung Motorsports",
+      "class": "Silhouette Series",
+      "cars": [
+        "1741"
+      ],
+      "tier": 1,
+      "numbers": [
+        "23"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Team Etihad",
+      "class": "Silhouette Series",
+      "cars": [
+        "1741"
+      ],
+      "tier": 2,
+      "numbers": [
+        "27"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Puma Racing",
+      "class": "Silhouette Series",
+      "cars": [
+        "1741"
+      ],
+      "tier": 2,
+      "numbers": [
+        "30"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Elf Sport",
+      "class": "Silhouette Series",
+      "cars": [
+        "1741"
+      ],
+      "tier": 3,
+      "numbers": [
+        "36"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Disabled Person Racing",
+      "class": "Silhouette Series",
+      "cars": [
+        "1741"
+      ],
+      "tier": 3,
+      "numbers": [
+        "82",
+        "83",
+        "86",
+        "87",
+        "88",
+        "89"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Upfront Racers Inc",
+      "class": "Silhouette Series",
+      "cars": [
+        "1750"
+      ],
+      "tier": 1,
+      "numbers": [
+        "8",
+        "13"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "BP Motorsports",
+      "class": "Silhouette Series",
+      "cars": [
+        "1750"
+      ],
+      "tier": 1,
+      "numbers": [
+        "20"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Elf Sport",
+      "class": "Silhouette Series",
+      "cars": [
+        "1750"
+      ],
+      "tier": 2,
+      "numbers": [
+        "26"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Edge Racing",
+      "class": "Silhouette Series",
+      "cars": [
+        "1750"
+      ],
+      "tier": 2,
+      "numbers": [
+        "31"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Dunlop Motorsport",
+      "class": "Silhouette Series",
+      "cars": [
+        "1750"
+      ],
+      "tier": 3,
+      "numbers": [
+        "33"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Team Checkered Racing",
+      "class": "Silhouette Series",
+      "cars": [
+        "1753"
+      ],
+      "tier": 1,
+      "numbers": [
+        "14",
+        "28"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Castrol Racing",
+      "class": "Silhouette Series",
+      "cars": [
+        "1753"
+      ],
+      "tier": 1,
+      "numbers": [
+        "29"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Sparco Racing",
+      "class": "Silhouette Series",
+      "cars": [
+        "1753"
+      ],
+      "tier": 2,
+      "numbers": [
+        "30"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Team Mont Blanc",
+      "class": "Silhouette Series",
+      "cars": [
+        "1753"
+      ],
+      "tier": 2,
+      "numbers": [
+        "38"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Burn Motorsports",
+      "class": "Silhouette Series",
+      "cars": [
+        "1753"
+      ],
+      "tier": 3,
+      "numbers": [
+        "40"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "MT Overmax Racing",
+      "class": "P2",
+      "cars": [
+        "1759"
+      ],
+      "tier": 1,
+      "numbers": [
+        "3",
+        "4"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Gulf Racing",
+      "class": "P2",
+      "cars": [
+        "1759"
+      ],
+      "tier": 1,
+      "numbers": [
+        "20"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Martini Racing",
+      "class": "P2",
+      "cars": [
+        "1759"
+      ],
+      "tier": 2,
+      "numbers": [
+        "31"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "FlexiCarb Sports",
+      "class": "P2",
+      "cars": [
+        "1759"
+      ],
+      "tier": 2,
+      "numbers": [
+        "45"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Sublime Motorsports",
+      "class": "P2",
+      "cars": [
+        "1759"
+      ],
+      "tier": 3,
+      "numbers": [
+        "60"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Motorista Motorsports",
+      "class": "P2",
+      "cars": [
+        "1803"
+      ],
+      "tier": 1,
+      "numbers": [
+        "7",
+        "8"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "GreyMatter Racing",
+      "class": "P2",
+      "cars": [
+        "1803"
+      ],
+      "tier": 1,
+      "numbers": [
+        "33"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "DHL",
+      "class": "P2",
+      "cars": [
+        "1803"
+      ],
+      "tier": 2,
+      "numbers": [
+        "38"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Momo Racing",
+      "class": "P2",
+      "cars": [
+        "1803"
+      ],
+      "tier": 2,
+      "numbers": [
+        "63"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Clarion",
+      "class": "P2",
+      "cars": [
+        "1803"
+      ],
+      "tier": 3,
+      "numbers": [
+        "77"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Anytime Racing Team",
+      "class": "GTR 1",
+      "cars": [
+        "1686"
+      ],
+      "tier": 1,
+      "numbers": [
+        "1",
+        "2"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Saleen Team Oreca",
+      "class": "GTR 1",
+      "cars": [
+        "1686"
+      ],
+      "tier": 1,
+      "numbers": [
+        "9",
+        "10"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Atlast FX-Team",
+      "class": "GTR 1",
+      "cars": [
+        "1686"
+      ],
+      "tier": 1,
+      "numbers": [
+        "66"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Konrad Motorsport",
+      "class": "GTR 1",
+      "cars": [
+        "1686"
+      ],
+      "tier": 2,
+      "numbers": [
+        "4"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Larbre Competition",
+      "class": "GTR 1",
+      "cars": [
+        "1686"
+      ],
+      "tier": 2,
+      "numbers": [
+        "50"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "PekaRacing",
+      "class": "GTR 1",
+      "cars": [
+        "1686"
+      ],
+      "tier": 2,
+      "numbers": [
+        "6"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "RAM Racing",
+      "class": "GTR 1",
+      "cars": [
+        "1686"
+      ],
+      "tier": 3,
+      "numbers": [
+        "20"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Vitaphone Racing Team",
+      "class": "GTR 1",
+      "cars": [
+        "1686"
+      ],
+      "tier": 3,
+      "numbers": [
+        "5"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "LADA Sport",
+      "class": "Touring Cars Cup",
+      "cars": [
+        "8698"
+      ],
+      "tier": 1,
+      "numbers": [
+        "11",
+        "30",
+        "77"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Lecar Team",
+      "class": "Touring Cars Cup",
+      "cars": [
+        "8698"
+      ],
+      "tier": 1,
+      "numbers": [
+        "52"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Lada",
+      "class": "Touring Cars Cup",
+      "cars": [
+        "8698"
+      ],
+      "tier": 1,
+      "numbers": [
+        "3"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Motor.ru",
+      "class": "Touring Cars Cup",
+      "cars": [
+        "8698"
+      ],
+      "tier": 2,
+      "numbers": [
+        "42",
+        "77"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "eMotorsport.ru",
+      "class": "Touring Cars Cup",
+      "cars": [
+        "8698"
+      ],
+      "tier": 2,
+      "numbers": [
+        "5"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Autosport.com.ru",
+      "class": "Touring Cars Cup",
+      "cars": [
+        "8698"
+      ],
+      "tier": 3,
+      "numbers": [
+        "59"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Lg.com",
+      "class": "Touring Cars Cup",
+      "cars": [
+        "8698"
+      ],
+      "tier": 3,
+      "numbers": [
+        "43"
+      ],
+      "sim": "RaceRoom"
+    }
+  ],
+  "events": [
+    {
+      "id": "r3e-sprint-raceroom-gp",
+      "name": "RaceRoom Raceway (Grand Prix)",
+      "series": "r3e-sprint",
+      "month": 3,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "262",
+      "layout": "263",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-algarve",
+      "name": "Algarve (Grand Prix)",
+      "series": "r3e-sprint",
+      "month": 4,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "1771",
+      "layout": "1778",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-mantorp",
+      "name": "Mantorp Park (Long Circuit)",
+      "series": "r3e-sprint",
+      "month": 5,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "6009",
+      "layout": "6010",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-sepang-north",
+      "name": "Sepang (North)",
+      "series": "r3e-sprint",
+      "month": 6,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "6340",
+      "layout": "6578",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-motegi",
+      "name": "Motegi (Road Course)",
+      "series": "r3e-sprint",
+      "month": 7,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "6657",
+      "layout": "6658",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-mantorp-short",
+      "name": "Mantorp Park (Short Circuit)",
+      "series": "r3e-sprint",
+      "month": 8,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "6009",
+      "layout": "6167",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-raceroom-classic",
+      "name": "RaceRoom Raceway (Classic)",
+      "series": "r3e-sprint",
+      "month": 9,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "262",
+      "layout": "264",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-sepang-south",
+      "name": "Sepang (South)",
+      "series": "r3e-sprint",
+      "month": 10,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "6340",
+      "layout": "6579",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-endurance-sepang",
+      "name": "Sepang (Grand Prix)",
+      "series": "r3e-endurance",
+      "month": 3,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "6340",
+      "layout": "6341",
+      "minutes": 40,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-endurance-algarve",
+      "name": "Algarve (Grand Prix)",
+      "series": "r3e-endurance",
+      "month": 4,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "1771",
+      "layout": "1778",
+      "minutes": 40,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-endurance-motegi",
+      "name": "Motegi (Road Course)",
+      "series": "r3e-endurance",
+      "month": 5,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "6657",
+      "layout": "6658",
+      "minutes": 40,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-endurance-mantorp",
+      "name": "Mantorp Park (Long Circuit)",
+      "series": "r3e-endurance",
+      "month": 7,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "6009",
+      "layout": "6010",
+      "minutes": 40,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-endurance-raceroom-gp",
+      "name": "RaceRoom Raceway (Grand Prix)",
+      "series": "r3e-endurance",
+      "month": 9,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "262",
+      "layout": "263",
+      "minutes": 40,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-endurance-algarve-chicane",
+      "name": "Algarve (Chicane)",
+      "series": "r3e-endurance",
+      "month": 10,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "1771",
+      "layout": "1784",
+      "minutes": 40,
+      "sim": "RaceRoom"
+    }
+  ]
+}

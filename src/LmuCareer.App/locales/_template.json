@@ -1210,6 +1210,7 @@
     "wrong track ({track})": "",
     "no player car in the session": "",
     "first race in this car: rFactor 2 calls it \"{car}\"": "",
+    "first race in this car: RaceRoom calls it \"{car}\"": "",
     "first race in this car: LMU calls it \"{car}\"": "",
     "raced #{number}, {team} runs #{numbers}": "",
     "first race of the season: you raced as #{number} for {team}": "",

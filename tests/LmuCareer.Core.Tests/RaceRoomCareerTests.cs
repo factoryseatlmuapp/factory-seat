@@ -1,0 +1,137 @@
+using System.Text.Json.Nodes;
+using LmuCareer.Core.Careers;
+using LmuCareer.Core.Content;
+using LmuCareer.Core.Results;
+using LmuCareer.Core.Sims;
+
+namespace LmuCareer.Core.Tests;
+
+/// <summary>RaceRoom seasons in a Factory Seat career: its free content, calendars, series and results.</summary>
+public sealed class RaceRoomCareerTests
+{
+    private static readonly ContentCatalog Catalog = ContentCatalog.Default;
+    private static readonly TierLadder Ladder = TierLadder.Default;
+    private static readonly DateTimeOffset ArmedAt = new(2026, 12, 13, 12, 0, 0, TimeSpan.Zero);
+
+    private static SeriesInfo S(string id) => Ladder.Get(id)!;
+
+    [Fact]
+    public void Every_raceroom_series_has_free_cars_teams_and_a_season_of_free_tracks()
+    {
+        var series = Ladder.Series.Where(s => s.Sim == Sim.RaceRoom).ToList();
+
+        Assert.NotEmpty(series);
+        foreach (var s in series)
+        {
+            Assert.True(Catalog.Cars.Any(c => c.Sim == Sim.RaceRoom && c.Class == s.CarClass), $"{s.Id}: no car in {s.CarClass}");
+            Assert.True(Catalog.Teams.Count(t => t.Class == s.CarClass) >= 5, $"{s.Id}: too few teams in {s.CarClass}");
+            Assert.True(CalendarBuilder.RaceRoomEvents(Catalog, s.Championship!, []).Count >= CalendarBuilder.Rf2MinRounds, $"{s.Id}: too few events");
+        }
+        Assert.Equal(series.Count, series.Select(s => s.CarClass).Distinct().Count());
+        // Each event's layout is one of its track's, by RaceRoom's own ids.
+        Assert.All(Catalog.Events.Where(e => e.Sim == Sim.RaceRoom), e => Assert.Contains(e.Layout, Catalog.Track(e.Folder)!.Layouts.Keys));
+    }
+
+    [Fact]
+    public void Raceroom_classes_never_share_a_name_with_another_sims()
+    {
+        var raceRoom = Catalog.Cars.Where(c => c.Sim == Sim.RaceRoom).Select(c => c.Class).ToHashSet();
+
+        Assert.DoesNotContain(Catalog.Cars, c => c.Sim != Sim.RaceRoom && raceRoom.Contains(c.Class));
+        Assert.All(raceRoom, c => Assert.True(LmuLadder.IsOtherSim(c), c));
+    }
+
+    [Fact]
+    public void A_raceroom_series_is_playable_only_with_raceroom_installed()
+    {
+        Assert.False(FactorySeatRules.Playable(S("r3e-frj"), new Career(), Ladder, Catalog));
+        Assert.True(FactorySeatRules.Playable(S("r3e-frj"), new Career { RaceRoom = true }, Ladder, Catalog));
+        Assert.True(FactorySeatRules.Playable(S("r3e-p2"), new Career { RaceRoom = true }, Ladder, Catalog));
+    }
+
+    [Fact]
+    public void A_free_raceroom_car_is_always_the_players_and_an_lmu_tick_never_makes_one_theirs()
+    {
+        var frj = Catalog.Car("4865")!;
+
+        Assert.Equal(Sim.RaceRoom, frj.Sim);
+        Assert.True(Progression.CanOffer(frj, new Career { RaceRoom = true }, null));
+        var paid = frj with { Pack = "r3e-some-pack" };
+        Assert.False(Progression.CanOffer(paid, new Career { OwnedContent = [.. Catalog.Packs.Select(p => p.Id)] }, null));
+        Assert.True(Progression.CanOffer(paid, new Career { OwnedContent = ["r3e-some-pack"] }, null));
+    }
+
+    [Fact]
+    public void A_new_driver_with_raceroom_starts_in_its_free_junior_series()
+    {
+        var start = FactorySeatRules.StartSeries(new Career { RaceRoom = true }, Ladder, Catalog);
+
+        Assert.Equal(["r3e-frj", "r3e-alpine-cup", "r3e-aquila-cup"], start.Select(s => s.Id));
+    }
+
+    [Fact]
+    public void A_raceroom_season_runs_its_free_tracks_as_sprints_with_raceroom_s_defaults()
+    {
+        var rounds = CalendarBuilder.DefaultSeason(Catalog, "FRJ Cup", DriverRating.Silver, [], championship: "r3e-sprint");
+
+        Assert.Equal(CalendarBuilder.Rf2SeasonRounds, rounds.Count);
+        Assert.Equal(Enumerable.Range(1, rounds.Count), rounds.Select(r => r.Number));
+        Assert.All(rounds, r =>
+        {
+            Assert.Equal(Sim.RaceRoom, r.Sim);
+            Assert.Equal((20, 1, 0.0, 0.0, 1), (r.RaceMinutes, r.TimeScale, r.FuelMultiplier, r.TireMultiplier, r.Stints));
+            Assert.Equal(0, r.MinimumDriveShare);
+        });
+        Assert.DoesNotContain(CalendarBuilder.DefaultSeason(Catalog, "GT3", DriverRating.Silver, [.. Catalog.Packs.Select(p => p.Id)]), r => r.Sim == Sim.RaceRoom);
+    }
+
+    [Fact]
+    public void The_class_up_from_a_raceroom_class_is_a_tier_up_in_its_discipline()
+    {
+        Assert.Equal("LMP3", Progression.NextClass("Aquila CR1 Cup", _ => true));
+        Assert.Equal("GT3", Progression.NextClass("Alpine A110 Cup", c => c == "GT3"));
+        Assert.Equal("Hyper", Progression.NextClass("P2", c => c == "Hyper"));
+        Assert.Equal(25, Progression.Threshold("Silhouette Series"));
+        Assert.Equal(40, Progression.Threshold("P2"));
+    }
+
+    // A RaceRoom report of an FRJ race at RaceRoom Raceway, built the way 0.9.9.38 writes them.
+    private static SessionResult Report(int layout) =>
+        RaceRoomReports.Parse(new JsonObject
+        {
+            ["schemaVersion"] = 1,
+            ["createdAt"] = ArmedAt.AddMinutes(30).ToUnixTimeSeconds(),
+            ["sessionType"] = "race",
+            ["track"] = new JsonObject { ["trackId"] = 262, ["trackName"] = "RaceRoom Raceway", ["layoutId"] = layout, ["layoutName"] = "Grand Prix", ["lapLengthCm"] = 400000 },
+            ["conditions"] = new JsonObject { ["tireWear"] = "off", ["fuelUse"] = "off", ["mechanicalDamage"] = true, ["sessionLengthFormat"] = "time_based", ["sessionMinutes"] = 20, ["sessionLaps"] = 0 },
+            ["drivers"] = new JsonArray(
+                Driver("Sam Sample", 1, 5001, player: true),
+                Driver("AI Driver", 2, 5002, player: false)),
+        }.ToJsonString(), Names);
+
+    private static readonly R3eData Names = R3eData.Parse("""
+        { "cars": { "4865": { "Name": "Formula RaceRoom Junior", "Id": 4865, "Class": 253 } }, "classes": { "253": { "Name": "FRJ Cup", "Id": 253 } },
+          "liveries": { "5001": { "Name": "#7", "Car": 4865, "Id": 5001, "TeamName": "Team Samsung" }, "5002": { "Name": "#12", "Car": 4865, "Id": 5002, "TeamName": "Castrol Edge Racing" } } }
+        """);
+
+    private static JsonObject Driver(string name, int position, int livery, bool player) => new()
+    {
+        ["name"] = name, ["userId"] = 0, ["carId"] = 4865, ["classId"] = 253, ["liveryId"] = livery, ["isPlayer"] = player,
+        ["startPosition"] = 0, ["positionOverall"] = position, ["positionClass"] = position, ["finishStatus"] = "FINISHED",
+        ["totalTimeMs"] = 1200000 + position, ["bestLapTimeMs"] = 95000,
+        ["laps"] = new JsonArray([.. Enumerable.Range(1, 12).Select(i => (JsonNode)new JsonObject { ["lapNumber"] = i, ["lapTimeMs"] = 100000, ["valid"] = true, ["lapStartEtMs"] = -1 })]),
+    };
+
+    [Fact]
+    public void A_raceroom_race_counts_for_its_round_on_the_right_layout_only()
+    {
+        var car = new CareerCar("Formula RaceRoom Junior", "FRJ Cup", "7", "Team Samsung") { Folder = "4865" };
+        var round = CalendarBuilder.RoundFor(Catalog, Catalog.Event("r3e-sprint-raceroom-gp")!, "FRJ Cup", DriverRating.Silver);
+        round.State = RoundState.Armed;
+        round.ArmedAt = ArmedAt;
+
+        var check = RoundMatcher.Check(Report(263), ArmedAt.AddMinutes(50), round, car);
+        Assert.True(check.Verdict == MatchVerdict.Match, string.Join("; ", check.Reasons.Select(r => r.ToString())));
+        Assert.Equal(MatchVerdict.NearMiss, RoundMatcher.Check(Report(264), ArmedAt.AddMinutes(50), round, car).Verdict);
+    }
+}

@@ -14,7 +14,8 @@ public static class FactorySeatRules
     /// <summary>
     /// Whether the player can race a series: an LMU one of today, and for IMSA, enough of its
     /// events owned for a season. A stand-in only while the series it stands in for can't be raced.
-    /// An rFactor 2 one with rF2 installed, a car for it and enough of its tracks for a season.
+    /// An rFactor 2 one with rF2 installed, a car for it and enough of its tracks for a season; a
+    /// RaceRoom one with RaceRoom installed, a car and enough tracks owned (its free content always is).
     /// </summary>
     public static bool Playable(SeriesInfo s, Career career, TierLadder ladder, ContentCatalog catalog)
     {
@@ -22,6 +23,10 @@ public static class FactorySeatRules
         if (s.Sim == Sim.Rf2)
             return career.Rf2Content is { } installed
                 && CalendarBuilder.Rf2Events(catalog, s.Championship ?? "", installed).Count >= CalendarBuilder.Rf2MinRounds
+                && catalog.Cars.Any(c => c.Class == s.CarClass && Progression.CanOffer(c, career, null));
+        if (s.Sim == Sim.RaceRoom)
+            return career.RaceRoom
+                && CalendarBuilder.RaceRoomEvents(catalog, s.Championship ?? "", career.OwnedContent).Count >= CalendarBuilder.Rf2MinRounds
                 && catalog.Cars.Any(c => c.Class == s.CarClass && Progression.CanOffer(c, career, null));
         if (s.Sim != Sim.Lmu) return false;
         if (s.StandIn is { } standIn) return ladder.Get(standIn) is not { } target || !Playable(target, career, ladder, catalog);

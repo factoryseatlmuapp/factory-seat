@@ -20,17 +20,29 @@ public static class CalendarBuilder
     /// <summary>Whether a championship is one of rFactor 2's calendars ("rf2-indycar"), not one of LMU's.</summary>
     public static bool IsRf2(string? championship) => championship?.StartsWith("rf2-", StringComparison.Ordinal) == true;
 
+    /// <summary>Whether a championship is one of RaceRoom's calendars ("r3e-sprint").</summary>
+    public static bool IsRaceRoom(string? championship) => championship?.StartsWith("r3e-", StringComparison.Ordinal) == true;
+
+    /// <summary>
+    /// The events of a RaceRoom calendar at tracks the player owns, in month order: RaceRoom's free
+    /// tracks always, the rest as ticked.
+    /// </summary>
+    public static List<EventInfo> RaceRoomEvents(ContentCatalog catalog, string calendar, IReadOnlyCollection<string> ownedPacks) =>
+        SimEvents(catalog, calendar, e => e.Sim == Sim.RaceRoom && catalog.Track(e.Folder) is { } t && ContentCatalog.IsOwned(t.Pack, ownedPacks));
+
     /// <summary>
     /// The events of an rFactor 2 calendar at tracks the player has installed, in month order, with
     /// its "-base" events at other base-game tracks filling the gaps up to a full season.
     /// </summary>
     /// <param name="installed">The rF2 folders installed (<see cref="Career.Rf2Content"/>); null to count every track.</param>
-    public static List<EventInfo> Rf2Events(ContentCatalog catalog, string calendar, IReadOnlyCollection<string>? installed)
+    public static List<EventInfo> Rf2Events(ContentCatalog catalog, string calendar, IReadOnlyCollection<string>? installed) =>
+        SimEvents(catalog, calendar, e => e.Sim == Sim.Rf2 && (installed is null || installed.Contains(e.Folder, StringComparer.OrdinalIgnoreCase)));
+
+    private static List<EventInfo> SimEvents(ContentCatalog catalog, string calendar, Func<EventInfo, bool> have)
     {
-        bool Have(EventInfo e) => e.Sim == Sim.Rf2 && (installed is null || installed.Contains(e.Folder, StringComparer.OrdinalIgnoreCase));
-        var events = catalog.Events.Where(e => e.Series == calendar && Have(e)).ToList();
+        var events = catalog.Events.Where(e => e.Series == calendar && have(e)).ToList();
         events.AddRange(catalog.Events
-            .Where(e => e.Series == calendar + "-base" && Have(e) && !events.Any(x => x.Folder.Equals(e.Folder, StringComparison.OrdinalIgnoreCase)))
+            .Where(e => e.Series == calendar + "-base" && have(e) && !events.Any(x => x.Folder.Equals(e.Folder, StringComparison.OrdinalIgnoreCase)))
             .Take(Math.Max(0, Rf2SeasonRounds - events.Count)));
         return [.. events.OrderBy(e => e.Month)];
     }
@@ -54,6 +66,8 @@ public static class CalendarBuilder
     {
         if (IsRf2(championship))
             return Number(Rf2Events(catalog, championship!, rf2Content).Select(e => RoundFor(catalog, e, carClass, rating)));
+        if (IsRaceRoom(championship))
+            return Number(RaceRoomEvents(catalog, championship!, ownedPacks).Select(e => RoundFor(catalog, e, carClass, rating)));
 
         if (championship == Imsa.Championship)
         {
@@ -127,6 +141,8 @@ public static class CalendarBuilder
             round.FuelMultiplier = 1;
             round.TireMultiplier = 1;
             round.Stints = 1;
+            // RaceRoom starts every race with fuel use and tire wear off; a sprint doesn't need them.
+            if (round.Sim == Sim.RaceRoom) round.FuelMultiplier = round.TireMultiplier = 0;
             return;
         }
         var format = RaceFormats.For(round.RealDurationHours, minutes, TankFor(round, carClass), fuel);
