@@ -11,6 +11,30 @@ public static class CalendarBuilder
     /// <summary>Rounds in a full European season.</summary>
     public const int EuropeanSeasonRounds = 6;
 
+    /// <summary>Rounds in a full rFactor 2 season; base-game substitutes fill the gaps up to this many.</summary>
+    public const int Rf2SeasonRounds = 8;
+
+    /// <summary>The fewest rounds an rFactor 2 series needs at installed tracks to be raced at all.</summary>
+    public const int Rf2MinRounds = 4;
+
+    /// <summary>Whether a championship is one of rFactor 2's calendars ("rf2-indycar"), not one of LMU's.</summary>
+    public static bool IsRf2(string? championship) => championship?.StartsWith("rf2-", StringComparison.Ordinal) == true;
+
+    /// <summary>
+    /// The events of an rFactor 2 calendar at tracks the player has installed, in month order, with
+    /// its "-base" events at other base-game tracks filling the gaps up to a full season.
+    /// </summary>
+    /// <param name="installed">The rF2 folders installed (<see cref="Career.Rf2Content"/>); null to count every track.</param>
+    public static List<EventInfo> Rf2Events(ContentCatalog catalog, string calendar, IReadOnlyCollection<string>? installed)
+    {
+        bool Have(EventInfo e) => e.Sim == Sim.Rf2 && (installed is null || installed.Contains(e.Folder, StringComparer.OrdinalIgnoreCase));
+        var events = catalog.Events.Where(e => e.Series == calendar && Have(e)).ToList();
+        events.AddRange(catalog.Events
+            .Where(e => e.Series == calendar + "-base" && Have(e) && !events.Any(x => x.Folder.Equals(e.Folder, StringComparison.OrdinalIgnoreCase)))
+            .Take(Math.Max(0, Rf2SeasonRounds - events.Count)));
+        return [.. events.OrderBy(e => e.Month)];
+    }
+
     /// <summary>
     /// The default calendar for a class: the world season for GT3 and Hypercar, the European season
     /// for LMP3 and LMP2 (plus Le Mans for LMP2). Rounds at tracks the player doesn't own are left
@@ -19,12 +43,18 @@ public static class CalendarBuilder
     /// <param name="fullWec">LMP2 only: a full WEC season, as LMP2 raced until 2023, instead of the ELMS and Le Mans.</param>
     /// <param name="championship">
     /// 2.0: the championship the seat is in ("ELMS", "WEC" or "IMSA"), for a class that races more
-    /// than one: GT3 starts in the ELMS. Null for the class's usual one.
+    /// than one: GT3 starts in the ELMS. Null for the class's usual one. An rFactor 2 calendar's key
+    /// builds that calendar.
     /// </param>
+    /// <param name="rf2Content">The rFactor 2 folders installed, for an rF2 calendar.</param>
     public static List<Round> DefaultSeason(
         ContentCatalog catalog, string carClass, DriverRating rating,
-        IReadOnlyCollection<string> ownedPacks, LmuInstall? install = null, bool fullWec = false, string? championship = null)
+        IReadOnlyCollection<string> ownedPacks, LmuInstall? install = null, bool fullWec = false, string? championship = null,
+        IReadOnlyCollection<string>? rf2Content = null)
     {
+        if (IsRf2(championship))
+            return Number(Rf2Events(catalog, championship!, rf2Content).Select(e => RoundFor(catalog, e, carClass, rating)));
+
         if (championship == Imsa.Championship)
         {
             var imsa = Imsa.Calendar(catalog, carClass, rating, ownedPacks, install);
@@ -76,9 +106,11 @@ public static class CalendarBuilder
             Month = e.Id.Length == 0 && e.Month is >= 1 and <= 12 ? e.Month : null,
             RealDurationHours = e.Hours,
             PointsWeight = RaceFormats.DefaultWeight(e.Hours),
-            MinimumDriveShare = Features.AiDriverSwaps ? RaceFormats.MinimumDriveShare(carClass, rating, e.Hours) : 0,
+            MinimumDriveShare = Features.AiDriverSwaps && e.Sim == Sim.Lmu ? RaceFormats.MinimumDriveShare(carClass, rating, e.Hours) : 0,
+            Sim = e.Sim,
+            RaceLaps = e.Laps,
         };
-        ApplyLength(round, minutes, carClass);
+        ApplyLength(round, minutes ?? e.Minutes, carClass);
         return round;
     }
 
@@ -87,6 +119,16 @@ public static class CalendarBuilder
     /// <param name="fuel">1.5: the Fuel Usage the player picked for more or fewer stops; null for the usual plan.</param>
     public static void ApplyLength(Round round, int? minutes, string carClass = "", int? fuel = null)
     {
+        if (round.Sim != Sim.Lmu)
+        {
+            // rF2's sprints run at real time on a full tank, with no pit plan to fit.
+            round.RaceMinutes = minutes ?? round.RaceMinutes;
+            round.TimeScale = 1;
+            round.FuelMultiplier = 1;
+            round.TireMultiplier = 1;
+            round.Stints = 1;
+            return;
+        }
         var format = RaceFormats.For(round.RealDurationHours, minutes, TankFor(round, carClass), fuel);
         round.RaceMinutes = format.RaceMinutes;
         round.TimeScale = format.TimeScale;

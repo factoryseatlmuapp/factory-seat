@@ -70,7 +70,7 @@ public static class MidSeason
         random ??= new Random(Progression.Seed(career) ^ Negotiation.Hash($"mid-{Ordinal(season, round)}"));
 
         // Who might call: a tier up in the class, or a team a class up once the bar is close.
-        var currentClass = career.GteClassic ? LmuLadder.Gte : Progression.Ladder.Contains(season.Car.CarClass) ? season.Car.CarClass : LmuLadder.Gt3;
+        var currentClass = career.GteClassic ? LmuLadder.Gte : LmuLadder.On(season.Car.CarClass);
         var currentTier = season.Contract?.Tier ?? 2;
         var candidates = new List<(string CarClass, int Tier)>();
         if (currentTier > 1) candidates.Add((season.Car.CarClass, currentTier - 1));

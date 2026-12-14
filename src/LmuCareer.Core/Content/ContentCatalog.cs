@@ -1,8 +1,12 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace LmuCareer.Core.Content;
 
-public sealed record PackInfo(string Id, string Name);
+public sealed record PackInfo(string Id, string Name)
+{
+    public Sim Sim { get; init; } = Sim.Lmu;
+}
 
 public sealed record TrackInfo(
     string Folder,
@@ -23,6 +27,8 @@ public sealed record TrackInfo(
     public IReadOnlyDictionary<string, string>? LmuNames { get; init; }
 
     public string? LmuName(string layoutFile) => LmuNames?.GetValueOrDefault(layoutFile);
+
+    public Sim Sim { get; init; } = Sim.Lmu;
 }
 
 public sealed record CarInfo(
@@ -52,6 +58,18 @@ public sealed record CarInfo(
     /// true-to-life career's guest drives at Daytona, Sebring and Petit Le Mans. Null: never.
     /// </summary>
     public IReadOnlyList<int>? Imsa { get; init; }
+
+    /// <summary>
+    /// The sim the car is in. rFactor 2's classes get their own names ("rF2 GT3", "IndyCar"), so a
+    /// class never spans two sims and everything that works by class keeps each sim's cars apart.
+    /// </summary>
+    public Sim Sim { get; init; } = Sim.Lmu;
+
+    /// <summary>
+    /// rFactor 2 only: the class names the car's mod writes in results files ("Dallara IR18"), each
+    /// mod its own. Null when no race has shown it yet: then any class at the round counts as a near miss.
+    /// </summary>
+    public IReadOnlyList<string>? ResultClasses { get; init; }
 }
 
 /// <summary>A make, or makes under one roof (Chevrolet and Cadillac are both GM).</summary>
@@ -60,7 +78,8 @@ public sealed record BrandInfo(string Id, string Name);
 public sealed record EventInfo(
     string Id,
     string Name,
-    // world, world-base, european, european-base, guest or library: see CalendarBuilder.
+    // world, world-base, european, european-base, guest or library: see CalendarBuilder. An rFactor 2
+    // event names its calendar instead ("rf2-indycar"), as the series in series.json does.
     string Series,
     int Month,
     string StartTime,
@@ -73,6 +92,14 @@ public sealed record EventInfo(
 
     /// <summary>A round of the 2023 WEC season, GTE's last: the calendar of a GTE Classic career.</summary>
     public bool Classic { get; init; }
+
+    public Sim Sim { get; init; } = Sim.Lmu;
+
+    /// <summary>rFactor 2 only: the race's length in minutes. LMU events are sized from the player's settings.</summary>
+    public int? Minutes { get; init; }
+
+    /// <summary>rFactor 2 only: a race run to a lap count (the ovals), not the clock.</summary>
+    public int? Laps { get; init; }
 }
 
 public sealed record TeamInfo(
@@ -99,6 +126,8 @@ public sealed record TeamInfo(
 
     /// <summary>The outfit, or the team's name for a team that races under its own name only.</summary>
     public string OutfitId => Outfit ?? ContentCatalog.Slug(Name);
+
+    public Sim Sim { get; init; } = Sim.Lmu;
 }
 
 public sealed record SponsorInfo(
@@ -121,7 +150,7 @@ public sealed record SponsorInfo(
     public string? LocalName { get; init; }
 }
 
-/// <summary>What the app knows about LMU's tracks, cars, DLC packs, teams, sponsors and real-world events.</summary>
+/// <summary>What the app knows about LMU's (and rFactor 2's) tracks, cars, DLC packs, teams, sponsors and real-world events.</summary>
 public sealed record ContentCatalog(
     IReadOnlyList<PackInfo> Packs,
     IReadOnlyList<TrackInfo> Tracks,
@@ -200,14 +229,41 @@ public sealed record ContentCatalog(
         pack is null or BasePack || ownedPacks.Contains(pack, StringComparer.OrdinalIgnoreCase);
 
     public static ContentCatalog Parse(string json) =>
-        JsonSerializer.Deserialize<ContentCatalog>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web))
+        JsonSerializer.Deserialize<ContentCatalog>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } })
             ?? throw new InvalidDataException("Empty catalog.");
 
-    private static ContentCatalog LoadEmbedded()
+    /// <summary>This catalog with another sim's content added: its makes too, but sponsors and rivalries stay this one's.</summary>
+    public ContentCatalog With(ContentCatalog other) =>
+        this with
+        {
+            Packs = [.. Packs, .. other.Packs],
+            Tracks = [.. Tracks, .. other.Tracks],
+            Cars = [.. Cars, .. other.Cars],
+            Events = [.. Events, .. other.Events],
+            Teams = [.. Teams, .. other.Teams],
+            Brands = [.. Brands, .. other.Brands.Where(b => Brand(b.Id) is null)],
+            NotRacing = [.. NotRacing, .. other.NotRacing],
+        };
+
+    /// <summary>Only the content of one sim, for screens that list LMU's tracks and cars.</summary>
+    public ContentCatalog Only(Sim sim) =>
+        this with
+        {
+            Packs = Packs.Where(p => p.Sim == sim).ToList(),
+            Tracks = Tracks.Where(t => t.Sim == sim).ToList(),
+            Cars = Cars.Where(c => c.Sim == sim).ToList(),
+            Events = Events.Where(e => e.Sim == sim).ToList(),
+            Teams = Teams.Where(t => t.Sim == sim).ToList(),
+        };
+
+    private static ContentCatalog LoadEmbedded() =>
+        Parse(ReadResource("LmuCareer.Core.Content.catalog.json")).With(Parse(ReadResource("LmuCareer.Core.Content.catalog.rf2.json")));
+
+    private static string ReadResource(string name)
     {
-        using var stream = typeof(ContentCatalog).Assembly.GetManifestResourceStream("LmuCareer.Core.Content.catalog.json")
-            ?? throw new InvalidOperationException("The content catalog isn't embedded in the app.");
+        using var stream = typeof(ContentCatalog).Assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException($"{name} isn't embedded in the app.");
         using var reader = new StreamReader(stream);
-        return Parse(reader.ReadToEnd());
+        return reader.ReadToEnd();
     }
 }

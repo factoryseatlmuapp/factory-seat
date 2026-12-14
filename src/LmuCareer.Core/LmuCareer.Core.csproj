@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Content\catalog.json" LogicalName="LmuCareer.Core.Content.catalog.json" />
+    <EmbeddedResource Include="Content\catalog.rf2.json" LogicalName="LmuCareer.Core.Content.catalog.rf2.json" />
     <EmbeddedResource Include="Content\series.json" LogicalName="LmuCareer.Core.Content.series.json" />
   </ItemGroup>
 

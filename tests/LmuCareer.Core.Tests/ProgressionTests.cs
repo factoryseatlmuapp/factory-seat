@@ -419,8 +419,9 @@ public class ProgressionTests
     {
         foreach (var team in Catalog.Teams)
         {
-            // GTE teams race GTE Classic careers, off the ladder.
-            Assert.Contains(team.Class, Progression.Ladder.Append("GTE"));
+            // GTE teams race GTE Classic careers, off the ladder; another sim's classes are on the tier ladder.
+            if (team.Sim == Sim.Lmu) Assert.Contains(team.Class, Progression.Ladder.Append("GTE"));
+            else Assert.True(LmuLadder.IsOtherSim(team.Class), $"{team.Name}: {team.Class} has no series");
             Assert.All(team.Cars, folder => Assert.Equal(team.Class, Catalog.Car(folder)?.Class));
         }
     }

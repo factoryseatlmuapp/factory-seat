@@ -63,8 +63,11 @@ public static class Loyalties
         _ => LoyaltyStage.Unknown,
     };
 
-    /// <summary>Classes where loyalty goes to the make; in the rest it goes to the team.</summary>
-    public static bool IsBrandClass(string carClass) => carClass is LmuLadder.Gt3 or LmuLadder.Gte or LmuLadder.Hyper;
+    /// <summary>
+    /// Classes where loyalty goes to the make; in the rest (spec and one-make classes) it goes to the
+    /// team. rFactor 2's GT3s and Hypercar share LMU's makes, so a make's loyalty carries across.
+    /// </summary>
+    public static bool IsBrandClass(string carClass) => carClass is LmuLadder.Gt3 or LmuLadder.Gte or LmuLadder.Hyper or "rF2 GT3" or "rF2 Hypercar";
 
     /// <summary>
     /// What a season in this car, for this team, builds loyalty with: the car's make in a brand

@@ -25,7 +25,7 @@ public class PerkTests
 
         // By the badge, not the loyalty group: the GM Corvette is Corvette yellow, not Cadillac gold.
         Assert.Equal("Corvette", Garage.MakeOf(Catalog.Car("Corvette_Z06GT3R_2023")!.Name)?.Make);
-        Assert.All(Catalog.Cars, car => Assert.NotNull(Garage.MakeOf(car.Name)));
+        Assert.All(Catalog.Cars.Where(c => c.Sim == Sim.Lmu), car => Assert.NotNull(Garage.MakeOf(car.Name)));
     }
 
     [Fact]

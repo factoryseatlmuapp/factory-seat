@@ -98,7 +98,9 @@ public static class RoundMatcher
             // right class is a near miss, and confirming it teaches the career the name.
             if (!player.CarClass.Equals(car.CarClass, StringComparison.OrdinalIgnoreCase))
                 return Ignored(Phrase.Of(WrongCar, ("car", player.CarType)));
-            differences.Add(Phrase.Of("first race in this car: LMU calls it \"{car}\"", ("car", player.CarType)));
+            differences.Add(round.Sim == Sim.Rf2
+                ? Phrase.Of("first race in this car: rFactor 2 calls it \"{car}\"", ("car", player.CarType))
+                : Phrase.Of("first race in this car: LMU calls it \"{car}\"", ("car", player.CarType)));
         }
         else if (!car.IsCarType(player.CarType))
         {
@@ -160,11 +162,13 @@ public static class RoundMatcher
     /// <summary>
     /// Rounds match on the layout file, since LMU writes the same TrackCourse for different layouts
     /// (Spa and Spa ELMS are both "Circuit de Spa-Francorchamps"). Rounds without one fall back to
-    /// the name.
+    /// the name. An older rFactor 2 track has no layout files of its own: the folder is the track.
     /// </summary>
     internal static bool SameLayout(SessionResult session, Round round) =>
         round.LayoutFile.Length > 0
             ? session.LayoutFile.Equals(round.LayoutFile, StringComparison.OrdinalIgnoreCase)
                 && session.TrackFolder.Equals(round.TrackFolder, StringComparison.OrdinalIgnoreCase)
-            : session.TrackCourse == round.TrackCourse;
+            : round.Sim != Sim.Lmu && round.TrackFolder.Length > 0
+                ? session.TrackFolder.Equals(round.TrackFolder, StringComparison.OrdinalIgnoreCase)
+                : session.TrackCourse == round.TrackCourse;
 }

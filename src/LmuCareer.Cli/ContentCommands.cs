@@ -1,3 +1,4 @@
+using LmuCareer.Core;
 using LmuCareer.Core.Content;
 
 namespace LmuCareer.Cli;
@@ -15,7 +16,7 @@ internal static class ContentCommands
         }
 
         var install = LmuInstall.Scan(root);
-        var catalog = ContentCatalog.Default;
+        var catalog = ContentCatalog.Default.Only(Sim.Lmu);
         Console.WriteLine($"LMU install: {root}");
         Console.WriteLine($"  {install.Tracks.Count} track folders, {install.Tracks.Sum(t => t.Layouts.Count)} layouts, {install.CarFolders.Count} car folders");
 

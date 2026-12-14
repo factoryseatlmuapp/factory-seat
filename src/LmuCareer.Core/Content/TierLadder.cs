@@ -17,7 +17,10 @@ public sealed record SeriesInfo
     /// <summary>The car class as the sim's results files name it.</summary>
     public string CarClass { get; init; } = "";
 
-    /// <summary>LMU only: the championship the rounds come from ("WEC", "ELMS" or "IMSA").</summary>
+    /// <summary>
+    /// The championship the rounds come from: LMU's "WEC", "ELMS" or "IMSA", or the key of an
+    /// rFactor 2 calendar in its catalog ("rf2-indycar"), which several series can share.
+    /// </summary>
     public string? Championship { get; init; }
     public Era Era { get; init; }
 
@@ -52,9 +55,8 @@ public sealed class TierLadder
         Series.Where(s => s.Tier == tier && playable(s));
 
     /// <summary>
-    /// The tier a new career starts in: Junior. The phase 2 alpha can only read LMU, which has no
-    /// Junior series, so until RaceRoom's free Junior series can be raced it starts at the lowest
-    /// tier with something playable.
+    /// The tier a new career starts in: Junior. LMU has no Junior series, so a player who can only
+    /// race LMU starts at the lowest tier with something playable.
     /// </summary>
     public Tier StartTier(Func<SeriesInfo, bool> playable) =>
         Series.Where(s => s.Era == Era.Modern && s.StandIn is null && playable(s)).Select(s => s.Tier).DefaultIfEmpty(Tier.Junior).Min();

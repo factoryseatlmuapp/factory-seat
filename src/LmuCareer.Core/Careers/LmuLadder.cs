@@ -35,8 +35,36 @@ public static class LmuLadder
         Lmp3 => 25,
         Lmp2 => 40,
         Hyper => 60,
-        _ => 0,
+        _ => OtherSimBar(carClass),
     };
+
+    // Another sim's class asks for what LMU's prototype class of its tier does.
+    private static decimal OtherSimBar(string carClass) =>
+        Content.TierLadder.Default.Series.FirstOrDefault(s => s.Sim != Sim.Lmu && s.CarClass == carClass)?.Tier switch
+        {
+            Tier.Mid => 25,
+            Tier.Advanced => 40,
+            Tier.Expert => 60,
+            _ => 0,
+        };
+
+    /// <summary>A class of another sim's: it has a series of its own on the tier ladder, and none of LMU's rules.</summary>
+    public static bool IsOtherSim(string carClass) =>
+        !Classes.Contains(carClass) && carClass != Gte
+        && Content.TierLadder.Default.Series.Any(s => s.Sim != Sim.Lmu && s.CarClass == carClass);
+
+    /// <summary>The class a career is on the ladder at: its own, or GT3 for a class off LMU's ladder.</summary>
+    public static string On(string carClass) => Classes.Contains(carClass) || IsOtherSim(carClass) ? carClass : Gt3;
+
+    /// <summary>Whether <paramref name="to"/> is a class up from <paramref name="from"/>: on LMU's ladder by its order, otherwise by tier.</summary>
+    public static bool Above(string to, string from)
+    {
+        var classes = Classes.ToList();
+        if (classes.Contains(to) && classes.Contains(from)) return classes.IndexOf(to) > classes.IndexOf(from);
+        Tier? Top(string c) => Content.TierLadder.Default.Series.Where(s => s.CarClass == c && s.Era == Content.Era.Modern && s.StandIn is null)
+            .Select(s => (Tier?)s.Tier).Max();
+        return Top(to) > Top(from);
+    }
 
     /// <summary>Hypercar through loyalty: a factory driver of a make (or outfit) with a Hypercar gets a seat at this reputation.</summary>
     public const decimal LoyaltyHypercarAt = 50;

@@ -121,6 +121,7 @@ public static class CareerActions
                 continue;
             }
 
+            if (round.Sim == Sim.Rf2) session = Sims.Rf2Adapter.InCareerClass(session, season.CarFor(round), ContentCatalog.Default);
             var writtenAt = new DateTimeOffset(file.LastWriteTimeUtc);
             checks.Add(counted.TryGetValue(CareerStore.ClaimKey(round.Sim, file.Name), out var countedFor)
                 ? new SessionCheck(session, writtenAt, MatchVerdict.Ignored,

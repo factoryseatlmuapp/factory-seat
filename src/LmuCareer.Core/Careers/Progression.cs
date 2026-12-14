@@ -382,7 +382,7 @@ public static class Progression
 
         var season = career.CurrentSeason;
         var reputation = career.Reputation;
-        var currentClass = career.GteClassic ? LmuLadder.Gte : Ladder.Contains(season.Car.CarClass) ? season.Car.CarClass : LmuLadder.Gt3;
+        var currentClass = career.GteClassic ? LmuLadder.Gte : LmuLadder.On(season.Car.CarClass);
         // GTE Classic has no class up: a big win catches a better GTE team's eye.
         var next = career.GteClassic ? null : NextClass(currentClass, c => catalog.Cars.Any(car => car.Class == c && CanOffer(car, career, install)), career.Path);
         // Close enough to the next class's bar, a team there takes a look; otherwise a better team in the class.
@@ -534,13 +534,12 @@ public static class Progression
         }
 
         // Teams that noticed a big result this season make their offer first.
-        var ladderIndex = Ladder.ToList().IndexOf(Ladder.Contains(currentClass) ? currentClass : LmuLadder.Gt3);
         foreach (var interest in career.Interest)
         {
             if (catalog.Car(interest.CarFolder) is not { } car || !CanOffer(car, career, install)) continue;
             if (offers.Any(o => o.TeamName == interest.TeamName && o.CarClass == interest.CarClass)) continue;
             var team = new TeamInfo(interest.TeamName, interest.CarClass, [car.Folder], interest.Tier, interest.Numbers);
-            var offer = Offer(Ladder.ToList().IndexOf(interest.CarClass) > ladderIndex ? OfferKind.Promotion : OfferKind.Move,
+            var offer = Offer(LmuLadder.Above(interest.CarClass, LmuLadder.On(currentClass)) ? OfferKind.Promotion : OfferKind.Move,
                 team, car, TargetFor(interest.Tier));
             offer.Reason = interest.Reason;
             offer.ReasonText = interest.ReasonText;
@@ -613,7 +612,7 @@ public static class Progression
             AddFrom(OfferKind.Move, ladder[0], BestTier(reputation, ladder[0]), 2);
 
         // Under contract, the only other calls are step-up seats.
-        var ladderClass = career.GteClassic ? LmuLadder.Gte : Ladder.Contains(currentClass) ? currentClass : LmuLadder.Gt3;
+        var ladderClass = career.GteClassic ? LmuLadder.Gte : LmuLadder.On(currentClass);
         // Let go, the calls come from the class the reputation still fits.
         if (letGo) ladderClass = Consequences.ClassAfterLetGo(career, ladderClass);
         // A release clause (a contract perk) opens the door to the class's other teams too.
@@ -656,13 +655,15 @@ public static class Progression
     /// <summary>
     /// Whether a team can offer the player this car: it's installed and in a pack they own, and in a
     /// true-to-life career it raced that year. A car whose pack isn't known yet may not be theirs to
-    /// drive, so it's never offered.
+    /// drive, so it's never offered. An rFactor 2 car is the player's when it's installed.
     /// </summary>
     public static bool CanOffer(CarInfo car, Career career, LmuInstall? install) =>
-        car.Pack is not null
-        && ContentCatalog.IsOwned(car.Pack, career.OwnedContent)
-        && (install is null || install.CarFolders.Contains(car.Folder, StringComparer.OrdinalIgnoreCase))
-        && RealLineups.CarFits(car, career);
+        car.Sim == Sim.Rf2
+            ? career.OwnsRf2(car.Folder)
+            : car.Pack is not null
+                && ContentCatalog.IsOwned(car.Pack, career.OwnedContent)
+                && (install is null || install.CarFolders.Contains(car.Folder, StringComparer.OrdinalIgnoreCase))
+                && RealLineups.CarFits(car, career);
 
     /// <summary>
     /// The next class up the player's road they can race, skipping one they own no car for (LMP3
@@ -670,6 +671,14 @@ public static class Progression
     /// </summary>
     public static string? NextClass(string carClass, Func<string, bool> available, CareerPath? path = null)
     {
+        // Another sim's class goes up a tier in its discipline, to whichever sim has the seat.
+        if (LmuLadder.IsOtherSim(carClass))
+        {
+            var from = TierLadder.Default.Series.First(s => s.Sim != Sim.Lmu && s.CarClass == carClass);
+            return TierLadder.Default.Series
+                .Where(s => s.Discipline == from.Discipline && s.Tier == from.Tier + 1 && s.Era == Era.Modern && s.StandIn is null)
+                .Select(s => s.CarClass).Distinct().FirstOrDefault(available);
+        }
         var ladder = LadderFor(path);
         var rank = Ladder.ToList().IndexOf(carClass);
         return ladder.Where(c => Ladder.ToList().IndexOf(c) > Math.Max(0, rank)).FirstOrDefault(available);

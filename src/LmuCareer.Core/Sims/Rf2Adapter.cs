@@ -26,6 +26,40 @@ public sealed class Rf2Adapter : SimAdapter
     public override string ResultsPattern => "*.xml";
     public override SessionResult Read(string path) => ResultsParser.Load(path);
 
+    /// <summary>
+    /// Every installed track and car folder, for <see cref="Careers.Career.Rf2Content"/>. Older ISI
+    /// tracks don't name their layouts like LMU's do, so these are the folders, not a layout scan.
+    /// </summary>
+    public static List<string> Content(string root)
+    {
+        var installed = Path.Combine(root, "Installed");
+        return [.. new[] { "Locations", "Vehicles" }
+            .Select(d => Path.Combine(installed, d))
+            .Where(Directory.Exists)
+            .SelectMany(Directory.EnumerateDirectories)
+            .Select(Path.GetFileName)
+            .OfType<string>()
+            .Order(StringComparer.OrdinalIgnoreCase)];
+    }
+
+    /// <summary>
+    /// The session with the player's class under the career's name for it. rF2's class names come
+    /// from each car's mod ("Dallara IR18"), so the player's class mates are put in the career
+    /// class and standings, rivals and the grid check work as they do in LMU. A class the catalog
+    /// knows the car doesn't write is left alone, and the race shows as another car's.
+    /// </summary>
+    public static SessionResult InCareerClass(SessionResult session, Careers.CareerCar car, ContentCatalog catalog)
+    {
+        if (session.Player is not { } player || player.CarClass.Equals(car.CarClass, StringComparison.OrdinalIgnoreCase)) return session;
+        var known = (catalog.Car(car.Folder) ?? catalog.CarByType(car.CarType))?.ResultClasses;
+        if (known is not null && !known.Contains(player.CarClass, StringComparer.OrdinalIgnoreCase)) return session;
+        var raw = player.CarClass;
+        return session with
+        {
+            Entries = [.. session.Entries.Select(e => e.CarClass.Equals(raw, StringComparison.OrdinalIgnoreCase) ? e with { CarClass = car.CarClass } : e)],
+        };
+    }
+
     /// <summary>The installed tracks and cars, read the same way as an LMU install.</summary>
     public static LmuInstall Scan(string root) => Instance.LooksLikeInstall(root)
         ? LmuInstall.Scan(root)

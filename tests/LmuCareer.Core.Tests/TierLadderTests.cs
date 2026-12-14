@@ -13,7 +13,7 @@ public sealed class TierLadderTests
     public void Every_LMU_series_names_a_class_LMU_Career_knows()
     {
         Assert.NotEmpty(Ladder.Series);
-        Assert.All(Ladder.Series, s => Assert.Contains(s.CarClass, LmuLadder.Classes.Append(LmuLadder.Gte), StringComparer.OrdinalIgnoreCase));
+        Assert.All(Ladder.Series.Where(s => s.Sim == Sim.Lmu), s => Assert.Contains(s.CarClass, LmuLadder.Classes.Append(LmuLadder.Gte), StringComparer.OrdinalIgnoreCase));
         Assert.Equal(Ladder.Series.Count, Ladder.Series.Select(s => s.Id).Distinct().Count());
     }
 

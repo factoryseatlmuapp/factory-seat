@@ -15,7 +15,10 @@ public class ContentTests
         {
             var track = Catalog.Track(e.Folder);
             Assert.True(track is not null, $"{e.Id}: no track {e.Folder}");
-            Assert.True(track!.Layouts.ContainsKey(e.Layout), $"{e.Id}: no layout {e.Layout} at {e.Folder}");
+            Assert.Equal(e.Sim, track!.Sim);
+            // An older rFactor 2 track has no layout files: its events name none.
+            if (e.Layout.Length == 0 && e.Sim != Sim.Lmu) Assert.Empty(track.Layouts);
+            else Assert.True(track.Layouts.ContainsKey(e.Layout), $"{e.Id}: no layout {e.Layout} at {e.Folder}");
         }
     }
 
@@ -31,7 +34,7 @@ public class ContentTests
     [Fact]
     public void Every_team_can_offer_a_seat_with_every_pack_owned()
     {
-        var career = new Career { OwnedContent = [.. AllPacks] };
+        var career = new Career { OwnedContent = [.. AllPacks], Rf2Content = [.. Catalog.Cars.Where(c => c.Sim == Sim.Rf2).Select(c => c.Folder)] };
         // A team with no cars listed runs whatever its class has (the LMP3 customer teams).
         Assert.All(Catalog.Teams, t => Assert.True(
             (t.Cars.Count > 0 ? t.Cars.Select(Catalog.Car).OfType<CarInfo>() : Catalog.Cars.Where(c => c.Class == t.Class))
@@ -42,7 +45,7 @@ public class ContentTests
     [Fact]
     public void Every_car_says_which_LMU_seasons_list_it()
     {
-        Assert.All(Catalog.Cars, c =>
+        Assert.All(Catalog.Cars.Where(c => c.Sim == Sim.Lmu), c =>
         {
             Assert.True(c.Seasons is { Count: > 0 }, $"{c.Folder}: no seasons");
             Assert.All(c.Seasons!, s => Assert.Contains(s.Key, new[] { "WEC", "ELMS" }));

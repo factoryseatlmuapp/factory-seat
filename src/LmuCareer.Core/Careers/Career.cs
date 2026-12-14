@@ -687,6 +687,15 @@ public sealed class Career
     /// <summary>DLC packs the player has ticked as owned.</summary>
     public List<string> OwnedContent { get; set; } = [];
 
+    /// <summary>
+    /// 2.0: the rFactor 2 track and car folders installed, as last scanned. rF2 only installs what
+    /// the player owns, so this is their rF2 content. Null when rF2 isn't installed or wasn't found.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? Rf2Content { get; set; }
+
+    public bool OwnsRf2(string folder) => Rf2Content?.Contains(folder, StringComparer.OrdinalIgnoreCase) == true;
+
     public Season CurrentSeason { get; set; } = new();
     public List<Season> PastSeasons { get; set; } = [];
 

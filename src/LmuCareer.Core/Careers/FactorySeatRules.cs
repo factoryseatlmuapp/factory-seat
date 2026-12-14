@@ -14,10 +14,16 @@ public static class FactorySeatRules
     /// <summary>
     /// Whether the player can race a series: an LMU one of today, and for IMSA, enough of its
     /// events owned for a season. A stand-in only while the series it stands in for can't be raced.
+    /// An rFactor 2 one with rF2 installed, a car for it and enough of its tracks for a season.
     /// </summary>
     public static bool Playable(SeriesInfo s, Career career, TierLadder ladder, ContentCatalog catalog)
     {
-        if (s.Sim != Sim.Lmu || s.Era != Era.Modern) return false;
+        if (s.Era != Era.Modern) return false;
+        if (s.Sim == Sim.Rf2)
+            return career.Rf2Content is { } installed
+                && CalendarBuilder.Rf2Events(catalog, s.Championship ?? "", installed).Count >= CalendarBuilder.Rf2MinRounds
+                && catalog.Cars.Any(c => c.Class == s.CarClass && Progression.CanOffer(c, career, null));
+        if (s.Sim != Sim.Lmu) return false;
         if (s.StandIn is { } standIn) return ladder.Get(standIn) is not { } target || !Playable(target, career, ladder, catalog);
         return s.Championship != Imsa.Championship
             || Imsa.Calendar(catalog, s.CarClass, career.Rating, career.OwnedContent).Count >= Imsa.MinRounds;
@@ -32,7 +38,7 @@ public static class FactorySeatRules
     /// </summary>
     public static SeriesInfo? Infer(string carClass, string championship, string teamName, string? brand, TierLadder ladder)
     {
-        var matches = ladder.Series.Where(s => s.Sim == Sim.Lmu && s.StandIn is null && s.CarClass.Equals(carClass, StringComparison.OrdinalIgnoreCase)).ToList();
+        var matches = ladder.Series.Where(s => s.StandIn is null && s.CarClass.Equals(carClass, StringComparison.OrdinalIgnoreCase)).ToList();
         if (matches.Count <= 1) return matches.FirstOrDefault();
         var here = matches.Where(s => s.Championship == championship).ToList();
         if (here.Count == 0) here = matches.Where(s => s.Championship == Championships.Wec).DefaultIfEmpty(matches[0]).ToList();
@@ -133,9 +139,10 @@ public static class FactorySeatRules
             ?? throw new PlayerError("Factory Seat doesn't race that class yet.");
         if (driver.CarriedFrom is null && driver.Record.Count == 0)
         {
-            bool Lmu(SeriesInfo s) => s.Sim == Sim.Lmu && s.StandIn is null;
-            var start = ladder.StartTier(Lmu);
-            if (series.Tier != start) throw new PlayerError("A new driver starts in {series}.", ("series", string.Join(" or ", ladder.InTier(start, Lmu).Where(s => s.Era == Era.Modern).Select(s => s.Name))));
+            // LMU counts whatever's owned (the alpha's start); another sim only when it can be raced.
+            bool Startable(SeriesInfo s) => s.StandIn is null && (s.Sim == Sim.Lmu || Playable(s, career, ladder, catalog));
+            var start = ladder.StartTier(Startable);
+            if (series.Tier != start) throw new PlayerError("A new driver starts in {series}.", ("series", string.Join(" or ", ladder.InTier(start, Startable).Where(s => s.Era == Era.Modern).Select(s => s.Name))));
         }
         career.Kind = CareerKind.FactorySeat;
         career.DriverId = driver.Id;

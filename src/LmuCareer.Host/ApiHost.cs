@@ -243,7 +243,7 @@ public sealed class ApiHost
         "acceptRound" => AcceptRound(args),
         "endSeason" => EndSeason(args),
         "setOwnedContent" => Change(args, c => c.OwnedContent = Strings(args, "ownedPacks")
-            .Where(p => _catalog.Packs.Any(k => k.Id == p) && p != ContentCatalog.BasePack).Distinct().ToList()),
+            .Where(p => _catalog.Packs.Any(k => k.Id == p && k.Sim == Sim.Lmu) && p != ContentCatalog.BasePack).Distinct().ToList()),
         "acceptGuest" => Change(args, c => GuestDrives.Accept(c, Str(args, "offerId"),
             args.TryGetProperty("minutes", out var guestMinutes) && guestMinutes.ValueKind == JsonValueKind.Number ? guestMinutes.GetInt32() : null, _catalog)),
         "withdrawGuest" => Change(args, c => GuestDrives.Withdraw(c, Str(args, "offerId"))),
@@ -488,22 +488,24 @@ public sealed class ApiHost
         return null;
     }
 
-    /// <summary>The catalog, with each track, layout and car marked as installed or not.</summary>
-    private object CatalogView() => new
+    /// <summary>LMU's catalog, with each track, layout and car marked as installed or not.</summary>
+    private object CatalogView() => CatalogView(_catalog.Only(Sim.Lmu));
+
+    private object CatalogView(ContentCatalog catalog) => new
     {
-        packs = _catalog.Packs,
-        tracks = _catalog.Tracks.Select(t => new
+        packs = catalog.Packs,
+        tracks = catalog.Tracks.Select(t => new
         {
             t.Folder, t.Name, t.Location, t.Country, t.LengthKm, t.Pack,
             layouts = t.Layouts.Select(l => new { file = l.Key, name = l.Value, lmuName = t.LmuName(l.Key), installed = _install?.HasLayout(t.Folder, l.Key) ?? true }),
         }),
-        cars = _catalog.Cars.Select(c => new
+        cars = catalog.Cars.Select(c => new
         {
             c.Folder, c.Name, c.Class, c.Pack, c.CarTypes, c.Seasons,
             installed = _install?.CarFolders.Contains(c.Folder, StringComparer.OrdinalIgnoreCase) ?? true,
         }),
-        events = _catalog.Events,
-        sponsors = _catalog.Sponsors,
+        events = catalog.Events,
+        sponsors = catalog.Sponsors,
     };
 
     private Round RoundFor(JsonElement args)
