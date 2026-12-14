@@ -210,7 +210,7 @@ export async function newCareerView(view) {
     return h("div", { class: "field" }, h("label", {}, t("Which career")),
       h("div", { class: "grid-2" },
         [["lmu", t("LMU career"), t("The career you know: LMU's championships, from your first seat to Hypercar.")],
-          ["factorySeat", t("Factory Seat (alpha)"), t("One driver, one record, climbing a four-tier ladder across sims. An early test: it starts in a junior series in RaceRoom (free) or rFactor 2.")]]
+          ["factorySeat", t("Factory Seat (alpha)"), t("One driver, one record, climbing a four-tier ladder across LMU, RaceRoom and rFactor 2. An early test. With only LMU, you start in the ELMS.")]]
           .map(([value, title, text]) => h("div", {
             class: "card quiet clickable" + (draft.kind === value ? " selected" : ""),
             onclick: () => setKind(value),
