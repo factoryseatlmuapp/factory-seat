@@ -123,14 +123,14 @@ public sealed class RaceRoomCareerTests
     }
 
     // A RaceRoom report of an FRJ race at RaceRoom Raceway, built the way 0.9.9.38 writes them.
-    private static SessionResult Report(int layout) =>
+    private static SessionResult Report(int layout, int laps = 0) =>
         RaceRoomReports.Parse(new JsonObject
         {
             ["schemaVersion"] = 1,
             ["createdAt"] = ArmedAt.AddMinutes(30).ToUnixTimeSeconds(),
             ["sessionType"] = "race",
             ["track"] = new JsonObject { ["trackId"] = 262, ["trackName"] = "RaceRoom Raceway", ["layoutId"] = layout, ["layoutName"] = "Grand Prix", ["lapLengthCm"] = 400000 },
-            ["conditions"] = new JsonObject { ["tireWear"] = "off", ["fuelUse"] = "off", ["mechanicalDamage"] = true, ["sessionLengthFormat"] = "time_based", ["sessionMinutes"] = 20, ["sessionLaps"] = 0 },
+            ["conditions"] = new JsonObject { ["tireWear"] = "off", ["fuelUse"] = "off", ["mechanicalDamage"] = true, ["sessionLengthFormat"] = laps > 0 ? "lap_based" : "time_based", ["sessionMinutes"] = laps > 0 ? 0 : 20, ["sessionLaps"] = laps },
             ["drivers"] = new JsonArray(
                 Driver("Sam Sample", 1, 5001, player: true),
                 Driver("AI Driver", 2, 5002, player: false)),
@@ -160,5 +160,19 @@ public sealed class RaceRoomCareerTests
         var check = RoundMatcher.Check(Report(263), ArmedAt.AddMinutes(50), round, car);
         Assert.True(check.Verdict == MatchVerdict.Match, string.Join("; ", check.Reasons.Select(r => r.ToString())));
         Assert.Equal(MatchVerdict.NearMiss, RoundMatcher.Check(Report(264), ArmedAt.AddMinutes(50), round, car).Verdict);
+    }
+
+    [Fact]
+    public void A_lap_race_against_a_timed_briefing_says_how_many_laps_it_was()
+    {
+        var car = new CareerCar("Formula RaceRoom Junior", "FRJ Cup", "7", "Team Samsung") { Folder = "4865" };
+        var round = CalendarBuilder.RoundFor(Catalog, Catalog.Event("r3e-sprint-raceroom-gp")!, "FRJ Cup", DriverRating.Silver);
+        round.State = RoundState.Armed;
+        round.ArmedAt = ArmedAt;
+
+        var check = RoundMatcher.Check(Report(263, laps: 5), ArmedAt.AddMinutes(50), round, car);
+
+        Assert.Equal(MatchVerdict.NearMiss, check.Verdict);
+        Assert.Contains("race set to 5 laps, briefing says 20 min", check.Reasons.Select(r => r.ToString()));
     }
 }

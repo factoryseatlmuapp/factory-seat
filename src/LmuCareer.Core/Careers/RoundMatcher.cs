@@ -151,6 +151,8 @@ public static class RoundMatcher
             if (session.RaceLaps != laps)
                 differences.Add(Phrase.Of("race length {raced} laps, briefing says {briefing}", ("raced", session.RaceLaps ?? 0), ("briefing", laps)));
         }
+        else if (session.RaceLaps is int racedLaps)
+            differences.Add(Phrase.Of("race set to {raced} laps, briefing says {briefing} min", ("raced", racedLaps), ("briefing", round.RaceMinutes)));
         else if (session.RaceMinutes != round.RaceMinutes)
             differences.Add(Phrase.Of("race length {raced} min, briefing says {briefing}", ("raced", session.RaceMinutes), ("briefing", round.RaceMinutes)));
         if (Math.Abs(session.FuelMultiplier - round.FuelMultiplier) > MultiplierTolerance)

@@ -1240,6 +1240,7 @@
     "car number #{number}, career car is #{career}": "",
     "only {cars} cars in your class on the grid, a full field is at least {min}": "",
     "race length {raced} laps, briefing says {briefing}": "",
+    "race set to {raced} laps, briefing says {briefing} min": "",
     "race length {raced} min, briefing says {briefing}": "",
     "fuel x{raced}, briefing says x{briefing}": "",
     "tires x{raced}, briefing says x{briefing}": "",
