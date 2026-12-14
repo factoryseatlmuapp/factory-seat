@@ -360,7 +360,8 @@ export async function careerView(view, id, tab) {
     const rf2 = round.sim === "Rf2";
     // Another sim's sprint: no pit plan, no LMU-only settings.
     const otherSim = round.sim === "Rf2" || round.sim === "RaceRoom";
-    const items = otherSim ? ["circuit", ...(round.layoutFile ? ["layout"] : []), "car", "length", "rates"]
+    const opponents = round.sim === "RaceRoom" ? raceRoomOpponents(round, track, car) : null;
+    const items = otherSim ? ["circuit", ...(round.layoutFile ? ["layout"] : []), "car", ...(opponents ? ["opponents"] : []), "length", "rates"]
       : ["circuit", "layout", "car", "length", "fuel", "tyres", "start", "timeScale",
         ...(weather ? ["weather"] : []),
         ...(floor ? ["aiStrength", "aggression", ...(weather ? [] : ["weather"]), "damage", "failures", "rules"] : [])];
@@ -394,7 +395,7 @@ export async function careerView(view, id, tab) {
       round.guest ? guestNotice(round) : firstRace(isArmed, round.sim),
       raceAhead(isArmed),
       h("div", { class: "grid-2", style: { gridTemplateColumns: "1.25fr 1fr", alignItems: "start" } },
-        rf2 ? rf2Setup(round, track, car, tick, counter) : round.sim === "RaceRoom" ? raceRoomSetup(round, track, car, tick, counter) : h("div", {},
+        rf2 ? rf2Setup(round, track, car, tick, counter) : round.sim === "RaceRoom" ? raceRoomSetup(round, track, car, tick, counter, opponents) : h("div", {},
           h("div", { class: "row", style: { alignItems: "baseline", marginBottom: "14px" } },
             h("div", { class: "section-title", style: { margin: 0 } }, t("Set up in LMU")), h("div", { class: "spacer" }), counter),
           h("div", { class: "lmu-path" }, lmu("Circuit")),
@@ -453,8 +454,19 @@ export async function careerView(view, id, tab) {
         setting(t("Fuel use and tyre wear"), t("Normal"), { big: true, hint: t("Leave both at 1x: real fuel use, real wear."), tick: tick("rates") })));
   }
 
+  /**
+   * RaceRoom gives every AI its own driver only up to the car's liveries (and the layout's grid):
+   * past that it repeats names, which Factory Seat can't tell apart.
+   */
+  function raceRoomOpponents(round, track, car) {
+    const liveries = cat.cars.find((c) => c.sim === "RaceRoom" && c.folder === car.folder)?.liveries ?? 0;
+    const grid = track?.layouts.find((l) => l.file === round.layoutFile)?.maxCars ?? 0;
+    const cap = Math.min(liveries || Infinity, grid || Infinity) - 1;
+    return Number.isFinite(cap) && cap > 0 ? cap : null;
+  }
+
   /** 2.0: a RaceRoom round, set up in its single-player race. */
-  function raceRoomSetup(round, track, car, tick, counter) {
+  function raceRoomSetup(round, track, car, tick, counter, opponents) {
     return h("div", {},
       h("div", { class: "row", style: { alignItems: "baseline", marginBottom: "14px" } },
         h("div", { class: "section-title", style: { margin: 0 } }, t("Set up in RaceRoom")), h("div", { class: "spacer" }), counter),
@@ -466,7 +478,9 @@ export async function careerView(view, id, tab) {
       h("div", { class: "rows", style: { marginBottom: "16px" } }, carRow(car, tick("car"), round)),
       h("div", { class: "lmu-path" }, t("Race settings")),
       h("div", { class: "rows" },
-        setting(t("Opponents"), t("Same class as you"), { hint: t("As many as you like."), untickable: true }),
+        opponents
+          ? setting(t("Opponents"), t("Up to {n}", { n: opponents }), { big: true, hint: t("Same class as you. More than this and RaceRoom repeats drivers, and their results can't be told apart."), tick: tick("opponents") })
+          : setting(t("Opponents"), t("Same class as you"), { hint: t("As many as you like."), untickable: true }),
         setting(t("Practice"), t("Optional"), { hint: t("Run as much or as little as you like. After you start the weekend, your engineer reads it for pace."), untickable: true }),
         setting(t("Qualifying"), t("Optional"), { hint: t("Skip it and you start from the back of the grid, with no places gained to show."), untickable: true }),
         setting(t("Race length"), formatMinutes(round.raceMinutes), { big: true, hint: t("Set it to time, or to the laps that come closest to it: your race time is what counts."), tick: tick("length") }),

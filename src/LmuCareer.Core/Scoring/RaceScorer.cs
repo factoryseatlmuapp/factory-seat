@@ -78,10 +78,14 @@ public static class RaceScorer
             var minimumLaps = (int)Math.Ceiling(winnerLaps * rules.ClassificationShare);
 
             var rank = 0;
+            var named = new HashSet<string>();
             foreach (var entry in classEntries.OrderBy(e => e.ClassPosition))
             {
                 var classified = entry.Status == FinishStatus.Finished && entry.Laps >= minimumLaps;
                 int? classRank = classified ? ++rank : null;
+                // RaceRoom reuses names (and liveries) once the grid outgrows a car's liveries. Only
+                // the best-placed one scores; the copies keep their places so nobody else moves.
+                if (!entry.IsPlayer && !named.Add(Standings.NameKey(entry.Name))) continue;
                 var racePoints = classRank is int r && r <= rules.Points.Count ? Weighted(rules.Points[r - 1], weight) : 0;
 
                 var pole = poleSitters.Contains(Standings.NameKey(entry.Name));

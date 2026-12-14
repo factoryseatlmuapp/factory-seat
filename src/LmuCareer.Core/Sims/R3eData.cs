@@ -12,7 +12,7 @@ public sealed class R3eData
     public sealed record Car(int Id, string Name, int ClassId);
     public sealed record Layout(int Id, string Name, int TrackId, int MaxCars);
     public sealed record Track(int Id, string Name, IReadOnlyList<Layout> Layouts);
-    public sealed record Livery(int Id, string Name, string TeamName);
+    public sealed record Livery(int Id, string Name, string TeamName, int CarId);
 
     public IReadOnlyDictionary<int, Car> Cars { get; }
     public IReadOnlyDictionary<int, string> Classes { get; }
@@ -55,7 +55,7 @@ public sealed class R3eData
                     ? ls.EnumerateArray().Select(l => new Layout(Num(l, "Id"), Str(l, "Name"), Num(l, "Track"), Num(l, "MaxNumberOfVehicles"))).ToList()
                     : []))
             .ToDictionary(t => t.Id);
-        var liveries = All("liveries").Select(l => new Livery(Num(l, "Id"), Str(l, "Name"), Str(l, "TeamName"))).ToDictionary(l => l.Id);
+        var liveries = All("liveries").Select(l => new Livery(Num(l, "Id"), Str(l, "Name"), Str(l, "TeamName"), Num(l, "Car"))).ToDictionary(l => l.Id);
         var teams = All("teams").ToDictionary(t => Num(t, "Id"), t => Str(t, "Name"));
         var makers = All("manufacturers").ToDictionary(m => Num(m, "Id"), m => Str(m, "Name"));
         return new R3eData(cars, classes, tracks, liveries, teams, makers);
@@ -64,6 +64,12 @@ public sealed class R3eData
     public static readonly R3eData Empty = Parse("{}");
 
     // Without the list (no install found) a report still reads; the ids stand in for the names.
+    /// <summary>A car's liveries: a grid bigger than this makes RaceRoom repeat AI names and liveries.</summary>
+    public int LiveriesOf(int carId) => Liveries.Values.Count(l => l.CarId == carId);
+
+    /// <summary>The most cars a layout takes, or 0 when the list doesn't say.</summary>
+    public int MaxCars(int layoutId) => Tracks.Values.SelectMany(t => t.Layouts).FirstOrDefault(l => l.Id == layoutId)?.MaxCars ?? 0;
+
     public string CarName(int id) => Cars.TryGetValue(id, out var c) && c.Name.Length > 0 ? c.Name : $"Car {id}";
     public string ClassName(int id) => Classes.TryGetValue(id, out var c) && c.Length > 0 ? c : $"Class {id}";
     public string TeamName(int id) => Teams.TryGetValue(id, out var t) ? t : "";

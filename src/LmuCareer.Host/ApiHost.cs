@@ -635,12 +635,14 @@ public sealed class ApiHost
             {
                 file = l.Key, name = l.Value, lmuName = t.LmuName(l.Key),
                 installed = t.Sim == Sim.Lmu ? _install?.HasLayout(t.Folder, l.Key) ?? true : Installed(t.Sim, t.Folder),
+                maxCars = t.Sim == Sim.RaceRoom && int.TryParse(l.Key, out var layoutId) ? RaceRoomAdapter.Instance.Names.MaxCars(layoutId) : 0,
             }),
         }),
         cars = catalog.Cars.Select(c => new
         {
             c.Folder, c.Name, c.Class, c.Pack, c.CarTypes, c.Seasons, c.Sim,
             installed = c.Sim == Sim.Lmu ? _install?.CarFolders.Contains(c.Folder, StringComparer.OrdinalIgnoreCase) ?? true : Installed(c.Sim, c.Folder),
+            liveries = c.Sim == Sim.RaceRoom && int.TryParse(c.Folder, out var carId) ? RaceRoomAdapter.Instance.Names.LiveriesOf(carId) : 0,
         }),
         events = catalog.Events,
         sponsors = catalog.Sponsors,

@@ -86,6 +86,26 @@ public sealed class RaceRoomTests : IDisposable
     ];
 
     [Fact]
+    public void A_name_raceroom_repeats_scores_once_and_nobody_moves()
+    {
+        // Past the car's liveries RaceRoom reuses names: the copies race, but only the best one scores.
+        Driver[] grid = [new("AI One", 5002, 1), new("AI One", 5002, 2), new("Sam Sample", 5001, 3, Player: true), new("AI One", 5002, 4), new("AI Two", 5003, 5)];
+        var scored = Scoring.RaceScorer.Score(RaceRoomReports.Parse(Report("race", grid), Names, "race.json"));
+
+        Assert.Equal(["AI One", "Sam Sample", "AI Two"], scored.Entries.Select(e => e.Entry.Name));
+        Assert.Equal([1, 3, 5], scored.Entries.Select(e => e.ClassRank ?? 0));
+    }
+
+    [Fact]
+    public void The_list_knows_each_cars_liveries_and_each_layouts_grid()
+    {
+        Assert.Equal(3, Names.LiveriesOf(4865));
+        Assert.Equal(0, Names.LiveriesOf(13394));
+        Assert.Equal(38, Names.MaxCars(6341));
+        Assert.Equal(0, Names.MaxCars(1));
+    }
+
+    [Fact]
     public void A_race_report_reads_into_a_session_with_raceroom_names_for_its_ids()
     {
         var race = RaceRoomReports.Parse(Report("race", Grid), Names, "race.json");
