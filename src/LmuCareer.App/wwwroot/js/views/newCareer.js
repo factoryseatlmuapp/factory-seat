@@ -2,7 +2,8 @@ import { call } from "../api.js";
 import { h, put, clear, chip } from "../dom.js";
 import { setChrome, go, attempt, catalog, allCatalogs, toast, state, countryPicker } from "../app.js";
 import { seasonBuilder } from "./seasonBuilder.js";
-import { packChecklist } from "./packs.js";
+import { packChecklist, raceRoomChecklist } from "./packs.js";
+import { simsPanel } from "./sims.js";
 import { careerGuide } from "./guide.js";
 import { t, lmu, mark } from "../i18n.js";
 import { HEAD_STARTS, floorRules, unlockedBy } from "../newGamePlus.js";
@@ -51,8 +52,9 @@ export async function newCareerView(view) {
 
   const carryChoices = await call("carryOverChoices").catch(() => []);
   // 2.0: with RaceRoom or rFactor 2 installed, a new Factory Seat driver starts in a junior series there.
-  const simCat = await allCatalogs().catch(() => null);
-  const juniorStarts = simCat ? (await call("factorySeatStarts", { ownedPacks: [] }).catch(() => [])).filter((s) => s.sim !== "Lmu") : [];
+  let simCat = await allCatalogs().catch(() => null);
+  let juniorStarts = [];
+  const raceRoomSeries = await call("raceRoomSeries").catch(() => []);
 
   const draft = {
     // lmu (an LMU career) or factorySeat (2.0: a driver who climbs the tier ladder).
@@ -87,6 +89,13 @@ export async function newCareerView(view) {
   };
   let tab = "driver";
 
+  /** The junior series a new driver could start in: they follow the sims found and the RaceRoom cars ticked. */
+  async function refreshStarts() {
+    simCat = await allCatalogs().catch(() => null);
+    juniorStarts = simCat ? (await call("factorySeatStarts", { ownedPacks: draft.ownedPacks }).catch(() => [])).filter((s) => s.sim !== "Lmu") : [];
+    if (factorySeat() && !startClasses().includes(draft.carClass)) { draft.carClass = startClasses()[0]; draft.rounds = null; }
+  }
+
   const owns = (pack) => pack === null || pack === "base" || draft.ownedPacks.includes(pack);
   // rFactor 2 installs only what the player owns, so there are no packs to tick for it; RaceRoom's free cars are base.
   const ownsCar = (c) => (c.sim === "Rf2" ? c.installed : owns(c.pack));
@@ -103,6 +112,7 @@ export async function newCareerView(view) {
   const startClasses = () => factorySeat()
     ? (juniorStart() ? juniorStarts.map((s) => s.carClass) : draft.carryFrom ? ["GT3", "LMP3", "LMP2", "Hyper"] : ["LMP3", "GT3"])
     : START_CLASSES[draft.mode === "career" ? draft.path : draft.mode];
+  await refreshStarts();
 
   function show(next) {
     tab = next;
@@ -261,19 +271,35 @@ export async function newCareerView(view) {
 
   // ---------- Content ----------
 
-  function content() {
-    const change = (owned) => { draft.ownedPacks = owned; draft.rounds = null; show("content"); };
+  async function content() {
+    const change = async (owned) => { draft.ownedPacks = owned; draft.rounds = null; await refreshStarts(); show("content"); };
+    // A folder set by hand can change which sims count, so everything that hangs on them is read again.
+    const simsChanged = async () => { await refreshStarts(); show("content"); };
+    const sims = factorySeat() ? await simsPanel(simsChanged, { here: true }) : null;
+    const raceRoom = factorySeat() && state.raceRoom?.root ? simCat : null;
+    if (tab !== "content") return;
 
-    put(view,
+    put(clear(view),
       h("div", { class: "hero" },
         h("div", { class: "hero-mark" }, t("Content")),
         h("div", {},
           h("h1", { class: "hero-title" }, t("What do you own?")),
-          h("div", { class: "hero-facts" }, t("Tick the DLC packs you've bought. The default calendar and car list only use what you own.")))),
+          h("div", { class: "hero-facts" }, sims
+            ? t("The sims found on this PC, then what you've bought in each. Offers, series and calendars only use what you own.")
+            : t("Tick the DLC packs you've bought. The default calendar and car list only use what you own.")))),
+      sims ? h("div", { style: { maxWidth: "820px", marginBottom: "18px" } }, h("div", { class: "section-title" }, t("Your sims")), sims) : null,
       h("div", { class: "notice info", style: { marginBottom: "18px", maxWidth: "820px" } },
         h("b", {}, t("Why the app can't check this itself")),
-        h("div", {}, t("LMU installs every pack's files whether you own it or not, so they're all on your PC either way. If you pick a track or car you don't own, you won't be able to run that round and your career can't move past it."))),
+        h("div", {}, sims
+          ? t("LMU and RaceRoom install every car and track whether you own it or not, so they're all on your PC either way. If you pick one you don't own, you won't be able to run that round and your career can't move past it.")
+          : t("LMU installs every pack's files whether you own it or not, so they're all on your PC either way. If you pick a track or car you don't own, you won't be able to run that round and your career can't move past it."))),
+      factorySeat() ? h("div", { class: "section-title", style: { maxWidth: "820px" } }, "Le Mans Ultimate") : null,
       h("div", { style: { maxWidth: "820px" } }, packChecklist(cat, draft.ownedPacks, change)),
+      raceRoom ? h("div", { style: { maxWidth: "820px", marginTop: "28px" } },
+        h("div", { class: "section-title" }, "RaceRoom"),
+        h("div", { class: "faint" }, t("RaceRoom sells its cars and tracks one by one. Tick the ones you've bought: offers, series and calendars only use those and RaceRoom's free content.")),
+        raceRoomChecklist({ cars: raceRoom.cars.filter((c) => c.sim === "RaceRoom"), tracks: raceRoom.tracks.filter((tr) => tr.sim === "RaceRoom") },
+          raceRoomSeries, draft.ownedPacks, change)) : null,
       footer(next(draft.mode === "career" && !factorySeat() ? "path" : "car")));
   }
 

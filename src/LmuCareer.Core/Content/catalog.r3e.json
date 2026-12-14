@@ -1,5 +1,236 @@
 {
-  "packs": [],
+  "packs": [
+    {
+      "id": "r3e-track-1692",
+      "name": "Hockenheimring",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-track-12505",
+      "name": "Motorsport Arena Oschersleben",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-track-10781",
+      "name": "Circuit Zandvoort",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-track-2517",
+      "name": "Norisring",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-track-1690",
+      "name": "Nürburgring",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-track-2521",
+      "name": "Red Bull Ring",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-track-9472",
+      "name": "Brands Hatch",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-track-3537",
+      "name": "Sachsenring",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-track-13255",
+      "name": "Circuit de Spa-Francorchamps",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-track-1670",
+      "name": "Autodromo di Monza",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-track-8366",
+      "name": "Daytona International Speedway",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-track-4038",
+      "name": "Silverstone Circuit",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-track-9176",
+      "name": "Watkins Glen International",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-track-5275",
+      "name": "Road America",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-track-1855",
+      "name": "WeatherTech Raceway Laguna Seca",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-5051",
+      "name": "Tatuus F4",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-5396",
+      "name": "Formula RaceRoom 3",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-12163",
+      "name": "Porsche 911 GT3 Cup (992)",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-5767",
+      "name": "KTM X-Bow GT4",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-6623",
+      "name": "Porsche Cayman GT4 CS MR",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-7162",
+      "name": "Lotus Evora GT4",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-8053",
+      "name": "BMW M4 GT4 (F82)",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-8201",
+      "name": "Porsche 718 Cayman GT4 Clubsport",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-8900",
+      "name": "Audi R8 LMS GT4 2020",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-9644",
+      "name": "Mercedes AMG GT4 2020",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-10744",
+      "name": "McLaren 570s GT4",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-12509",
+      "name": "BMW M4 GT4 (G82)",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-13398",
+      "name": "Alpine A110 GT4+",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-11025",
+      "name": "Callaway Corvette C7 GT3-R",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-11567",
+      "name": "Audi R8 LMS GT3 EVO",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-11586",
+      "name": "BMW M6 GT3",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-11589",
+      "name": "Mercedes-AMG GT3 2020",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-11597",
+      "name": "Porsche 911 GT3 R (2019)",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-13572",
+      "name": "Porsche 911 GT3 R (992.2) DTM",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-13591",
+      "name": "Ford Mustang GT3 EVO DTM",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-13594",
+      "name": "Lamborghini Temerario GT3 DTM",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-13597",
+      "name": "Mercedes-AMG GT3 2020 DTM",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-13603",
+      "name": "Aston Martin Vantage AMR GT3 EVO DTM",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-13617",
+      "name": "BMW M4 GT3 EVO DTM",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-13620",
+      "name": "McLaren 720S GT3 EVO DTM",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-5399",
+      "name": "BMW M4 DTM 2016",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-5402",
+      "name": "Mercedes-AMG C 63 DTM 2016",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-5411",
+      "name": "Audi RS 5 DTM 2016",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-13126",
+      "name": "BMW M Hybrid V8",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-13137",
+      "name": "Lamborghini SC63",
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-car-13169",
+      "name": "Porsche 963",
+      "sim": "RaceRoom"
+    }
+  ],
   "brands": [],
   "tracks": [
     {
@@ -71,6 +302,186 @@
         "6658": "Road Course",
         "7026": "West Course",
         "7027": "East Course"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "1692",
+      "name": "Hockenheimring",
+      "location": "Hockenheim",
+      "country": "Germany",
+      "lengthKm": 4.574,
+      "pack": "r3e-track-1692",
+      "layouts": {
+        "1693": "Grand Prix"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "12505",
+      "name": "Motorsport Arena Oschersleben",
+      "location": "Oschersleben",
+      "country": "Germany",
+      "lengthKm": 3.696,
+      "pack": "r3e-track-12505",
+      "layouts": {
+        "12506": "Grand Prix"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "10781",
+      "name": "Circuit Zandvoort",
+      "location": "Zandvoort",
+      "country": "Netherlands",
+      "lengthKm": 4.259,
+      "pack": "r3e-track-10781",
+      "layouts": {
+        "10782": "Grand Prix"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "2517",
+      "name": "Norisring",
+      "location": "Nuremberg",
+      "country": "Germany",
+      "lengthKm": 2.3,
+      "pack": "r3e-track-2517",
+      "layouts": {
+        "2518": "Grand Prix"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "1690",
+      "name": "Nürburgring",
+      "location": "Nürburg",
+      "country": "Germany",
+      "lengthKm": 5.148,
+      "pack": "r3e-track-1690",
+      "layouts": {
+        "1691": "Grand Prix"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "2521",
+      "name": "Red Bull Ring",
+      "location": "Spielberg",
+      "country": "Austria",
+      "lengthKm": 4.318,
+      "pack": "r3e-track-2521",
+      "layouts": {
+        "2556": "Grand Prix Circuit"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "9472",
+      "name": "Brands Hatch",
+      "location": "West Kingsdown",
+      "country": "United Kingdom",
+      "lengthKm": 3.908,
+      "pack": "r3e-track-9472",
+      "layouts": {
+        "9473": "Grand Prix"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "3537",
+      "name": "Sachsenring",
+      "location": "Hohenstein-Ernstthal",
+      "country": "Germany",
+      "lengthKm": 3.671,
+      "pack": "r3e-track-3537",
+      "layouts": {
+        "3538": "Grand Prix"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "13255",
+      "name": "Circuit de Spa-Francorchamps",
+      "location": "Stavelot",
+      "country": "Belgium",
+      "lengthKm": 7.004,
+      "pack": "r3e-track-13255",
+      "layouts": {
+        "13256": "Grand Prix"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "1670",
+      "name": "Autodromo di Monza",
+      "location": "Monza",
+      "country": "Italy",
+      "lengthKm": 5.793,
+      "pack": "r3e-track-1670",
+      "layouts": {
+        "1671": "Grand Prix"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "8366",
+      "name": "Daytona International Speedway",
+      "location": "Daytona Beach",
+      "country": "United States",
+      "lengthKm": 5.729,
+      "pack": "r3e-track-8366",
+      "layouts": {
+        "8367": "Road Course"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "4038",
+      "name": "Silverstone Circuit",
+      "location": "Silverstone",
+      "country": "United Kingdom",
+      "lengthKm": 5.891,
+      "pack": "r3e-track-4038",
+      "layouts": {
+        "4039": "Grand Prix"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "9176",
+      "name": "Watkins Glen International",
+      "location": "Watkins Glen",
+      "country": "United States",
+      "lengthKm": 5.552,
+      "pack": "r3e-track-9176",
+      "layouts": {
+        "9344": "Grand Prix"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "5275",
+      "name": "Road America",
+      "location": "Elkhart Lake",
+      "country": "United States",
+      "lengthKm": 6.515,
+      "pack": "r3e-track-5275",
+      "layouts": {
+        "5276": "Grand Prix"
+      },
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "1855",
+      "name": "WeatherTech Raceway Laguna Seca",
+      "location": "Monterey",
+      "country": "United States",
+      "lengthKm": 3.602,
+      "pack": "r3e-track-1855",
+      "layouts": {
+        "1856": "Grand Prix"
       },
       "sim": "RaceRoom"
     }
@@ -183,6 +594,316 @@
       "pack": "base",
       "carTypes": [
         "Lada Vesta"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "5051",
+      "name": "Tatuus F4",
+      "class": "Tatuus F4 Cup",
+      "pack": "r3e-car-5051",
+      "carTypes": [
+        "Tatuus F4"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "5396",
+      "name": "Formula RaceRoom 3",
+      "class": "FR3 Cup",
+      "pack": "r3e-car-5396",
+      "carTypes": [
+        "Formula RaceRoom 3"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "12163",
+      "name": "Porsche 911 GT3 Cup (992)",
+      "class": "Porsche Carrera Cup Deutschland 2023",
+      "pack": "r3e-car-12163",
+      "carTypes": [
+        "Porsche 911 GT3 Cup (992)"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "5767",
+      "name": "KTM X-Bow GT4",
+      "class": "GTR 4",
+      "pack": "r3e-car-5767",
+      "carTypes": [
+        "KTM X-Bow GT4"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "6623",
+      "name": "Porsche Cayman GT4 CS MR",
+      "class": "GTR 4",
+      "pack": "r3e-car-6623",
+      "carTypes": [
+        "Porsche Cayman GT4 CS MR"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "7162",
+      "name": "Lotus Evora GT4",
+      "class": "GTR 4",
+      "pack": "r3e-car-7162",
+      "carTypes": [
+        "Lotus Evora GT4"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "8053",
+      "name": "BMW M4 GT4 (F82)",
+      "class": "GTR 4",
+      "pack": "r3e-car-8053",
+      "carTypes": [
+        "BMW M4 GT4 (F82)"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "8201",
+      "name": "Porsche 718 Cayman GT4 Clubsport",
+      "class": "GTR 4",
+      "pack": "r3e-car-8201",
+      "carTypes": [
+        "Porsche 718 Cayman GT4 Clubsport"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "8900",
+      "name": "Audi R8 LMS GT4 2020",
+      "class": "GTR 4",
+      "pack": "r3e-car-8900",
+      "carTypes": [
+        "Audi R8 LMS GT4 2020"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "9644",
+      "name": "Mercedes AMG GT4 2020",
+      "class": "GTR 4",
+      "pack": "r3e-car-9644",
+      "carTypes": [
+        "Mercedes AMG GT4 2020"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "10744",
+      "name": "McLaren 570s GT4",
+      "class": "GTR 4",
+      "pack": "r3e-car-10744",
+      "carTypes": [
+        "McLaren 570s GT4"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "12509",
+      "name": "BMW M4 GT4 (G82)",
+      "class": "GTR 4",
+      "pack": "r3e-car-12509",
+      "carTypes": [
+        "BMW M4 GT4 (G82)"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "13398",
+      "name": "Alpine A110 GT4+",
+      "class": "GTR 4",
+      "pack": "r3e-car-13398",
+      "carTypes": [
+        "Alpine A110 GT4+"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "11025",
+      "name": "Callaway Corvette C7 GT3-R",
+      "class": "ADAC GT Masters 2021",
+      "pack": "r3e-car-11025",
+      "carTypes": [
+        "Callaway Corvette C7 GT3-R"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "11567",
+      "name": "Audi R8 LMS GT3 EVO",
+      "class": "ADAC GT Masters 2021",
+      "pack": "r3e-car-11567",
+      "carTypes": [
+        "Audi R8 LMS GT3 EVO"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "11586",
+      "name": "BMW M6 GT3",
+      "class": "ADAC GT Masters 2021",
+      "pack": "r3e-car-11586",
+      "carTypes": [
+        "BMW M6 GT3"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "11589",
+      "name": "Mercedes-AMG GT3 2020",
+      "class": "ADAC GT Masters 2021",
+      "pack": "r3e-car-11589",
+      "carTypes": [
+        "Mercedes-AMG GT3 2020"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "11597",
+      "name": "Porsche 911 GT3 R (2019)",
+      "class": "ADAC GT Masters 2021",
+      "pack": "r3e-car-11597",
+      "carTypes": [
+        "Porsche 911 GT3 R (2019)"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "13572",
+      "name": "Porsche 911 GT3 R (992.2) DTM",
+      "class": "DTM 2026",
+      "pack": "r3e-car-13572",
+      "carTypes": [
+        "Porsche 911 GT3 R (992.2) DTM"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "13591",
+      "name": "Ford Mustang GT3 EVO DTM",
+      "class": "DTM 2026",
+      "pack": "r3e-car-13591",
+      "carTypes": [
+        "Ford Mustang GT3 EVO DTM"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "13594",
+      "name": "Lamborghini Temerario GT3 DTM",
+      "class": "DTM 2026",
+      "pack": "r3e-car-13594",
+      "carTypes": [
+        "Lamborghini Temerario GT3 DTM"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "13597",
+      "name": "Mercedes-AMG GT3 2020 DTM",
+      "class": "DTM 2026",
+      "pack": "r3e-car-13597",
+      "carTypes": [
+        "Mercedes-AMG GT3 2020 DTM"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "13603",
+      "name": "Aston Martin Vantage AMR GT3 EVO DTM",
+      "class": "DTM 2026",
+      "pack": "r3e-car-13603",
+      "carTypes": [
+        "Aston Martin Vantage AMR GT3 EVO DTM"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "13617",
+      "name": "BMW M4 GT3 EVO DTM",
+      "class": "DTM 2026",
+      "pack": "r3e-car-13617",
+      "carTypes": [
+        "BMW M4 GT3 EVO DTM"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "13620",
+      "name": "McLaren 720S GT3 EVO DTM",
+      "class": "DTM 2026",
+      "pack": "r3e-car-13620",
+      "carTypes": [
+        "McLaren 720S GT3 EVO DTM"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "5399",
+      "name": "BMW M4 DTM 2016",
+      "class": "DTM 2016",
+      "pack": "r3e-car-5399",
+      "carTypes": [
+        "BMW M4 DTM 2016"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "5402",
+      "name": "Mercedes-AMG C 63 DTM 2016",
+      "class": "DTM 2016",
+      "pack": "r3e-car-5402",
+      "carTypes": [
+        "Mercedes-AMG C 63 DTM 2016"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "5411",
+      "name": "Audi RS 5 DTM 2016",
+      "class": "DTM 2016",
+      "pack": "r3e-car-5411",
+      "carTypes": [
+        "Audi RS 5 DTM 2016"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "13126",
+      "name": "BMW M Hybrid V8",
+      "class": "Hypercars",
+      "pack": "r3e-car-13126",
+      "carTypes": [
+        "BMW M Hybrid V8"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "13137",
+      "name": "Lamborghini SC63",
+      "class": "Hypercars",
+      "pack": "r3e-car-13137",
+      "carTypes": [
+        "Lamborghini SC63"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "folder": "13169",
+      "name": "Porsche 963",
+      "class": "Hypercars",
+      "pack": "r3e-car-13169",
+      "carTypes": [
+        "Porsche 963"
       ],
       "sim": "RaceRoom"
     }
@@ -1230,13 +1951,1547 @@
         "43"
       ],
       "sim": "RaceRoom"
+    },
+    {
+      "name": "Team ROKiT",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 1,
+      "numbers": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Deutsche Post Rennteam",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 1,
+      "numbers": [
+        "3"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Autobild.de",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 1,
+      "numbers": [
+        "5"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Evosport",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 1,
+      "numbers": [
+        "6"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "JVC Racing Team",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 1,
+      "numbers": [
+        "8"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Samsung Motorsports",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 1,
+      "numbers": [
+        "10"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Panasonic Team",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 2,
+      "numbers": [
+        "13"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Festina Racing Team",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 2,
+      "numbers": [
+        "14"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Finnair",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 2,
+      "numbers": [
+        "17"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "ST Suspensions Team",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 2,
+      "numbers": [
+        "18"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "KW Automotive",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 2,
+      "numbers": [
+        "22"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Exide Batteries",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 2,
+      "numbers": [
+        "24"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Belltech Racing",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 3,
+      "numbers": [
+        "25"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Dekra Automobile",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 3,
+      "numbers": [
+        "28"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "AkzoNobel Racing",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 3,
+      "numbers": [
+        "30"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Castrol Edge Motorsports",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 3,
+      "numbers": [
+        "31"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Boss Racing",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 3,
+      "numbers": [
+        "33"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "ST Suspensions Racing",
+      "class": "Tatuus F4 Cup",
+      "cars": [
+        "5051"
+      ],
+      "tier": 3,
+      "numbers": [
+        "27"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Team Astana",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 1,
+      "numbers": [
+        "1"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Proud Lion Racing",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 1,
+      "numbers": [
+        "2"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Team Samsung",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 1,
+      "numbers": [
+        "3"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "TengTools",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 1,
+      "numbers": [
+        "4"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Team Festina",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 1,
+      "numbers": [
+        "5"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "G-Energy",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 1,
+      "numbers": [
+        "6"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Cobalt Racing Brakes",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 2,
+      "numbers": [
+        "7"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Team Endless",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 2,
+      "numbers": [
+        "8"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Harman Racing",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 2,
+      "numbers": [
+        "9"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Replay Racing",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 2,
+      "numbers": [
+        "10"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Breitling Racing",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 2,
+      "numbers": [
+        "11"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "AutoBild Sportscars",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 2,
+      "numbers": [
+        "12"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Puma Racing",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 3,
+      "numbers": [
+        "13"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Team Porta!",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 3,
+      "numbers": [
+        "14"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Snap-On Racing",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 3,
+      "numbers": [
+        "15"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Deutsche Post",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 3,
+      "numbers": [
+        "16"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Worms Racing",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 3,
+      "numbers": [
+        "17"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "JBL Racing",
+      "class": "FR3 Cup",
+      "cars": [
+        "5396"
+      ],
+      "tier": 3,
+      "numbers": [
+        "18"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Team GP Elite",
+      "class": "Porsche Carrera Cup Deutschland 2023",
+      "cars": [
+        "12163"
+      ],
+      "tier": 1,
+      "numbers": [
+        "24",
+        "25",
+        "27",
+        "28",
+        "5"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Huber Racing",
+      "class": "Porsche Carrera Cup Deutschland 2023",
+      "cars": [
+        "12163"
+      ],
+      "tier": 1,
+      "numbers": [
+        "13",
+        "31",
+        "77",
+        "92",
+        "87"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Fach Auto Tech",
+      "class": "Porsche Carrera Cup Deutschland 2023",
+      "cars": [
+        "12163"
+      ],
+      "tier": 1,
+      "numbers": [
+        "7",
+        "8",
+        "14"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "ProfilDoors by Huber Racing",
+      "class": "Porsche Carrera Cup Deutschland 2023",
+      "cars": [
+        "12163"
+      ],
+      "tier": 1,
+      "numbers": [
+        "19",
+        "4",
+        "44"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "CarTech Motorsport Bonk",
+      "class": "Porsche Carrera Cup Deutschland 2023",
+      "cars": [
+        "12163"
+      ],
+      "tier": 2,
+      "numbers": [
+        "84",
+        "54",
+        "34"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "HRT Performance",
+      "class": "Porsche Carrera Cup Deutschland 2023",
+      "cars": [
+        "12163"
+      ],
+      "tier": 2,
+      "numbers": [
+        "64",
+        "69",
+        "68"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "HP Racing International",
+      "class": "Porsche Carrera Cup Deutschland 2023",
+      "cars": [
+        "12163"
+      ],
+      "tier": 2,
+      "numbers": [
+        "23",
+        "98"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Scherer Sport PHX",
+      "class": "Porsche Carrera Cup Deutschland 2023",
+      "cars": [
+        "12163"
+      ],
+      "tier": 2,
+      "numbers": [
+        "12",
+        "22"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Proton Competition",
+      "class": "Porsche Carrera Cup Deutschland 2023",
+      "cars": [
+        "12163"
+      ],
+      "tier": 3,
+      "numbers": [
+        "66",
+        "88"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "ID Racing",
+      "class": "Porsche Carrera Cup Deutschland 2023",
+      "cars": [
+        "12163"
+      ],
+      "tier": 3,
+      "numbers": [
+        "40",
+        "41"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Allied-Racing",
+      "class": "Porsche Carrera Cup Deutschland 2023",
+      "cars": [
+        "12163"
+      ],
+      "tier": 3,
+      "numbers": [
+        "99"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Allied Racing",
+      "class": "Porsche Carrera Cup Deutschland 2023",
+      "cars": [
+        "12163"
+      ],
+      "tier": 3,
+      "numbers": [
+        "6"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Trak Racer",
+      "class": "GTR 4",
+      "cars": [
+        "13398"
+      ],
+      "tier": 1,
+      "numbers": [
+        "003",
+        "03",
+        "0003",
+        "20",
+        "25",
+        "4",
+        "7",
+        "8",
+        "9"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "KW Automotive",
+      "class": "GTR 4",
+      "cars": [
+        "5767",
+        "7162",
+        "8053",
+        "8201",
+        "8900",
+        "9644"
+      ],
+      "tier": 1,
+      "numbers": [
+        "13",
+        "05",
+        "09",
+        "17",
+        "01",
+        "21"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "ST Suspensions",
+      "class": "GTR 4",
+      "cars": [
+        "5767",
+        "7162",
+        "8053",
+        "8201",
+        "8900",
+        "9644"
+      ],
+      "tier": 1,
+      "numbers": [
+        "14",
+        "06",
+        "10",
+        "18",
+        "02",
+        "22"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Qan",
+      "class": "GTR 4",
+      "cars": [
+        "13398"
+      ],
+      "tier": 1,
+      "numbers": [
+        "013",
+        "13",
+        "17",
+        "18",
+        "26",
+        "27"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Shamir",
+      "class": "GTR 4",
+      "cars": [
+        "13398"
+      ],
+      "tier": 1,
+      "numbers": [
+        "02",
+        "2",
+        "11",
+        "12",
+        "5",
+        "6"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Tobii",
+      "class": "GTR 4",
+      "cars": [
+        "13398"
+      ],
+      "tier": 1,
+      "numbers": [
+        "10",
+        "15",
+        "16",
+        "23",
+        "24"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Tracktime",
+      "class": "GTR 4",
+      "cars": [
+        "5767",
+        "7162",
+        "8053",
+        "8201"
+      ],
+      "tier": 2,
+      "numbers": [
+        "15",
+        "07",
+        "11",
+        "19"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "SimRacing Store",
+      "class": "GTR 4",
+      "cars": [
+        "5767",
+        "7162",
+        "8053",
+        "8900"
+      ],
+      "tier": 2,
+      "numbers": [
+        "16",
+        "08",
+        "12",
+        "04"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Walkenhorst Motorsport",
+      "class": "GTR 4",
+      "cars": [
+        "8053",
+        "12509"
+      ],
+      "tier": 2,
+      "numbers": [
+        "74",
+        "191",
+        "34",
+        "35"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Code Racing Development",
+      "class": "GTR 4",
+      "cars": [
+        "13398"
+      ],
+      "tier": 2,
+      "numbers": [
+        "3",
+        "36",
+        "38",
+        "038"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "ANSA Motorsports",
+      "class": "GTR 4",
+      "cars": [
+        "5767"
+      ],
+      "tier": 2,
+      "numbers": [
+        "9",
+        "12",
+        "13"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Hofor Racing by Bonk Motorsport",
+      "class": "GTR 4",
+      "cars": [
+        "8053",
+        "12509"
+      ],
+      "tier": 2,
+      "numbers": [
+        "2",
+        "3",
+        "61"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Stephen Cameron Racing",
+      "class": "GTR 4",
+      "cars": [
+        "8053"
+      ],
+      "tier": 3,
+      "numbers": [
+        "19",
+        "88",
+        "43"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Turner Motorsport",
+      "class": "GTR 4",
+      "cars": [
+        "8053"
+      ],
+      "tier": 3,
+      "numbers": [
+        "96",
+        "95",
+        "096"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "FK Performance",
+      "class": "GTR 4",
+      "cars": [
+        "8053"
+      ],
+      "tier": 3,
+      "numbers": [
+        "10",
+        "12",
+        "11"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Hella Pagid - Racing One",
+      "class": "GTR 4",
+      "cars": [
+        "8900"
+      ],
+      "tier": 3,
+      "numbers": [
+        "05",
+        "5",
+        "6"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Leipert Motorsport",
+      "class": "GTR 4",
+      "cars": [
+        "9644"
+      ],
+      "tier": 3,
+      "numbers": [
+        "2",
+        "4",
+        "9"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "McLaren Factory Team",
+      "class": "GTR 4",
+      "cars": [
+        "10744"
+      ],
+      "tier": 3,
+      "numbers": [
+        "1",
+        "059",
+        "59"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Phoenix Racing",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11567"
+      ],
+      "tier": 1,
+      "numbers": [
+        "4",
+        "5"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Rutronik Racing by TECE",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11567"
+      ],
+      "tier": 1,
+      "numbers": [
+        "11",
+        "33"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Montaplast by Land-Motorsport",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11567"
+      ],
+      "tier": 1,
+      "numbers": [
+        "28",
+        "29"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Team Zakspeed Mobil Krankenkasse Racing",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11589"
+      ],
+      "tier": 1,
+      "numbers": [
+        "13",
+        "20"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Precote Herberth Motorsport",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11597"
+      ],
+      "tier": 1,
+      "numbers": [
+        "7",
+        "99"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "KÜS Team Bernhard",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11597"
+      ],
+      "tier": 1,
+      "numbers": [
+        "74",
+        "75"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Callaway Competition",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11025"
+      ],
+      "tier": 2,
+      "numbers": [
+        "77"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Aust Motorsport",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11567"
+      ],
+      "tier": 2,
+      "numbers": [
+        "3"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Team WRT",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11567"
+      ],
+      "tier": 2,
+      "numbers": [
+        "32"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "YACO Racing",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11567"
+      ],
+      "tier": 2,
+      "numbers": [
+        "54"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Car Collection Motorsport",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11567"
+      ],
+      "tier": 2,
+      "numbers": [
+        "69"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Schubert Motorsport",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11586"
+      ],
+      "tier": 2,
+      "numbers": [
+        "10"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "BWT Toksport WRT",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11589"
+      ],
+      "tier": 3,
+      "numbers": [
+        "22"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Mann-Filter Team Landgraf-HTP WWR",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11589"
+      ],
+      "tier": 3,
+      "numbers": [
+        "70"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "MRS GT-Racing",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11597"
+      ],
+      "tier": 3,
+      "numbers": [
+        "14"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Team Joos Sportwagentechnik",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11597"
+      ],
+      "tier": 3,
+      "numbers": [
+        "91"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "SSR Performance",
+      "class": "ADAC GT Masters 2021",
+      "cars": [
+        "11597"
+      ],
+      "tier": 3,
+      "numbers": [
+        "92"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Manthey",
+      "class": "DTM 2026",
+      "cars": [
+        "13572"
+      ],
+      "tier": 1,
+      "numbers": [
+        "90",
+        "91"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "HRT Ford Racing",
+      "class": "DTM 2026",
+      "cars": [
+        "13591"
+      ],
+      "tier": 1,
+      "numbers": [
+        "36",
+        "64"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Red Bull Team Abt",
+      "class": "DTM 2026",
+      "cars": [
+        "13594"
+      ],
+      "tier": 1,
+      "numbers": [
+        "130",
+        "10"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "TGI Team by GRT",
+      "class": "DTM 2026",
+      "cars": [
+        "13594"
+      ],
+      "tier": 1,
+      "numbers": [
+        "19",
+        "63"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Mercedes-AMG Team Landgraf",
+      "class": "DTM 2026",
+      "cars": [
+        "13597"
+      ],
+      "tier": 2,
+      "numbers": [
+        "84",
+        "22"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Comtoyou Racing",
+      "class": "DTM 2026",
+      "cars": [
+        "13603"
+      ],
+      "tier": 2,
+      "numbers": [
+        "007",
+        "008"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Schubert Motorsport",
+      "class": "DTM 2026",
+      "cars": [
+        "13617"
+      ],
+      "tier": 2,
+      "numbers": [
+        "11",
+        "3"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Dörr Motorsport",
+      "class": "DTM 2026",
+      "cars": [
+        "13620"
+      ],
+      "tier": 2,
+      "numbers": [
+        "16",
+        "25"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Land-Motorsport",
+      "class": "DTM 2026",
+      "cars": [
+        "13572"
+      ],
+      "tier": 3,
+      "numbers": [
+        "29"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Mercedes-AMG Team Ravenol",
+      "class": "DTM 2026",
+      "cars": [
+        "13597"
+      ],
+      "tier": 3,
+      "numbers": [
+        "80"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Mercedes-AMG Team Mann-Filter",
+      "class": "DTM 2026",
+      "cars": [
+        "13597"
+      ],
+      "tier": 3,
+      "numbers": [
+        "48"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Mercedes-AMG DTM Team HWA",
+      "class": "DTM 2016",
+      "cars": [
+        "5402"
+      ],
+      "tier": 1,
+      "numbers": [
+        "3",
+        "6",
+        "12",
+        "84"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "BMW Team RMG",
+      "class": "DTM 2016",
+      "cars": [
+        "5399"
+      ],
+      "tier": 1,
+      "numbers": [
+        "11",
+        "16"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "BMW Team Schnitzer",
+      "class": "DTM 2016",
+      "cars": [
+        "5399"
+      ],
+      "tier": 1,
+      "numbers": [
+        "13",
+        "100"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "BMW Team MTEK",
+      "class": "DTM 2016",
+      "cars": [
+        "5399"
+      ],
+      "tier": 1,
+      "numbers": [
+        "18",
+        "7"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "BMW Team RBM",
+      "class": "DTM 2016",
+      "cars": [
+        "5399"
+      ],
+      "tier": 2,
+      "numbers": [
+        "31",
+        "36"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Mercedes-AMG DTM Team ART",
+      "class": "DTM 2016",
+      "cars": [
+        "5402"
+      ],
+      "tier": 2,
+      "numbers": [
+        "2",
+        "34"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Mercedes-AMG DTM Team Mücke",
+      "class": "DTM 2016",
+      "cars": [
+        "5402"
+      ],
+      "tier": 2,
+      "numbers": [
+        "8",
+        "22"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Audi Sport Team Abt Sportsline",
+      "class": "DTM 2016",
+      "cars": [
+        "5411"
+      ],
+      "tier": 2,
+      "numbers": [
+        "17",
+        "5"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Audi Sport Team Phoenix",
+      "class": "DTM 2016",
+      "cars": [
+        "5411"
+      ],
+      "tier": 3,
+      "numbers": [
+        "10",
+        "99"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Audi Sport Team Rosberg",
+      "class": "DTM 2016",
+      "cars": [
+        "5411"
+      ],
+      "tier": 3,
+      "numbers": [
+        "27",
+        "53"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Audi Sport Team Abt Sportsline 2",
+      "class": "DTM 2016",
+      "cars": [
+        "5411"
+      ],
+      "tier": 3,
+      "numbers": [
+        "48",
+        "51"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Porsche Penske Motorsport",
+      "class": "Hypercars",
+      "cars": [
+        "13169"
+      ],
+      "tier": 1,
+      "numbers": [
+        "4",
+        "5",
+        "6",
+        "75"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "BMW M Team WRT",
+      "class": "Hypercars",
+      "cars": [
+        "13126"
+      ],
+      "tier": 1,
+      "numbers": [
+        "20",
+        "15",
+        "015"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Proton Competition",
+      "class": "Hypercars",
+      "cars": [
+        "13169"
+      ],
+      "tier": 1,
+      "numbers": [
+        "99",
+        "099",
+        "59"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "BMW M Team RLL",
+      "class": "Hypercars",
+      "cars": [
+        "13126"
+      ],
+      "tier": 1,
+      "numbers": [
+        "25",
+        "025"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Raceroom Racing Team",
+      "class": "Hypercars",
+      "cars": [
+        "13137"
+      ],
+      "tier": 2,
+      "numbers": [
+        "1",
+        "2"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Iron Lynx",
+      "class": "Hypercars",
+      "cars": [
+        "13137"
+      ],
+      "tier": 2,
+      "numbers": [
+        "19",
+        "63"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Squadra Corse",
+      "class": "Hypercars",
+      "cars": [
+        "13137"
+      ],
+      "tier": 2,
+      "numbers": [
+        "063"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Hertz Team Jota",
+      "class": "Hypercars",
+      "cars": [
+        "13169"
+      ],
+      "tier": 3,
+      "numbers": [
+        "38"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "JDC–Miller MotorSports",
+      "class": "Hypercars",
+      "cars": [
+        "13169"
+      ],
+      "tier": 3,
+      "numbers": [
+        "85"
+      ],
+      "sim": "RaceRoom"
+    },
+    {
+      "name": "Proton Competition Mustang Sampling",
+      "class": "Hypercars",
+      "cars": [
+        "13169"
+      ],
+      "tier": 3,
+      "numbers": [
+        "05"
+      ],
+      "sim": "RaceRoom"
     }
   ],
   "events": [
     {
       "id": "r3e-sprint-raceroom-gp",
       "name": "RaceRoom Raceway (Grand Prix)",
-      "series": "r3e-sprint",
+      "series": "r3e-sprint-base",
       "month": 3,
       "startTime": "14:00",
       "hours": 0,
@@ -1248,7 +3503,7 @@
     {
       "id": "r3e-sprint-algarve",
       "name": "Algarve (Grand Prix)",
-      "series": "r3e-sprint",
+      "series": "r3e-sprint-base",
       "month": 4,
       "startTime": "14:00",
       "hours": 0,
@@ -1260,7 +3515,7 @@
     {
       "id": "r3e-sprint-mantorp",
       "name": "Mantorp Park (Long Circuit)",
-      "series": "r3e-sprint",
+      "series": "r3e-sprint-base",
       "month": 5,
       "startTime": "14:00",
       "hours": 0,
@@ -1272,7 +3527,7 @@
     {
       "id": "r3e-sprint-sepang-north",
       "name": "Sepang (North)",
-      "series": "r3e-sprint",
+      "series": "r3e-sprint-base",
       "month": 6,
       "startTime": "14:00",
       "hours": 0,
@@ -1284,7 +3539,7 @@
     {
       "id": "r3e-sprint-motegi",
       "name": "Motegi (Road Course)",
-      "series": "r3e-sprint",
+      "series": "r3e-sprint-base",
       "month": 7,
       "startTime": "14:00",
       "hours": 0,
@@ -1296,7 +3551,7 @@
     {
       "id": "r3e-sprint-mantorp-short",
       "name": "Mantorp Park (Short Circuit)",
-      "series": "r3e-sprint",
+      "series": "r3e-sprint-base",
       "month": 8,
       "startTime": "14:00",
       "hours": 0,
@@ -1308,7 +3563,7 @@
     {
       "id": "r3e-sprint-raceroom-classic",
       "name": "RaceRoom Raceway (Classic)",
-      "series": "r3e-sprint",
+      "series": "r3e-sprint-base",
       "month": 9,
       "startTime": "14:00",
       "hours": 0,
@@ -1320,7 +3575,7 @@
     {
       "id": "r3e-sprint-sepang-south",
       "name": "Sepang (South)",
-      "series": "r3e-sprint",
+      "series": "r3e-sprint-base",
       "month": 10,
       "startTime": "14:00",
       "hours": 0,
@@ -1332,7 +3587,7 @@
     {
       "id": "r3e-endurance-sepang",
       "name": "Sepang (Grand Prix)",
-      "series": "r3e-endurance",
+      "series": "r3e-endurance-base",
       "month": 3,
       "startTime": "14:00",
       "hours": 0,
@@ -1344,7 +3599,7 @@
     {
       "id": "r3e-endurance-algarve",
       "name": "Algarve (Grand Prix)",
-      "series": "r3e-endurance",
+      "series": "r3e-endurance-base",
       "month": 4,
       "startTime": "14:00",
       "hours": 0,
@@ -1356,7 +3611,7 @@
     {
       "id": "r3e-endurance-motegi",
       "name": "Motegi (Road Course)",
-      "series": "r3e-endurance",
+      "series": "r3e-endurance-base",
       "month": 5,
       "startTime": "14:00",
       "hours": 0,
@@ -1368,7 +3623,7 @@
     {
       "id": "r3e-endurance-mantorp",
       "name": "Mantorp Park (Long Circuit)",
-      "series": "r3e-endurance",
+      "series": "r3e-endurance-base",
       "month": 7,
       "startTime": "14:00",
       "hours": 0,
@@ -1380,7 +3635,7 @@
     {
       "id": "r3e-endurance-raceroom-gp",
       "name": "RaceRoom Raceway (Grand Prix)",
-      "series": "r3e-endurance",
+      "series": "r3e-endurance-base",
       "month": 9,
       "startTime": "14:00",
       "hours": 0,
@@ -1392,12 +3647,228 @@
     {
       "id": "r3e-endurance-algarve-chicane",
       "name": "Algarve (Chicane)",
-      "series": "r3e-endurance",
+      "series": "r3e-endurance-base",
       "month": 10,
       "startTime": "14:00",
       "hours": 0,
       "folder": "1771",
       "layout": "1784",
+      "minutes": 40,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-hockenheimring-4",
+      "name": "Hockenheimring (Grand Prix)",
+      "series": "r3e-sprint",
+      "month": 4,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "1692",
+      "layout": "1693",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-motorsport-arena-oschersleben-5",
+      "name": "Motorsport Arena Oschersleben (Grand Prix)",
+      "series": "r3e-sprint",
+      "month": 5,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "12505",
+      "layout": "12506",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-brands-hatch-5",
+      "name": "Brands Hatch (Grand Prix)",
+      "series": "r3e-sprint",
+      "month": 5,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "9472",
+      "layout": "9473",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-circuit-zandvoort-6",
+      "name": "Circuit Zandvoort (Grand Prix)",
+      "series": "r3e-sprint",
+      "month": 6,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "10781",
+      "layout": "10782",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-red-bull-ring-6",
+      "name": "Red Bull Ring (Grand Prix Circuit)",
+      "series": "r3e-sprint",
+      "month": 6,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "2521",
+      "layout": "2556",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-norisring-7",
+      "name": "Norisring (Grand Prix)",
+      "series": "r3e-sprint",
+      "month": 7,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "2517",
+      "layout": "2518",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-n-rburgring-8",
+      "name": "Nürburgring (Grand Prix)",
+      "series": "r3e-sprint",
+      "month": 8,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "1690",
+      "layout": "1691",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-sachsenring-8",
+      "name": "Sachsenring (Grand Prix)",
+      "series": "r3e-sprint",
+      "month": 8,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "3537",
+      "layout": "3538",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-circuit-de-spa-francorchamps-9",
+      "name": "Circuit de Spa-Francorchamps (Grand Prix)",
+      "series": "r3e-sprint",
+      "month": 9,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "13255",
+      "layout": "13256",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-sprint-hockenheimring-10",
+      "name": "Hockenheimring (Grand Prix)",
+      "series": "r3e-sprint",
+      "month": 10,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "1692",
+      "layout": "1693",
+      "minutes": 20,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-endurance-daytona-international-speedway-1",
+      "name": "Daytona International Speedway (Road Course)",
+      "series": "r3e-endurance",
+      "month": 1,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "8366",
+      "layout": "8367",
+      "minutes": 40,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-endurance-silverstone-circuit-4",
+      "name": "Silverstone Circuit (Grand Prix)",
+      "series": "r3e-endurance",
+      "month": 4,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "4038",
+      "layout": "4039",
+      "minutes": 40,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-endurance-circuit-de-spa-francorchamps-4",
+      "name": "Circuit de Spa-Francorchamps (Grand Prix)",
+      "series": "r3e-endurance",
+      "month": 4,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "13255",
+      "layout": "13256",
+      "minutes": 40,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-endurance-autodromo-di-monza-5",
+      "name": "Autodromo di Monza (Grand Prix)",
+      "series": "r3e-endurance",
+      "month": 5,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "1670",
+      "layout": "1671",
+      "minutes": 40,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-endurance-watkins-glen-international-6",
+      "name": "Watkins Glen International (Grand Prix)",
+      "series": "r3e-endurance",
+      "month": 6,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "9176",
+      "layout": "9344",
+      "minutes": 40,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-endurance-n-rburgring-7",
+      "name": "Nürburgring (Grand Prix)",
+      "series": "r3e-endurance",
+      "month": 7,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "1690",
+      "layout": "1691",
+      "minutes": 40,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-endurance-road-america-8",
+      "name": "Road America (Grand Prix)",
+      "series": "r3e-endurance",
+      "month": 8,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "5275",
+      "layout": "5276",
+      "minutes": 40,
+      "sim": "RaceRoom"
+    },
+    {
+      "id": "r3e-endurance-weathertech-raceway-laguna-seca-9",
+      "name": "WeatherTech Raceway Laguna Seca (Grand Prix)",
+      "series": "r3e-endurance",
+      "month": 9,
+      "startTime": "14:00",
+      "hours": 0,
+      "folder": "1855",
+      "layout": "1856",
       "minutes": 40,
       "sim": "RaceRoom"
     }

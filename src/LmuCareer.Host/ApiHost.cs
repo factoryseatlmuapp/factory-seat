@@ -253,6 +253,8 @@ public sealed class ApiHost
         "browseRaceRoom" => BrowseRaceRoom(),
         "setRaceRoomRoot" => SetRaceRoomRoot(Str(args, "path")),
         "raceRoomCatalog" => CatalogView(_catalog.Only(Sim.RaceRoom)),
+        "raceRoomSeries" => TierLadder.Default.Series.Where(s => s.Sim == Sim.RaceRoom)
+            .Select(s => new { s.Id, s.Name, s.CarClass, s.Tier, s.Discipline }),
         "factorySeatStarts" => FactorySeatRules.StartSeries(
             new Career { Kind = CareerKind.FactorySeat, OwnedContent = Strings(args, "ownedPacks").ToList(), Rf2Content = Rf2Content(), RaceRoom = _raceRoomRoot is not null },
             TierLadder.Default, _catalog).Select(s => new { s.Id, s.Name, s.Sim, s.CarClass, s.Championship, s.Discipline }),
@@ -304,7 +306,7 @@ public sealed class ApiHost
         "acceptRound" => AcceptRound(args),
         "endSeason" => EndSeason(args),
         "setOwnedContent" => Change(args, c => c.OwnedContent = Strings(args, "ownedPacks")
-            .Where(p => _catalog.Packs.Any(k => k.Id == p && k.Sim == Sim.Lmu) && p != ContentCatalog.BasePack).Distinct().ToList()),
+            .Where(p => _catalog.Packs.Any(k => k.Id == p && k.Sim is Sim.Lmu or Sim.RaceRoom) && p != ContentCatalog.BasePack).Distinct().ToList()),
         "acceptGuest" => Change(args, c => GuestDrives.Accept(c, Str(args, "offerId"),
             args.TryGetProperty("minutes", out var guestMinutes) && guestMinutes.ValueKind == JsonValueKind.Number ? guestMinutes.GetInt32() : null, _catalog)),
         "withdrawGuest" => Change(args, c => GuestDrives.Withdraw(c, Str(args, "offerId"))),

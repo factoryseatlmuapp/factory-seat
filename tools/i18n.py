@@ -56,6 +56,7 @@ GROUPS = [
     ("recapCard.js", "Season card"),
     ("newGamePlus.js", "New Game+"),
     ("settings.js", "Settings"),
+    ("sims.js", "Your sims"),
     ("RoundMatcher.cs", "Race checks (why a race did or didn't count)"),
     ("CareerActions.cs", "Race checks (why a race did or didn't count)"),
     ("Progression.cs", "Season review"),

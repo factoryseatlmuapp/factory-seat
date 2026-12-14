@@ -1,12 +1,13 @@
 import { call } from "../api.js";
 import { h, put, clear, setting, stepper } from "../dom.js";
-import { state, showModal, closeModal, go, attempt, catalog, toast } from "../app.js";
+import { state, showModal, closeModal, attempt, catalog, toast } from "../app.js";
 import { applyTheme } from "../theme.js";
 import { setSweep, setGarageLook } from "../garage.js";
 import { configureSound, sound } from "../sound.js";
 import { t } from "../i18n.js";
+import { simsPanel } from "./sims.js";
 
-// Settings: language, theme, interface sounds, the LMU folder, the liveries you've built, and the about box.
+// Settings: language, theme, interface sounds, the sims' folders, the liveries you've built, and the about box.
 
 export async function openSettings() {
   const cat = await catalog();
@@ -22,28 +23,6 @@ export async function openSettings() {
     setSweep(settings.garageSweep);
     setGarageLook(settings.garageLook);
     configureSound(settings);
-    render();
-  }
-
-  async function chooseRf2() {
-    const picked = await attempt(call("browseRf2"));
-    if (!picked?.path) return;
-    if (!picked.valid) { toast(t("That folder doesn't look like an rFactor 2 install. It should contain Installed, UserData and Bin64 folders."), { error: true }); return; }
-    const rf2 = await attempt(call("setRf2Root", { path: picked.path }));
-    if (!rf2) return;
-    state.rf2 = rf2;
-    // What's installed decides which rF2 cars and tracks count as owned.
-    state.rf2Catalog = null;
-    render();
-  }
-
-  async function chooseRaceRoom() {
-    const picked = await attempt(call("browseRaceRoom"));
-    if (!picked?.path) return;
-    if (!picked.valid) { toast(t("That folder doesn't look like a RaceRoom install. It should contain a Game folder with RRRE64.exe in it."), { error: true }); return; }
-    const raceRoom = await attempt(call("setRaceRoomRoot", { path: picked.path }));
-    if (!raceRoom) return;
-    state.raceRoom = raceRoom;
     render();
   }
 
@@ -65,6 +44,9 @@ export async function openSettings() {
   }
 
   function render() {
+    // The sims panel counts rFactor 2's installed content, so it fills in when that's read.
+    const sims = h("div");
+    simsPanel(render).then((panel) => put(clear(sims), panel));
     const s = state.settings;
     const volume = Math.round(s.soundVolume * 10);
 
@@ -133,20 +115,8 @@ export async function openSettings() {
         setting(t("SimHub Companion"), h("button", { class: "btn ghost small", title: t("Opens the download page in your browser"), onclick: () => window.open("https://github.com/Milky28/factory-seat-companion") }, t("Get it")),
           { hint: t("Milky28's free SimHub overlay checks LMU's race setup against your briefing, right over LMU's menus, so you don't have to switch windows. It's a community project, separate from Factory Seat.") })),
 
-      h("div", { class: "rows-title" }, "Le Mans Ultimate"),
-      h("div", { class: "rows" },
-        setting(t("Install folder"), h("button", { class: "btn ghost small", onclick: () => { closeModal(); go("#/setup"); } }, t("Change")),
-          { hint: state.lmu?.root ?? t("Not set") })),
-
-      h("div", { class: "rows-title" }, "rFactor 2"),
-      h("div", { class: "rows" },
-        setting(t("Install folder"), h("button", { class: "btn ghost small", onclick: chooseRf2 }, t("Change")),
-          { hint: state.rf2?.root ?? t("Not found. Factory Seat careers race rFactor 2's series when it's installed.") })),
-
-      h("div", { class: "rows-title" }, "RaceRoom"),
-      h("div", { class: "rows" },
-        setting(t("Install folder"), h("button", { class: "btn ghost small", onclick: chooseRaceRoom }, t("Change")),
-          { hint: state.raceRoom?.root ?? t("Not found. A new Factory Seat driver starts in RaceRoom's free junior series, so install it (free on Steam) before starting one.") })),
+      h("div", { class: "rows-title" }, t("Your sims")),
+      sims,
 
       h("div", { class: "rows-title" }, t("My sponsor liveries")),
       h("div", { class: "faint", style: { fontSize: "12px", marginBottom: "6px" } },

@@ -44,6 +44,14 @@
     { "id": "r3e-silhouette", "name": "Silhouette Series", "sim": "RaceRoom", "tier": "Mid", "discipline": "Touring", "carClass": "Silhouette Series", "championship": "r3e-sprint" },
     { "id": "r3e-tc-cup", "name": "Touring Cars Cup", "sim": "RaceRoom", "tier": "Mid", "discipline": "Touring", "carClass": "Touring Cars Cup", "championship": "r3e-sprint" },
     { "id": "r3e-p2", "name": "P2 Prototypes", "sim": "RaceRoom", "tier": "Advanced", "discipline": "Prototype", "carClass": "P2", "championship": "r3e-endurance" },
-    { "id": "r3e-gt1", "name": "GT1 (2000s)", "sim": "RaceRoom", "tier": "Advanced", "discipline": "SportsGt", "carClass": "GTR 1", "championship": "r3e-endurance" }
+    { "id": "r3e-gt1", "name": "GT1 (2000s)", "sim": "RaceRoom", "tier": "Advanced", "discipline": "SportsGt", "carClass": "GTR 1", "championship": "r3e-endurance" },
+    { "id": "r3e-f4", "name": "Formula 4", "sim": "RaceRoom", "tier": "Junior", "discipline": "OpenWheel", "carClass": "Tatuus F4 Cup", "championship": "r3e-sprint" },
+    { "id": "r3e-fr3", "name": "Formula Regional (FR3)", "sim": "RaceRoom", "tier": "Mid", "discipline": "OpenWheel", "carClass": "FR3 Cup", "championship": "r3e-sprint" },
+    { "id": "r3e-carrera-cup", "name": "Porsche Carrera Cup Deutschland", "sim": "RaceRoom", "tier": "Mid", "discipline": "SportsGt", "carClass": "Porsche Carrera Cup Deutschland 2023", "championship": "r3e-sprint" },
+    { "id": "r3e-gt4", "name": "GT4", "sim": "RaceRoom", "tier": "Mid", "discipline": "SportsGt", "carClass": "GTR 4", "championship": "r3e-sprint" },
+    { "id": "r3e-adac-gt-masters", "name": "ADAC GT Masters", "sim": "RaceRoom", "tier": "Advanced", "discipline": "SportsGt", "carClass": "ADAC GT Masters 2021", "championship": "r3e-sprint" },
+    { "id": "r3e-dtm", "name": "DTM", "sim": "RaceRoom", "tier": "Advanced", "discipline": "Touring", "carClass": "DTM 2026", "championship": "r3e-sprint" },
+    { "id": "r3e-dtm-class1", "name": "DTM (Class 1 era)", "sim": "RaceRoom", "tier": "Expert", "discipline": "Touring", "carClass": "DTM 2016", "championship": "r3e-sprint" },
+    { "id": "r3e-hypercar", "name": "Hypercars", "sim": "RaceRoom", "tier": "Expert", "discipline": "Prototype", "carClass": "Hypercars", "championship": "r3e-endurance" }
   ]
 }

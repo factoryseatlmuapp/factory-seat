@@ -1,13 +1,13 @@
 import { call, onEvent } from "../api.js";
 import { h, put, clear, setting, chip, trackSvg } from "../dom.js";
-import { state, setChrome, go, attempt, catalog, allCatalogs, confirmDialog, showModal, closeModal, monthName, formatMinutes, hoursLabel, toast, trackMaps, setBackdropTrack, countryPicker } from "../app.js";
+import { state, setChrome, go, attempt, catalog, allCatalogs, raceRoomCatalog, confirmDialog, showModal, closeModal, monthName, formatMinutes, hoursLabel, toast, trackMaps, setBackdropTrack, countryPicker } from "../app.js";
 import { sound } from "../sound.js";
 import { hallCard } from "../newGamePlus.js";
 import { runTour, tourRunning } from "../tour.js";
 import { tierName, kindName, CLASS_NAMES, target, livery, carNumbers, offerFacts, standing, signed, termsNote,
   PERKS, perkName, perkStory, canCounter, askedNote,
   ladderFor, pathName, stageName, STAGE_AT, departureName, teamStatusName, teamStatusHint } from "./offers.js";
-import { packChecklist } from "./packs.js";
+import { packChecklist, raceRoomChecklist } from "./packs.js";
 import { RACE_LENGTHS } from "./seasonBuilder.js";
 import { careerGuide } from "./guide.js";
 import { achievementList, achievementCount, achievementTile, popUnlocks } from "../achievements.js";
@@ -1787,10 +1787,16 @@ export async function careerView(view, id, tab) {
   }
 
   /** Changes which DLC packs the career counts as owned; the season already on the calendar stays as it is. */
-  function editContent() {
+  async function editContent() {
     let owned = [...data.career.ownedContent];
+    // A Factory Seat career can race RaceRoom too, whose paid cars and tracks are ticked one by one.
+    const raceRoom = data.career.kind === "FactorySeat" && state.raceRoom?.root
+      ? await Promise.all([raceRoomCatalog(), call("raceRoomSeries")]).catch(() => null) : null;
     const body = h("div");
-    const render = () => put(clear(body), packChecklist(lmuCat, owned, (next) => { owned = next; render(); }));
+    const changed = (next) => { owned = next; render(); };
+    const render = () => put(clear(body), packChecklist(lmuCat, owned, changed),
+      raceRoom ? [h("div", { class: "section-title", style: { marginTop: "28px" } }, "RaceRoom"),
+        raceRoomChecklist(raceRoom[0], raceRoom[1], owned, changed)] : null);
     render();
     showModal([
       h("h2", {}, t("Your content")),
@@ -2180,7 +2186,8 @@ export async function careerView(view, id, tab) {
   function history() {
     const seasons = [...data.career.pastSeasons, season()];
     const carName = (carType) => cat.cars.find((c) => c.carTypes.includes(carType))?.name ?? carType;
-    const packs = data.career.ownedContent.length;
+    // Only LMU's packs: RaceRoom's ticks are single cars and tracks, not DLC packs.
+    const packs = data.career.ownedContent.filter((p) => lmuCat.packs.some((k) => k.id === p)).length;
 
     put(view,
       h("div", { class: "grid-2", style: { gridTemplateColumns: "320px 1fr", alignItems: "start" } },

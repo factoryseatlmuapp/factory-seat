@@ -41,9 +41,13 @@ public static class CalendarBuilder
     private static List<EventInfo> SimEvents(ContentCatalog catalog, string calendar, Func<EventInfo, bool> have)
     {
         var events = catalog.Events.Where(e => e.Series == calendar && have(e)).ToList();
+        // A fill round skips the tracks the main calendar already visits, but two fill rounds may
+        // share a track on different layouts (RaceRoom's free season has only five tracks).
+        var visited = events.Select(e => e.Folder).ToHashSet(StringComparer.OrdinalIgnoreCase);
         events.AddRange(catalog.Events
-            .Where(e => e.Series == calendar + "-base" && have(e) && !events.Any(x => x.Folder.Equals(e.Folder, StringComparison.OrdinalIgnoreCase)))
-            .Take(Math.Max(0, Rf2SeasonRounds - events.Count)));
+            .Where(e => e.Series == calendar + "-base" && have(e) && !visited.Contains(e.Folder))
+            .Take(Math.Max(0, Rf2SeasonRounds - events.Count))
+            .ToList());
         return [.. events.OrderBy(e => e.Month)];
     }
 

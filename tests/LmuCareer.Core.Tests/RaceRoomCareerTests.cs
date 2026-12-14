@@ -16,7 +16,7 @@ public sealed class RaceRoomCareerTests
     private static SeriesInfo S(string id) => Ladder.Get(id)!;
 
     [Fact]
-    public void Every_raceroom_series_has_free_cars_teams_and_a_season_of_free_tracks()
+    public void Every_raceroom_series_has_cars_teams_and_a_season_of_free_tracks()
     {
         var series = Ladder.Series.Where(s => s.Sim == Sim.RaceRoom).ToList();
 
@@ -47,6 +47,38 @@ public sealed class RaceRoomCareerTests
         Assert.False(FactorySeatRules.Playable(S("r3e-frj"), new Career(), Ladder, Catalog));
         Assert.True(FactorySeatRules.Playable(S("r3e-frj"), new Career { RaceRoom = true }, Ladder, Catalog));
         Assert.True(FactorySeatRules.Playable(S("r3e-p2"), new Career { RaceRoom = true }, Ladder, Catalog));
+    }
+
+    [Fact]
+    public void A_paid_raceroom_series_is_playable_once_one_of_its_cars_is_ticked()
+    {
+        var gt4 = Catalog.Cars.First(c => c.Sim == Sim.RaceRoom && c.Class == "GTR 4");
+
+        Assert.False(FactorySeatRules.Playable(S("r3e-gt4"), new Career { RaceRoom = true }, Ladder, Catalog));
+        Assert.True(FactorySeatRules.Playable(S("r3e-gt4"), new Career { RaceRoom = true, OwnedContent = [gt4.Pack!] }, Ladder, Catalog));
+        Assert.False(FactorySeatRules.Playable(S("r3e-gt4"), new Career { OwnedContent = [gt4.Pack!] }, Ladder, Catalog));
+    }
+
+    [Fact]
+    public void Owned_paid_raceroom_tracks_lead_the_season_and_free_rounds_fill_the_rest()
+    {
+        var free = CalendarBuilder.RaceRoomEvents(Catalog, "r3e-sprint", []);
+        var some = CalendarBuilder.RaceRoomEvents(Catalog, "r3e-sprint", ["r3e-track-1692", "r3e-track-2517"]);
+
+        Assert.Equal(CalendarBuilder.Rf2SeasonRounds, free.Count);
+        Assert.All(free, e => Assert.Equal("base", Catalog.Track(e.Folder)!.Pack));
+        Assert.Equal(CalendarBuilder.Rf2SeasonRounds, some.Count);
+        Assert.Equal(3, some.Count(e => e.Folder is "1692" or "2517"));
+        Assert.Equal(some.OrderBy(e => e.Month), some);
+    }
+
+    [Fact]
+    public void A_new_driver_who_owns_the_f4_car_can_start_in_raceroom_f4()
+    {
+        var f4 = Catalog.Cars.Single(c => c.Sim == Sim.RaceRoom && c.Class == "Tatuus F4 Cup");
+        var start = FactorySeatRules.StartSeries(new Career { RaceRoom = true, OwnedContent = [f4.Pack!] }, Ladder, Catalog);
+
+        Assert.Contains("r3e-f4", start.Select(s => s.Id));
     }
 
     [Fact]

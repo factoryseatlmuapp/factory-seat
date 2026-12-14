@@ -699,3 +699,9 @@ select.input { padding: 6px 8px; }
 .wx-slot .wx-part { position: absolute; top: 3px; right: 5px; font-size: 10px; color: var(--text-faint); }
 .wx-slot.wet { border-color: #3b82f6; background: rgba(59, 130, 246, 0.12); }
 .wx-modes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+/* 2.0: the sims the app found, on Settings and a Factory Seat career's Content tab. */
+.sim-status { font: 600 13px "Barlow Condensed", var(--cjk); text-transform: uppercase; letter-spacing: 0.04em;
+  margin-left: 6px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--bad); color: var(--bad); }
+.sim-row.found .sim-status { border-color: var(--good); color: var(--good); }
+.sim-path { word-break: break-all; }
