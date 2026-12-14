@@ -14,11 +14,14 @@ public class GtPathwayTests
     private const string Daytona = "daytona-24";
 
     /// <summary>A 2.0 GT3 career whose season just ended with the player finishing every race in <paramref name="rank"/>.</summary>
-    private static Career Gt(decimal reputation, int rank, string eventId, string team = "Sample Racing", params (string EventId, string Team)[] past)
+    private static Career Gt(decimal reputation, int rank, string eventId, string team = "Sample Racing", params (string EventId, string Team)[] past) =>
+        Seat("GT3", reputation, rank, eventId, team, past);
+
+    private static Career Seat(string carClass, decimal reputation, int rank, string eventId, string team, (string EventId, string Team)[] past)
     {
-        var rounds = Enumerable.Range(1, 6).Select(n => ProgressionTests.Counted(n, rank, "GT3")).ToArray();
+        var rounds = Enumerable.Range(1, 6).Select(n => ProgressionTests.Counted(n, rank, carClass)).ToArray();
         foreach (var r in rounds) r.EventId = eventId;
-        var career = ProgressionTests.CareerWith(reputation, "GT3", rounds);
+        var career = ProgressionTests.CareerWith(reputation, carClass, rounds);
         career.Kind = CareerKind.FactorySeat;
         career.CurrentSeason.Car = career.CurrentSeason.Car with { TeamName = team };
         career.CurrentSeason.Contract = new Contract { TeamName = team, Tier = 2, TargetPosition = 6 };
@@ -194,7 +197,7 @@ public class GtPathwayTests
         season.Rounds = CalendarBuilder.DefaultSeason(Catalog, "GT3", DriverRating.Silver, career.OwnedContent, championship: Imsa.Championship);
         season.Car = season.Car with { CarType = Catalog.Car("Vantage_AMR_GT3Evo_2024")!.CarTypes[0], TeamName = "Heart of Racing Team", Folder = "Vantage_AMR_GT3Evo_2024" };
         season.Contract = new Contract { TeamName = "Heart of Racing Team" };
-        FactorySeatRules.Signed(season, new TeamOffer { SeriesId = "lmu-imsa-gtdpro" }, Ladder, Catalog);
+        FactorySeatRules.Signed(career, season, season, new TeamOffer { SeriesId = "lmu-imsa-gtdpro" }, null, Ladder, Catalog);
         Assert.All(season.Rounds, r => Assert.Equal(ImsaGt.GtdPro, r.GtClass));
         Assert.Equal("lmu-imsa-gtdpro", FactorySeatRules.SeriesOf(season, Ladder, Catalog)!.Id);
 
@@ -210,5 +213,76 @@ public class GtPathwayTests
         foreach (var r in lmu.CurrentSeason.Rounds) r.EventId = Wec;
         Assert.Equal("lmu-wec-lmgt3", FactorySeatRules.SeriesOf(lmu.CurrentSeason, Ladder, Catalog)!.Id);
         Assert.All(lmu.CurrentSeason.Rounds, r => Assert.Null(r.GtClass));
+    }
+
+    /// <summary>A 2.0 career at the top level in a make's car, the season just ended in <paramref name="rank"/>.</summary>
+    private static Career Factory(string folder, string team, int rank, string eventId = Wec)
+    {
+        var car = Catalog.Car(folder)!;
+        var career = Seat(car.Class, 80, rank, eventId, team, []);
+        career.CurrentSeason.Car = new CareerCar(car.CarTypes[0], car.Class, "1", team) { Folder = folder };
+        return career;
+    }
+
+    [Fact]
+    public void A_makes_GT_factory_driver_who_meets_the_target_is_called_up_to_its_Hypercar()
+    {
+        var offers = End(Factory("Vantage_AMR_GT3Evo_2024", "Heart of Racing Team", 1, Daytona), Pace.ProperCareer);
+        var call = Assert.Single(offers, o => o.Id.EndsWith("-brand"));
+        Assert.Equal("Aston Martin THOR Team", call.TeamName);
+        Assert.Equal("lmu-wec-hyper", call.SeriesId);
+        Assert.Equal(1, offers.IndexOf(call));
+    }
+
+    [Fact]
+    public void A_makes_Hypercar_driver_who_falls_short_is_offered_its_GTD_Pro_seat()
+    {
+        var offers = End(Factory("Cadillac_V-lmdh_2023", "Cadillac WTR", 14), Pace.ProperCareer);
+        var call = Assert.Single(offers, o => o.Id.EndsWith("-brand"));
+        Assert.Equal("TF Sport", call.TeamName);
+        Assert.Equal("gm", Catalog.Car(call.CarFolder)!.Brand);
+        Assert.Contains("lmu-imsa-gtdpro", FactorySeatRules.SeatsOf(call, Ladder, Catalog).Select(s => s.Id));
+    }
+
+    [Fact]
+    public void Below_the_top_level_no_make_calls()
+    {
+        Assert.DoesNotContain(End(Gt(80, 1, Wec, "TF Sport"), Pace.ProperCareer), o => o.Id.EndsWith("-brand"));
+    }
+
+    private static (Career Career, Season Next) Cross(string fromFolder, string fromTeam, string toFolder, string toTeam, string toEvent)
+    {
+        var career = Factory(fromFolder, fromTeam, 1, Daytona);
+        career.Reputation = 70;
+        var to = Catalog.Car(toFolder)!;
+        var next = new Season
+        {
+            Number = 2,
+            Car = new CareerCar(to.CarTypes[0], to.Class, "1", toTeam) { Folder = toFolder },
+            Contract = new Contract { TeamName = toTeam },
+            Rounds = [new Round { Number = 1, EventId = toEvent }],
+        };
+        return (career, next);
+    }
+
+    [Fact]
+    public void Moving_to_the_same_makes_Hypercar_keeps_all_the_GT_reputation()
+    {
+        var (career, next) = Cross("Vantage_AMR_GT3Evo_2024", "Heart of Racing Team", "Aston_Martin_Valkyrie_2025", "Aston Martin THOR Team", Wec);
+        FactorySeatRules.Signed(career, career.CurrentSeason, next, new TeamOffer { SeriesId = "lmu-wec-hyper" }, null, Ladder, Catalog);
+        Assert.Equal(70, career.Reputation);
+    }
+
+    [Fact]
+    public void Crossing_to_another_makes_prototype_counts_half_or_what_the_driver_built_there()
+    {
+        var (career, next) = Cross("Vantage_AMR_GT3Evo_2024", "Heart of Racing Team", "Ferrari_499P_2023", "Ferrari AF Corse", Wec);
+        FactorySeatRules.Signed(career, career.CurrentSeason, next, new TeamOffer { SeriesId = "lmu-wec-hyper" }, null, Ladder, Catalog);
+        Assert.Equal(35, career.Reputation);
+
+        (career, next) = Cross("Vantage_AMR_GT3Evo_2024", "Heart of Racing Team", "Ferrari_499P_2023", "Ferrari AF Corse", Wec);
+        var driver = new Driver { Reputation = { [Discipline.Prototype] = 50 } };
+        FactorySeatRules.Signed(career, career.CurrentSeason, next, new TeamOffer { SeriesId = "lmu-wec-hyper" }, driver, Ladder, Catalog);
+        Assert.Equal(50, career.Reputation);
     }
 }

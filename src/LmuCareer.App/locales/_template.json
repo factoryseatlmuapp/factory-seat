@@ -1432,6 +1432,8 @@
   "Factory Seat": {
     "Factory Seat doesn't race that class yet.": "",
     "A new driver starts in {series}.": "",
+    "{name} wants its GT factory driver in its Hypercar": "",
+    "{name} wants you back in its factory GT team": "",
     "Only an LMU career's driver can be carried over.": "",
     "A championship-only career has no reputation to carry over.": ""
   },

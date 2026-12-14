@@ -93,10 +93,12 @@ public sealed class Driver
     /// best elsewhere at a discount, whichever is higher. A name from another world gets noticed,
     /// never a free seat.
     /// </summary>
-    public decimal ReputationSeenBy(Discipline discipline)
+    public decimal ReputationSeenBy(Discipline discipline) => SeenBy(Reputation, discipline);
+
+    public static decimal SeenBy(IReadOnlyDictionary<Discipline, decimal> reputation, Discipline discipline)
     {
-        var elsewhere = Reputation.Where(r => r.Key != discipline).Select(r => r.Value).DefaultIfEmpty(0).Max();
-        return Math.Max(ReputationIn(discipline), Math.Round(elsewhere * FactorySeatTuning.CrossDisciplineShare, 1));
+        var elsewhere = reputation.Where(r => r.Key != discipline).Select(r => r.Value).DefaultIfEmpty(0).Max();
+        return Math.Max(reputation.GetValueOrDefault(discipline), Math.Round(elsewhere * FactorySeatTuning.CrossDisciplineShare, 1));
     }
 
     public void AddReputation(Discipline discipline, decimal points) =>

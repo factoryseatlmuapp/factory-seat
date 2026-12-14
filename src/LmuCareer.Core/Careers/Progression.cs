@@ -139,6 +139,7 @@ public static class Progression
             var stepUp = FactorySeatRules.StepUp(career, pace ?? Drivers.Pace.ProperCareer, TierLadder.Default, catalog,
                 c => catalog.Cars.Any(car => car.Class == c && CanOffer(car, career, install)));
             career.Offers = MakeOffers(career, catalog, install, new Random(seed ?? Seed(career)), stepUp?.CarClass ?? "").ToList();
+            FactorySeatRules.BrandCalls(career, career.Offers, TierLadder.Default, catalog, install, new Random((seed ?? Seed(career)) ^ 0xB4A2));
             AddImsa(career, catalog, install, new Random((seed ?? Seed(career)) ^ 0x1A5A));
             var held = FactorySeatRules.Current(season, TierLadder.Default, catalog) is { } current
                 && FactorySeatRules.Held(career, pace ?? Drivers.Pace.ProperCareer, current, TierLadder.Default, catalog);
@@ -684,7 +685,8 @@ public static class Progression
     /// with the given calendar. A new team's number and team name come from the first race, as in
     /// the first season; a re-sign keeps the number.
     /// </summary>
-    public static Season StartNextSeason(Career career, string offerId, IReadOnlyList<Round> rounds, ContentCatalog catalog)
+    /// <param name="driver">2.0: the career's driver, whose reputation in another discipline counts when the seat crosses over.</param>
+    public static Season StartNextSeason(Career career, string offerId, IReadOnlyList<Round> rounds, ContentCatalog catalog, Drivers.Driver? driver = null)
     {
         var finished = career.CurrentSeason;
         if (finished.Review is null) throw new InvalidOperationException("The season hasn't been reviewed yet.");
@@ -744,7 +746,7 @@ public static class Progression
                 catalog);
         }
 
-        if (career.Kind == CareerKind.FactorySeat) FactorySeatRules.Signed(next, offer, TierLadder.Default, catalog);
+        if (career.Kind == CareerKind.FactorySeat) FactorySeatRules.Signed(career, finished, next, offer, driver, TierLadder.Default, catalog);
 
         career.PastSeasons.Add(finished);
         career.CurrentSeason = next;

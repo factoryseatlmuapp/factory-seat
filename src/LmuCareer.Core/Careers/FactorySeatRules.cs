@@ -147,11 +147,81 @@ public static class FactorySeatRules
         MarkGtClasses(career.CurrentSeason, ladder, catalog);
     }
 
-    /// <summary>A season signed from an offer: its deal names the seat's series, and its IMSA GT3 rounds their class.</summary>
-    public static void Signed(Season season, TeamOffer offer, TierLadder ladder, ContentCatalog catalog)
+    /// <summary>
+    /// A season signed from an offer: its deal names the seat's series, and its IMSA GT3 rounds their
+    /// class. Crossing between GT and prototypes, the new teams see the driver's reputation as a
+    /// team in that discipline would: their own there, or half their best elsewhere. A make's
+    /// factory driver moving between its top GT seat and its Hypercar keeps all of it.
+    /// </summary>
+    public static void Signed(Career career, Season finished, Season season, TeamOffer offer, Driver? driver, TierLadder ladder, ContentCatalog catalog)
     {
         if (season.Contract is { } contract && offer.SeriesId is { Length: > 0 } id) contract.SeriesId = id;
         MarkGtClasses(season, ladder, catalog);
+
+        if (Current(finished, ladder, catalog) is not { } from || Current(season, ladder, catalog) is not { } to || from.Discipline == to.Discipline) return;
+        if (FactoryMove(from, to, BrandOf(finished.Car, catalog), BrandOf(season.Car, catalog))) return;
+        var reputation = new Dictionary<Discipline, decimal>(driver?.Reputation ?? []) { [from.Discipline] = career.Reputation };
+        career.Reputation = Driver.SeenBy(reputation, to.Discipline);
+        career.Rating = Progression.RatingFor(career.Reputation);
+    }
+
+    /// <summary>A make's top GT seat and its Hypercar are the same level: its drivers move between them either way.</summary>
+    private static bool FactoryMove(SeriesInfo from, SeriesInfo to, string? fromBrand, string? toBrand) =>
+        from.Tier == Tier.Expert && to.Tier == Tier.Expert && fromBrand is not null && fromBrand == toBrand;
+
+    /// <summary>
+    /// The make calls its own factory drivers first. After a season in its top GT seat that met the
+    /// target, its Hypercar team offers a seat; a Hypercar driver whose season fell short, and now
+    /// and then one whose season didn't, is offered its GTD Pro seat. Offered ahead of everyone but
+    /// the current team.
+    /// </summary>
+    public static void BrandCalls(Career career, List<TeamOffer> offers, TierLadder ladder, ContentCatalog catalog, LmuInstall? install, Random random)
+    {
+        var season = career.CurrentSeason;
+        if (season.Review is not { } review || Current(season, ladder, catalog) is not { Tier: Tier.Expert } current) return;
+        if (BrandOf(season.Car, catalog) is not { } brand) return;
+
+        TeamInfo? team;
+        CarInfo? car;
+        Phrase reason;
+        var brandName = catalog.Brand(brand)?.Name ?? brand;
+        if (current.Discipline == Discipline.SportsGt)
+        {
+            if (!review.TargetMet) return;
+            (team, car) = catalog.Teams.Where(t => t.Class == LmuLadder.Hyper)
+                .Select(t => (Team: t, Car: t.Cars.Select(catalog.Car).OfType<CarInfo>().FirstOrDefault(c => c.Brand == brand && Progression.CanOffer(c, career, install))))
+                .Where(x => x.Car is not null)
+                .OrderBy(x => x.Team.Tier)
+                .FirstOrDefault();
+            reason = Phrase.Of("{name} wants its GT factory driver in its Hypercar", ("name", brandName));
+        }
+        else
+        {
+            if (review.TargetMet && random.Next(3) != 0) return;
+            team = ImsaGt.ProTeam(brand) is { } pro ? catalog.Team(pro, LmuLadder.Gt3) : null;
+            car = team?.Cars.Select(catalog.Car).OfType<CarInfo>().FirstOrDefault(c => c.Brand == brand && Progression.CanOffer(c, career, install));
+            reason = Phrase.Of("{name} wants you back in its factory GT team", ("name", brandName));
+        }
+        if (team is null || car is null) return;
+        if (offers.Any(o => o.TeamName.Equals(team.Name, StringComparison.OrdinalIgnoreCase) && o.CarClass == team.Class)) return;
+
+        var offer = new TeamOffer
+        {
+            Id = $"s{season.Number}-brand",
+            Kind = OfferKind.Move,
+            TeamName = team.Name,
+            CarClass = team.Class,
+            CarFolder = car.Folder,
+            Tier = team.Tier,
+            TargetPosition = Progression.TargetFor(team.Tier),
+            Numbers = team.Numbers,
+            Seasons = 2,
+            Reason = reason.ToString(),
+            ReasonText = reason,
+        };
+        Negotiation.Open(offer, Negotiation.Leverage(offer.TargetPosition, review.ChampionshipPosition), random);
+        var at = offers.FindIndex(o => o.Kind != OfferKind.ReSign);
+        offers.Insert(at < 0 ? offers.Count : at, offer);
     }
 
     /// <summary>Each IMSA round raced in GT3 counts in GTD Pro or GTD, by the seat it's raced in.</summary>

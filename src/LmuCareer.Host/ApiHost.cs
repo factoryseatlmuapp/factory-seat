@@ -973,7 +973,7 @@ public sealed class ApiHost
             ?? throw new KeyNotFoundException("That offer isn't on the table any more.");
         var rounds = args.GetProperty("rounds").EnumerateArray().Select(r => RoundFor(Merge(r, offer.CarClass))).ToList();
 
-        Progression.StartNextSeason(career, offer.Id, rounds, _catalog);
+        Progression.StartNextSeason(career, offer.Id, rounds, _catalog, career.DriverId is { } driverId ? Drivers.Load(driverId) : null);
         career.LastPlayedAt = DateTimeOffset.Now;
         _store.Save(career);
         return new { id = career.Id };
