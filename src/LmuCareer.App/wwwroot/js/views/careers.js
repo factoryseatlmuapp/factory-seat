@@ -1,6 +1,6 @@
 import { call } from "../api.js";
 import { h, put, chip } from "../dom.js";
-import { setChrome, go, attempt, catalog, confirmDialog, showModal, closeModal, toast } from "../app.js";
+import { setChrome, go, attempt, allCatalogs, confirmDialog, showModal, closeModal, toast } from "../app.js";
 import { t, dateTime } from "../i18n.js";
 import { hallCard } from "../newGamePlus.js";
 
@@ -10,7 +10,7 @@ export async function careersView(view) {
   setChrome({ crumb: t("Careers") });
   const careers = await call("listCareers");
   const hall = await call("hallOfFame").catch(() => ({ entries: [] }));
-  const cat = await catalog();
+  const cat = await allCatalogs();
   const carName = (carType) => cat.cars.find((c) => c.carTypes.includes(carType))?.name ?? carType;
 
   const list = careers.length === 0

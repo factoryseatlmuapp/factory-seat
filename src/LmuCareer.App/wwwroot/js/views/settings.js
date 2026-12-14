@@ -25,6 +25,18 @@ export async function openSettings() {
     render();
   }
 
+  async function chooseRf2() {
+    const picked = await attempt(call("browseRf2"));
+    if (!picked?.path) return;
+    if (!picked.valid) { toast(t("That folder doesn't look like an rFactor 2 install. It should contain Installed, UserData and Bin64 folders."), { error: true }); return; }
+    const rf2 = await attempt(call("setRf2Root", { path: picked.path }));
+    if (!rf2) return;
+    state.rf2 = rf2;
+    // What's installed decides which rF2 cars and tracks count as owned.
+    state.rf2Catalog = null;
+    render();
+  }
+
   /** A new language takes a fresh start of the page, so every screen is drawn in it. */
   async function setLanguage(code) {
     if (await attempt(call("setPrefs", { language: code }))) location.reload();
@@ -115,6 +127,11 @@ export async function openSettings() {
       h("div", { class: "rows" },
         setting(t("Install folder"), h("button", { class: "btn ghost small", onclick: () => { closeModal(); go("#/setup"); } }, t("Change")),
           { hint: state.lmu?.root ?? t("Not set") })),
+
+      h("div", { class: "rows-title" }, "rFactor 2"),
+      h("div", { class: "rows" },
+        setting(t("Install folder"), h("button", { class: "btn ghost small", onclick: chooseRf2 }, t("Change")),
+          { hint: state.rf2?.root ?? t("Not found. Factory Seat careers race rFactor 2's series when it's installed.") })),
 
       h("div", { class: "rows-title" }, t("My sponsor liveries")),
       h("div", { class: "faint", style: { fontSize: "12px", marginBottom: "6px" } },

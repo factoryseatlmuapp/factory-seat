@@ -1,6 +1,6 @@
 import { call } from "../api.js";
 import { h, put, clear, chip } from "../dom.js";
-import { setChrome, go, attempt, catalog, toast } from "../app.js";
+import { setChrome, go, attempt, catalog, catalogFor, toast } from "../app.js";
 import { seasonBuilder } from "./seasonBuilder.js";
 import { offerFacts, termsNote, CLASS_NAMES } from "./offers.js";
 import { t } from "../i18n.js";
@@ -9,11 +9,12 @@ import { t } from "../i18n.js";
 // picks its next car freely instead ("free").
 
 export async function nextSeasonView(view, id, offerId) {
-  const cat = await catalog();
   const { career, suggestFullWec, seats } = await call("getCareer", { id });
-  if (offerId === "free" && career.championshipOnly) return freeSeason(view, id, career, cat);
+  if (offerId === "free" && career.championshipOnly) return freeSeason(view, id, career, await catalog());
   const offer = career.offers.find((o) => o.id === offerId);
   if (!offer) return go(`#/career/${id}/briefing`);
+  // 2.0: a seat in an rFactor 2 series builds its season from rF2's events.
+  const cat = await catalogFor(offer.carClass);
 
   const number = career.currentSeason.number + 1;
   setChrome({ crumb: `${career.name} · ${t("Season {number}", { number })}`, back: `#/career/${id}/briefing` });

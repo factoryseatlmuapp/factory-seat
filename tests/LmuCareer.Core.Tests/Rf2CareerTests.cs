@@ -121,11 +121,23 @@ public sealed class Rf2CareerTests
     [Fact]
     public void A_new_driver_with_rf2_starts_in_its_junior_series_and_without_it_in_lmu()
     {
-        var withRf2 = new Career { Rf2Content = BaseGame() };
-        bool Startable(SeriesInfo s, Career c) => s.StandIn is null && (s.Sim == Sim.Lmu || FactorySeatRules.Playable(s, c, Ladder, Catalog));
+        var withRf2 = FactorySeatRules.StartSeries(new Career { Rf2Content = BaseGame() }, Ladder, Catalog);
+        var without = FactorySeatRules.StartSeries(new Career(), Ladder, Catalog);
 
-        Assert.Equal(Tier.Junior, Ladder.StartTier(s => Startable(s, withRf2)));
-        Assert.Equal(Tier.Mid, Ladder.StartTier(s => Startable(s, new Career())));
+        Assert.NotEmpty(withRf2);
+        Assert.All(withRf2, s => Assert.True(s.Tier == Tier.Junior && s.Sim == Sim.Rf2));
+        Assert.All(without, s => Assert.True(s.Tier == Tier.Mid && s.Sim == Sim.Lmu));
+        Assert.Contains(without, s => s.CarClass == "LMP3");
+    }
+
+    [Fact]
+    public void Random_weather_is_rolled_for_lmu_rounds_only()
+    {
+        var season = CalendarBuilder.DefaultSeason(Catalog, "IndyCar", DriverRating.Silver, [], null, championship: "rf2-indycar", rf2Content: BaseGame());
+        var career = new Career { Weather = WeatherMode.Complete, CurrentSeason = new Season { Rounds = CalendarBuilder.Number(season) } };
+
+        Assert.False(Weather.Fill(career, new Random(3)));
+        Assert.All(career.CurrentSeason.Rounds, r => Assert.Null(r.Weather));
     }
 
     [Fact]

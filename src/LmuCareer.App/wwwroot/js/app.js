@@ -11,7 +11,7 @@ import { careerView } from "./views/career.js";
 import { nextSeasonView } from "./views/nextSeason.js";
 import { openSettings } from "./views/settings.js";
 
-export const state = { settings: null, lmu: null, detectedLmu: null, catalog: null };
+export const state = { settings: null, lmu: null, detectedLmu: null, catalog: null, rf2: null, rf2Catalog: null };
 
 const view = document.getElementById("view");
 
@@ -100,6 +100,24 @@ export async function attempt(promise) {
 export async function catalog() {
   state.catalog ??= await call("catalog");
   return state.catalog;
+}
+
+/** 2.0: rFactor 2's tracks, cars and events, apart from LMU's so LMU's pickers never offer them. */
+export async function rf2Catalog() {
+  state.rf2Catalog ??= await call("rf2Catalog");
+  return state.rf2Catalog;
+}
+
+/** The catalog a class is raced from: rFactor 2's when its cars are there, else LMU's. */
+export async function catalogFor(carClass) {
+  const rf2 = await rf2Catalog();
+  return rf2.cars.some((c) => c.class === carClass) ? rf2 : catalog();
+}
+
+/** Both sims' catalogs in one, for a career whose seasons may cross between them. */
+export async function allCatalogs() {
+  const [lmu, rf2] = await Promise.all([catalog(), rf2Catalog()]);
+  return Object.fromEntries(Object.keys(lmu).map((key) => [key, Array.isArray(lmu[key]) ? [...lmu[key], ...(rf2[key] ?? [])] : lmu[key]]));
 }
 
 /** Track outlines traced from OpenStreetMap, keyed "TrackFolder/layoutFile". */

@@ -111,7 +111,8 @@ public static class Weather
     {
         if (career.Weather == WeatherMode.Off) return false;
         var changed = false;
-        foreach (var round in career.CurrentSeason.Rounds.Where(r => r.State is RoundState.Upcoming or RoundState.Armed))
+        // The rolls are written for LMU's weather editor; other sims race their own weather.
+        foreach (var round in career.CurrentSeason.Rounds.Where(r => r.Sim == Sim.Lmu && r.State is RoundState.Upcoming or RoundState.Armed))
         {
             if (round.Weather is { } w && (w.Mode == career.Weather || round.State == RoundState.Armed)) continue;
             round.Weather = Roll(round, career.Weather, random ?? Random.Shared);

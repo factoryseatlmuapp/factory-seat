@@ -133,16 +133,25 @@ public static class FactorySeatRules
     /// ladder's start tier, in GT or prototypes; one carried over from LMU brings the reputation they
     /// earned, which teams in another discipline see at a discount.
     /// </summary>
+    /// <summary>
+    /// The series a new driver can start in: the lowest tier with something to race. LMU counts
+    /// whatever's owned (the alpha's start); another sim only when it can be raced.
+    /// </summary>
+    public static List<SeriesInfo> StartSeries(Career career, TierLadder ladder, ContentCatalog catalog)
+    {
+        bool Startable(SeriesInfo s) => s.StandIn is null && (s.Sim == Sim.Lmu || Playable(s, career, ladder, catalog));
+        var start = ladder.StartTier(Startable);
+        return ladder.InTier(start, Startable).Where(s => s.Era == Era.Modern).ToList();
+    }
+
     public static void Begin(Career career, Driver driver, TierLadder ladder, ContentCatalog catalog)
     {
         var series = SeriesOf(career.CurrentSeason, ladder, catalog)
             ?? throw new PlayerError("Factory Seat doesn't race that class yet.");
         if (driver.CarriedFrom is null && driver.Record.Count == 0)
         {
-            // LMU counts whatever's owned (the alpha's start); another sim only when it can be raced.
-            bool Startable(SeriesInfo s) => s.StandIn is null && (s.Sim == Sim.Lmu || Playable(s, career, ladder, catalog));
-            var start = ladder.StartTier(Startable);
-            if (series.Tier != start) throw new PlayerError("A new driver starts in {series}.", ("series", string.Join(" or ", ladder.InTier(start, Startable).Where(s => s.Era == Era.Modern).Select(s => s.Name))));
+            var starts = StartSeries(career, ladder, catalog);
+            if (!starts.Any(s => s.Tier == series.Tier)) throw new PlayerError("A new driver starts in {series}.", ("series", string.Join(" or ", starts.Select(s => s.Name))));
         }
         career.Kind = CareerKind.FactorySeat;
         career.DriverId = driver.Id;

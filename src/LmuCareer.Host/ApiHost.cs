@@ -226,6 +226,9 @@ public sealed class ApiHost
         "browseRf2" => BrowseRf2(),
         "setRf2Root" => SetRf2Root(Str(args, "path")),
         "rf2Catalog" => CatalogView(_catalog.Only(Sim.Rf2)),
+        "factorySeatStarts" => FactorySeatRules.StartSeries(
+            new Career { Kind = CareerKind.FactorySeat, OwnedContent = Strings(args, "ownedPacks").ToList(), Rf2Content = Rf2Content() },
+            TierLadder.Default, _catalog).Select(s => new { s.Id, s.Name, s.Sim, s.CarClass, s.Championship, s.Discipline }),
         "setPrefs" => SetPrefs(args),
         "openLocales" => OpenLocales(),
         "setUpOverlay" => SetUpOverlay(),
@@ -562,18 +565,31 @@ public sealed class ApiHost
     /// <summary>LMU's catalog, with each track, layout and car marked as installed or not.</summary>
     private object CatalogView() => CatalogView(_catalog.Only(Sim.Lmu));
 
-    private object CatalogView(ContentCatalog catalog) => new
+    private object CatalogView(ContentCatalog catalog)
+    {
+        var rf2 = new HashSet<string>(Rf2Content() ?? [], StringComparer.OrdinalIgnoreCase);
+        // LMU installs every pack; rFactor 2 installs only what the player owns.
+        bool Installed(Sim sim, string folder) => sim != Sim.Rf2 || rf2.Contains(folder);
+        return CatalogView(catalog, Installed);
+    }
+
+    private object CatalogView(ContentCatalog catalog, Func<Sim, string, bool> Installed) => new
     {
         packs = catalog.Packs,
         tracks = catalog.Tracks.Select(t => new
         {
-            t.Folder, t.Name, t.Location, t.Country, t.LengthKm, t.Pack,
-            layouts = t.Layouts.Select(l => new { file = l.Key, name = l.Value, lmuName = t.LmuName(l.Key), installed = _install?.HasLayout(t.Folder, l.Key) ?? true }),
+            t.Folder, t.Name, t.Location, t.Country, t.LengthKm, t.Pack, t.Sim,
+            installed = Installed(t.Sim, t.Folder),
+            layouts = t.Layouts.Select(l => new
+            {
+                file = l.Key, name = l.Value, lmuName = t.LmuName(l.Key),
+                installed = t.Sim == Sim.Lmu ? _install?.HasLayout(t.Folder, l.Key) ?? true : Installed(t.Sim, t.Folder),
+            }),
         }),
         cars = catalog.Cars.Select(c => new
         {
-            c.Folder, c.Name, c.Class, c.Pack, c.CarTypes, c.Seasons,
-            installed = _install?.CarFolders.Contains(c.Folder, StringComparer.OrdinalIgnoreCase) ?? true,
+            c.Folder, c.Name, c.Class, c.Pack, c.CarTypes, c.Seasons, c.Sim,
+            installed = c.Sim == Sim.Lmu ? _install?.CarFolders.Contains(c.Folder, StringComparer.OrdinalIgnoreCase) ?? true : Installed(c.Sim, c.Folder),
         }),
         events = catalog.Events,
         sponsors = catalog.Sponsors,
@@ -656,7 +672,11 @@ public sealed class ApiHost
         var driver = args.TryGetProperty("kind", out var kind) && kind.GetString() == "factorySeat" ? StartFactorySeat(career, args, now) : null;
         if (driver is null && args.TryGetProperty("newGamePlus", out var ngp) && ngp.ValueKind == JsonValueKind.Object) StartNewGamePlus(career, ngp);
         // A class with too few teams to try out for keeps the team the player picked.
-        if (args.TryGetProperty("tryouts", out var tryouts) && tryouts.ValueKind == JsonValueKind.True) RookieTryouts.Plan(career, _catalog, _install);
+        if (args.TryGetProperty("tryouts", out var tryouts) && tryouts.ValueKind == JsonValueKind.True)
+        {
+            if (LmuLadder.IsOtherSim(carClass)) throw new PlayerError("Tryouts are held in LMU only for now.");
+            RookieTryouts.Plan(career, _catalog, _install);
+        }
 
         // The driver's file first: saving the career fills in its record.
         if (driver is not null) Drivers.Save(driver);

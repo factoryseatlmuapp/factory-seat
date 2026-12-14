@@ -1,6 +1,6 @@
 import { call, onEvent } from "../api.js";
 import { h, put, clear, setting, chip, trackSvg } from "../dom.js";
-import { state, setChrome, go, attempt, catalog, confirmDialog, showModal, closeModal, monthName, formatMinutes, hoursLabel, toast, trackMaps, setBackdropTrack, countryPicker } from "../app.js";
+import { state, setChrome, go, attempt, catalog, allCatalogs, confirmDialog, showModal, closeModal, monthName, formatMinutes, hoursLabel, toast, trackMaps, setBackdropTrack, countryPicker } from "../app.js";
 import { sound } from "../sound.js";
 import { hallCard } from "../newGamePlus.js";
 import { runTour, tourRunning } from "../tour.js";
@@ -81,7 +81,9 @@ const waitingOn = (m, earlyOffers = []) => (m.interview && m.interview.answer ==
 const saved = (phrase, english) => (phrase ? t(phrase) : english);
 
 export async function careerView(view, id, tab) {
-  const cat = await catalog();
+  // A Factory Seat career can race in more than one sim; only LMU has packs to tick.
+  const lmuCat = await catalog();
+  const cat = await allCatalogs();
   const tracks = new Map(cat.tracks.map((track) => [track.folder, track]));
   const events = new Map(cat.events.map((e) => [e.id, e]));
   let data = await call("getCareer", { id });
@@ -238,8 +240,10 @@ export async function careerView(view, id, tab) {
 
   // ---------- Your car, on every tab ----------
 
-  function carName(carType) {
-    return cat.cars.find((c) => c.carTypes.includes(carType))?.name ?? (carType || t("Your car"));
+  // Before the first race the sim's name for the car isn't known yet, but its folder is.
+  function carName(carType, folder = null) {
+    return cat.cars.find((c) => c.carTypes.includes(carType))?.name
+      ?? (carType || cat.cars.find((c) => folder && c.folder === folder)?.name || t("Your car"));
   }
 
   /** 1.5.1: a round's championship (WEC, ELMS or null) and whether any livery of the car counts there. */
@@ -285,7 +289,7 @@ export async function careerView(view, id, tab) {
       data.career.newGamePlus && !data.career.newGamePlus.endedAt ? h("span", { class: "ngp-chip" }, t("NG+")) : null,
       h("span", { class: "lmu-path" }, t("Your car")),
       chip(car.carClass),
-      h("span", { class: "car-name" }, carName(car.carType)),
+      h("span", { class: "car-name" }, carName(car.carType, car.folder)),
       car.carNumber ? h("span", { class: "car-number" }, `#${car.carNumber}`) : null,
       h("span", { class: "muted" }, car.customTeam
         ? t("{team} · any number", { team: car.teamName || t("Custom team") })
@@ -313,7 +317,7 @@ export async function careerView(view, id, tab) {
   function changeCar() {
     const car = season().car;
     const owned = (pack) => pack === null || pack === "base" || data.career.ownedContent.includes(pack);
-    const choices = cat.cars.filter((c) => c.class === car.carClass && c.installed && owned(c.pack));
+    const choices = cat.cars.filter((c) => c.class === car.carClass && c.installed && (c.sim === "Rf2" || owned(c.pack)));
 
     showModal([
       h("h2", {}, t("Change car")),
@@ -353,9 +357,11 @@ export async function careerView(view, id, tab) {
     const ticks = loadTicks(key);
     const floor = round.floor;
     const weather = round.weather;
-    const items = ["circuit", "layout", "car", "length", "fuel", "tyres", "start", "timeScale",
-      ...(weather ? ["weather"] : []),
-      ...(floor ? ["aiStrength", "aggression", ...(weather ? [] : ["weather"]), "damage", "failures", "rules"] : [])];
+    const rf2 = round.sim === "Rf2";
+    const items = rf2 ? ["circuit", ...(round.layoutFile ? ["layout"] : []), "car", "length", "rates"]
+      : ["circuit", "layout", "car", "length", "fuel", "tyres", "start", "timeScale",
+        ...(weather ? ["weather"] : []),
+        ...(floor ? ["aiStrength", "aggression", ...(weather ? [] : ["weather"]), "damage", "failures", "rules"] : [])];
     const counter = h("span", { class: "faint" });
     const count = () => {
       counter.textContent = t("{done} of {total} set", { done: items.filter((x) => ticks.has(x)).length, total: items.length });
@@ -363,7 +369,7 @@ export async function careerView(view, id, tab) {
     count();
     const tick = (item) => ({
       on: ticks.has(item),
-      title: t("Tick it off once it's set in LMU"),
+      title: rf2 ? t("Tick it off once it's set in rFactor 2") : t("Tick it off once it's set in LMU"),
       onToggle: (on) => { if (on) ticks.add(item); else ticks.delete(item); saveTicks(key, ticks); count(); },
     });
 
@@ -377,15 +383,15 @@ export async function careerView(view, id, tab) {
           h("div", { class: "hero-facts" },
             h("span", {}, round.trackCourse),
             track ? h("span", {}, `${number(track.lengthKm, 3)} km`) : null,
-            h("span", {}, t("Real race {hours}", { hours: hoursLabel(round.realDurationHours) })),
+            round.realDurationHours > 0 ? h("span", {}, t("Real race {hours}", { hours: hoursLabel(round.realDurationHours) })) : null,
             round.pointsWeight !== 1 && !round.guest ? h("span", {}, t("Points x{n}", { n: number(round.pointsWeight) })) : null)),
         map ? h("div", { class: "spacer" }) : null,
         map ? h("figure", { class: "hero-map" }, trackSvg(map), h("figcaption", {}, maps.attribution)) : null),
       inboxStrip(),
-      round.guest ? guestNotice(round) : firstRace(isArmed),
+      round.guest ? guestNotice(round) : firstRace(isArmed, rf2),
       raceAhead(isArmed),
       h("div", { class: "grid-2", style: { gridTemplateColumns: "1.25fr 1fr", alignItems: "start" } },
-        h("div", {},
+        rf2 ? rf2Setup(round, track, car, tick, counter) : h("div", {},
           h("div", { class: "row", style: { alignItems: "baseline", marginBottom: "14px" } },
             h("div", { class: "section-title", style: { margin: 0 } }, t("Set up in LMU")), h("div", { class: "spacer" }), counter),
           h("div", { class: "lmu-path" }, lmu("Circuit")),
@@ -410,16 +416,38 @@ export async function careerView(view, id, tab) {
         h("div", {},
           h("div", { class: "section-title" }, t("Race weekend")),
           weekendPanel(round, isArmed),
-          h("div", { class: "row", style: { alignItems: "baseline", marginTop: "24px", marginBottom: "12px" } },
+          // The pit plan is worked out from LMU's fuel and tyre settings; in rFactor 2 the strategy is the player's.
+          rf2 ? null : h("div", { class: "row", style: { alignItems: "baseline", marginTop: "24px", marginBottom: "12px" } },
             h("div", { class: "section-title", style: { margin: 0 } }, state.features?.aiDriverSwaps ? t("Stint plan") : t("Pit plan")),
             h("div", { class: "spacer" }),
             isArmed || round.test ? null
               : h("button", { class: "btn ghost small", onclick: () => changeLength(round) }, t("More or fewer stops"))),
-          state.features?.aiDriverSwaps ? stintPlan(round) : pitPlan(round),
+          rf2 ? null : state.features?.aiDriverSwaps ? stintPlan(round) : pitPlan(round),
           floor ? null : pacePanel(),
           sponsorPanel(),
           guestPanel(),
           testPanel())));
+  }
+
+  /** 2.0: an rFactor 2 round, set up in its single-player race weekend. */
+  function rf2Setup(round, track, car, tick, counter) {
+    return h("div", {},
+      h("div", { class: "row", style: { alignItems: "baseline", marginBottom: "14px" } },
+        h("div", { class: "section-title", style: { margin: 0 } }, t("Set up in rFactor 2")), h("div", { class: "spacer" }), counter),
+      h("div", { class: "lmu-path" }, t("Track")),
+      h("div", { class: "rows", style: { marginBottom: "16px" } },
+        setting(t("Track"), track?.name ?? round.trackCourse, { big: true, tick: tick("circuit") }),
+        round.layoutFile ? setting(t("Layout"), layoutName(round), { big: true, tick: tick("layout") }) : null),
+      h("div", { class: "lmu-path" }, t("Vehicle")),
+      h("div", { class: "rows", style: { marginBottom: "16px" } }, carRow(car, tick("car"), round)),
+      h("div", { class: "lmu-path" }, t("Race settings")),
+      h("div", { class: "rows" },
+        setting(t("Practice"), t("Optional"), { hint: t("Run as much or as little as you like. After you start the weekend, your engineer reads it for pace."), untickable: true }),
+        setting(t("Qualifying"), t("Optional"), { hint: t("Skip it and you start from the back of the grid."), untickable: true }),
+        round.raceLaps
+          ? setting(t("Race length"), tn(round.raceLaps, "{n} lap", "{n} laps"), { big: true, hint: t("Set the race to laps, not time."), tick: tick("length") })
+          : setting(t("Race length"), formatMinutes(round.raceMinutes), { big: true, hint: t("Set the race to time, not laps."), tick: tick("length") }),
+        setting(t("Fuel use and tyre wear"), t("Normal"), { big: true, hint: t("Leave both at 1x: real fuel use, real wear."), tick: tick("rates") })));
   }
 
   /** Rounds of this season counted below the New Game+ floor. */
@@ -633,7 +661,7 @@ export async function careerView(view, id, tab) {
   }
 
   /** Until a career's first race counts: the app plans the race, the player sets it up and drives it in LMU. */
-  function firstRace(isArmed) {
+  function firstRace(isArmed, rf2 = false) {
     const key = `intro:${id}`;
     const hidden = (() => { try { return localStorage.getItem(key) === "hidden"; } catch { return false; } })();
     if (hidden || !canChangeCar()) return null;
@@ -649,8 +677,12 @@ export async function careerView(view, id, tab) {
       h("div", { class: "grid-3" },
         [
           [isArmed ? "✓" : 1, t("Start the race weekend"), t("Press {button} on the right. Only races that finish after that count.", { button: t("Start race weekend") })],
-          [2, t("Set it up in LMU yourself"), t("Factory Seat doesn't change the game. In LMU's {mode}, pick the circuit, car and settings listed below, and tick each one off.", { mode: lmu("Race Weekend") })],
-          [3, t("Race, and leave this app open"), t("When the race ends, the result pops up here. Long race? Save it in LMU and finish it another day.")],
+          rf2
+            ? [2, t("Set it up in rFactor 2 yourself"), t("Factory Seat doesn't change the game. In rFactor 2's single-player race weekend, pick the track, car and settings listed below, and tick each one off.")]
+            : [2, t("Set it up in LMU yourself"), t("Factory Seat doesn't change the game. In LMU's {mode}, pick the circuit, car and settings listed below, and tick each one off.", { mode: lmu("Race Weekend") })],
+          rf2
+            ? [3, t("Race, and leave this app open"), t("When the race ends, the result pops up here.")]
+            : [3, t("Race, and leave this app open"), t("When the race ends, the result pops up here. Long race? Save it in LMU and finish it another day.")],
         ].map(([n, title, text]) => h("div", { class: "checklist-step" },
           h("div", { class: "n" }, n), h("div", {}, h("b", {}, title), h("div", { class: "muted" }, text))))));
     return card;
@@ -658,7 +690,7 @@ export async function careerView(view, id, tab) {
 
   function carRow(car, tick, round) {
     const numbers = season().contract?.numbers ?? [];
-    const name = data.carName || car.carType || t("Your car");
+    const name = data.carName || carName(car.carType, car.folder);
     if (car.customTeam) {
       return setting(name, t("Custom team"), { big: true, tick,
         hint: withSeason(t("Your {team} car, any number you like (last raced as #{n}).", { team: car.teamName || t("custom team"), n: car.carNumber }), car, round) });
@@ -858,7 +890,9 @@ export async function careerView(view, id, tab) {
 
     if (!isArmed) {
       put(panel,
-        h("div", { class: "muted" }, t("Start the weekend here first, then set it up in LMU. Only races after this point count, so a test drive or an online race never does.")),
+        h("div", { class: "muted" }, round.sim === "Rf2"
+          ? t("Start the weekend here first, then set it up in rFactor 2. Only races after this point count, so a test drive or an online race never does.")
+          : t("Start the weekend here first, then set it up in LMU. Only races after this point count, so a test drive or an online race never does.")),
         h("div", { class: "row" },
           h("button", { class: "btn", "data-sound": "confirm", onclick: arm }, t("Start race weekend")),
           h("div", { class: "spacer" }),
@@ -872,7 +906,9 @@ export async function careerView(view, id, tab) {
       h("div", { class: "notice info" }, h("b", {}, t("Weekend started")),
         h("div", {}, round.test
           ? t("Started {date}. Run your laps in practice in LMU and leave this app open: it reads them when the session ends.", { date: dateTime(round.armedAt) })
-          : t("Started {date}. Go race in LMU and leave this app open in the background: it watches for your results and pops up when the race ends.", { date: dateTime(round.armedAt) }))),
+          : round.sim === "Rf2"
+            ? t("Started {date}. Go race in rFactor 2 and leave this app open in the background: it watches for your results and pops up when the race ends.", { date: dateTime(round.armedAt) })
+            : t("Started {date}. Go race in LMU and leave this app open in the background: it watches for your results and pops up when the race ends.", { date: dateTime(round.armedAt) }))),
       h("div", { class: "row" },
         h("button", { class: "btn ghost", onclick: () => check(results) }, t("Check now")),
         h("div", { class: "spacer" }),
@@ -1056,7 +1092,7 @@ export async function careerView(view, id, tab) {
   }
 
   async function weekendStarted() {
-    toast(t("Race weekend started. Set it up in LMU and go racing."));
+    toast(nextRound()?.sim === "Rf2" ? t("Race weekend started. Set it up in rFactor 2 and go racing.") : t("Race weekend started. Set it up in LMU and go racing."));
     show("briefing");
     // Raced first, started the weekend after: offer that race straight away.
     const evaluation = await attempt(call("checkRound", { id }));
@@ -1235,7 +1271,9 @@ export async function careerView(view, id, tab) {
           break;
         }
         put(results, h("div", { class: "notice" }, h("b", {}, t("No race yet")),
-          h("div", {}, t("Nothing written since the weekend started matches this round. LMU writes the results file when the session ends.")),
+          h("div", {}, armed()?.sim === "Rf2"
+            ? t("Nothing written since the weekend started matches this round. rFactor 2 writes the results file when the session ends.")
+            : t("Nothing written since the weekend started matches this round. LMU writes the results file when the session ends.")),
           evaluation.racedBeforeStart
             ? h("div", { class: "row" },
                 h("span", { class: "muted" }, t("There's a race from just before the weekend started.")),
@@ -1702,7 +1740,7 @@ export async function careerView(view, id, tab) {
   function editContent() {
     let owned = [...data.career.ownedContent];
     const body = h("div");
-    const render = () => put(clear(body), packChecklist(cat, owned, (next) => { owned = next; render(); }));
+    const render = () => put(clear(body), packChecklist(lmuCat, owned, (next) => { owned = next; render(); }));
     render();
     showModal([
       h("h2", {}, t("Your content")),

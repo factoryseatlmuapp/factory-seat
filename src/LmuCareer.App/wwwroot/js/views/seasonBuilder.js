@@ -9,6 +9,10 @@ import { t, tn, lmu, mark, number } from "../i18n.js";
 // season after it.
 
 export const RACE_LENGTHS = [5, 10, 15, 20, 30, 45, 60, 72, 90, 120, 144, 180, 240, 360, 480, 600, 720, 1440];
+
+/** The next race length up or down from any length, one an event set itself (rFactor 2's 25 minutes) included. */
+export const stepLength = (minutes, d) =>
+  d > 0 ? RACE_LENGTHS.find((x) => x > minutes) : RACE_LENGTHS.findLast((x) => x < minutes);
 const SHORT_SEASON = 6;
 
 /**
@@ -21,7 +25,12 @@ export async function seasonBuilder(view, options) {
   const events = new Map(cat.events.map((e) => [e.id, e]));
   const tracks = new Map(cat.tracks.map((track) => [track.folder, track]));
   const owns = (pack) => pack === null || pack === "base" || ownedPacks.includes(pack);
-  const trackOwned = (folder) => owns(tracks.get(folder)?.pack ?? "base");
+  // rFactor 2 installs only the tracks the player owns.
+  const trackOwned = (folder) => {
+    const track = tracks.get(folder);
+    return track?.sim === "Rf2" ? track.installed : owns(track?.pack ?? "base");
+  };
+  const rf2 = championship?.startsWith("rf2-") ?? false;
   const layoutName = (folder, file) => tracks.get(folder)?.layouts.find((l) => l.file === file)?.name ?? file;
 
   // LMP2 races the ELMS plus Le Mans, or (as until 2023) the full WEC.
@@ -52,19 +61,26 @@ export async function seasonBuilder(view, options) {
 
     draft.rounds.forEach((entry, index) => {
       const r = entry.round;
-      const lengthIndex = RACE_LENGTHS.indexOf(r.raceMinutes);
+      const lengthStepper = () => stepper(formatMinutes(r.raceMinutes), (d) => setLength(entry, stepLength(r.raceMinutes, d)),
+        { canDown: stepLength(r.raceMinutes, -1) !== undefined, canUp: stepLength(r.raceMinutes, 1) !== undefined });
+      // Old events from rFactor 2 have no layout files, and its sprint races no real-world length to show.
+      const meta = r.layoutFile && r.realDurationHours > 0
+        ? t("{trackCourse} · {layout} · real race {hours}", { trackCourse: r.trackCourse, layout: layoutName(r.trackFolder, r.layoutFile), hours: hoursLabel(r.realDurationHours) })
+        : [r.trackCourse, r.layoutFile ? layoutName(r.trackFolder, r.layoutFile) : null].filter(Boolean).join(" · ");
       const owned = trackOwned(r.trackFolder);
       const row = h("div", { class: "round-row", draggable: "true" },
         h("div", { class: "round-num" }, index + 1),
         h("div", { class: "round-month" }, monthName(monthOf(entry))),
         h("div", {},
-          h("div", { class: "round-name" }, r.eventName, " ", !owned ? h("span", { class: "chip warn", title: t("You haven't ticked the pack for this track") }, t("NOT OWNED")) : null),
+          h("div", { class: "round-name" }, r.eventName, " ", !owned ? h("span", { class: "chip warn", title: r.sim === "Rf2" ? t("This track isn't installed in rFactor 2") : t("You haven't ticked the pack for this track") }, t("NOT OWNED")) : null),
           h("div", { class: "round-meta" },
-            t("{trackCourse} · {layout} · real race {hours}", { trackCourse: r.trackCourse, layout: layoutName(r.trackFolder, r.layoutFile), hours: hoursLabel(r.realDurationHours) }),
+            meta,
             r.pointsWeight !== 1 ? t(" · points x{n}", { n: number(r.pointsWeight) }) : "")),
-        h("div", { class: "round-settings" },
-          stepper(formatMinutes(r.raceMinutes), (d) => setLength(entry, RACE_LENGTHS[lengthIndex + d]),
-            { canDown: lengthIndex > 0, canUp: lengthIndex < RACE_LENGTHS.length - 1 }),
+        // Another sim's race is run at real time and real fuel: only its length is the player's.
+        r.sim && r.sim !== "Lmu" ? h("div", { class: "round-settings" },
+          r.raceLaps ? h("b", {}, tn(r.raceLaps, "{n} lap", "{n} laps")) : lengthStepper())
+        : h("div", { class: "round-settings" },
+          lengthStepper(),
           h("span", {}, t("Time"), " ", h("b", {}, r.timeScale > 1 ? `X${r.timeScale}` : lmu("Normal"))),
           h("span", {}, t("Fuel"), " ", h("b", {}, r.fuelMultiplier > 1 ? `x${r.fuelMultiplier}` : lmu("Real"))),
           h("span", {}, t("Stints"), " ", h("b", {}, r.stints))),
@@ -95,7 +111,9 @@ export async function seasonBuilder(view, options) {
           : tn(draft.rounds.length, "{n} round · {time} of racing", "{n} rounds · {time} of racing", { time })),
       draft.rounds.length < SHORT_SEASON && draft.rounds.length > 0
         ? h("div", { class: "notice" }, h("b", {}, t("Short season")),
-          h("div", {}, t("Only the rounds your packs cover made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less towards your reputation.")))
+          h("div", {}, rf2
+            ? t("Only the tracks you have installed in rFactor 2 made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less towards your reputation.")
+            : t("Only the rounds your packs cover made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less towards your reputation.")))
         : null);
   }
 
@@ -144,9 +162,11 @@ export async function seasonBuilder(view, options) {
     shuffling = true;
     try {
       const keep = draft.rounds.filter((entry) => entry.round.realDurationHours >= 24);
+      // A season races in one sim: an rF2 class only on rF2 tracks, LMU's only on LMU's.
+      const sim = rf2 ? "Rf2" : "Lmu";
       const count = Math.max(draft.rounds.length || SHORT_SEASON, keep.length);
       const taken = new Set(keep.map((entry) => entry.round.trackFolder));
-      const pool = cat.events.filter((e) => trackOwned(e.folder) && !taken.has(e.folder));
+      const pool = cat.events.filter((e) => (e.sim ?? "Lmu") === sim && trackOwned(e.folder) && !taken.has(e.folder));
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -172,7 +192,11 @@ export async function seasonBuilder(view, options) {
   // ---------- Event library ----------
 
   function addEvent() {
-    const groups = [
+    const rf2Series = [...new Set(cat.events.map((e) => e.series))].filter((s) => s !== championship && s !== `${championship}-base`);
+    const groups = rf2 ? [
+      { title: mark("This series' calendar"), series: [championship, `${championship}-base`] },
+      { title: mark("More events"), series: rf2Series },
+    ] : [
       { title: mark("World endurance season"), series: ["world", "world-base"] },
       { title: mark("European season"), series: ["european", "european-base"] },
       { title: mark("Classic guest events"), series: ["guest"] },
@@ -219,6 +243,11 @@ export async function seasonBuilder(view, options) {
   }
 
   function warnNotOwned(track) {
+    if (track?.sim === "Rf2") {
+      return confirmDialog(t("This track isn't installed"),
+        t("{track} isn't in your rFactor 2 install. Subscribe to it on the Steam Workshop or buy it first, or you won't be able to run this round, and your career can't move past it.", { track: track.name }),
+        { confirm: t("Add it anyway") });
+    }
     const pack = cat.packs.find((p) => p.id === track?.pack)?.name ?? t("a DLC pack");
     return confirmDialog(t("You haven't ticked this pack"),
       t("{track} comes with {pack}. If you don't own it, you won't be able to run this round, and your career can't move past it.", { track: track?.name, pack }),
