@@ -58,7 +58,8 @@ export async function newCareerView(view) {
 
   const draft = {
     // lmu (an LMU career) or factorySeat (2.0: a driver who climbs the tier ladder).
-    kind: "lmu",
+    // No default: the two careers are different games, so the player picks one.
+    kind: null,
     // Factory Seat: how soon the next tier's teams call, and an LMU career whose driver carries over.
     pace: "ProperCareer",
     carryFrom: null,
@@ -102,7 +103,8 @@ export async function newCareerView(view) {
 
   const factorySeat = () => draft.kind === "factorySeat";
   // Only an LMU career has a path to pick: Factory Seat's road is the tier ladder.
-  const tabs = () => ALL_TABS.filter((x) => x.id !== "path" || (draft.mode === "career" && !factorySeat()));
+  const tabs = () => !draft.kind ? ALL_TABS.filter((x) => x.id === "driver")
+    : ALL_TABS.filter((x) => x.id !== "path" || (draft.mode === "career" && !factorySeat()));
   // A new Factory Seat driver starts in a Junior series, in RaceRoom (free) or rFactor 2. Without
   // either, the bottom of the ladder LMU can race: the ELMS, in GT3 or LMP3. A carried-over driver
   // can start where they left off.
@@ -172,6 +174,7 @@ export async function newCareerView(view) {
           h("div", { class: "hero-facts" }, t("You start as a Silver-rated rookie. Results earn you better seats.")))),
       h("div", { class: "card stack", style: { maxWidth: "720px" } },
         kindField(),
+        !draft.kind ? null : [
         h("div", { class: "field" }, h("label", {}, t("Career name")), name),
         h("div", { class: "field" }, h("label", {}, factorySeat() ? t("Your driver name in the sims") : t("Your driver name in LMU")), driverName,
           h("small", { class: "faint" }, t("Optional. Shown in the standings; races are matched by your car, not your name."))),
@@ -200,9 +203,9 @@ export async function newCareerView(view) {
         // Nationality only picks local sponsors, which a championship-only career doesn't have.
         draft.mode === "championship" ? null : h("div", { class: "field" }, h("label", {}, t("Nationality")),
           countryPicker(draft.nationality, (code) => { draft.nationality = code; }),
-          h("small", { class: "faint" }, t("Local sponsors come from your home country. You can change it later on the Career tab.")))),
-      footer(next("content")));
-    name.focus();
+          h("small", { class: "faint" }, t("Local sponsors come from your home country. You can change it later on the Career tab.")))]),
+      draft.kind ? footer(next("content")) : null);
+    if (draft.kind) name.focus();
   }
 
   /** New Game+: the floor, the head starts the Hall of Fame has unlocked, and the career it follows. */
