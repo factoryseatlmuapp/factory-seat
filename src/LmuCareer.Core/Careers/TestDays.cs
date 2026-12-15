@@ -241,7 +241,7 @@ public static class TestDays
         }
 
         var settled = test.Tryout ? RookieTryouts.Settle(career, now, deliver: false) : null;
-        var gap = ("gap", (object?)Math.Abs(result.Gap).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture));
+        var gap = ("gap", (object?)Math.Abs(result.Gap).ToString("0.0##", System.Globalization.CultureInfo.InvariantCulture));
         Inbox.Deliver(career, new InboxMessage
         {
             Id = InboxMessage.IdFor(season.Number, round.Number, MessageKind.TeamPrincipal),
