@@ -177,8 +177,9 @@ public static class FactorySeatRules
             var smallest = seats.Where(x => x.Team.Tier == seats.Max(s => s.Team.Tier)).ToList();
             var (team, car) = review.TargetMet ? seats[0] : smallest[random.Next(smallest.Count)];
             var reason = review.TargetMet
-                ? Phrase.Of("{series} wants a driver with your results", ("series", series.Name))
-                : Phrase.Of("{series} has a seat open", ("series", series.Name));
+                // The card reads "They noticed {reason}."
+                ? Phrase.Of("your results, and want you in {series}", ("series", series.Name))
+                : Phrase.Of("you're free, and have a {series} seat open", ("series", series.Name));
             var offer = new TeamOffer
             {
                 Id = $"s{season.Number}-side{added + 1}",
@@ -305,14 +306,14 @@ public static class FactorySeatRules
                 .Where(x => x.Car is not null)
                 .OrderBy(x => x.Team.Tier)
                 .FirstOrDefault();
-            reason = Phrase.Of("{name} wants its GT factory driver in its Hypercar", ("name", brandName));
+            reason = Phrase.Of("you're a {name} GT factory driver, ready for its Hypercar", ("name", brandName));
         }
         else
         {
             if (review.TargetMet && random.Next(3) != 0) return;
             team = ImsaGt.ProTeam(brand) is { } pro ? catalog.Team(pro, LmuLadder.Gt3) : null;
             car = team?.Cars.Select(catalog.Car).OfType<CarInfo>().FirstOrDefault(c => c.Brand == brand && Progression.CanOffer(c, career, install));
-            reason = Phrase.Of("{name} wants you in its factory GT team", ("name", brandName));
+            reason = Phrase.Of("you're a {name} factory driver, and want you in its factory GT team", ("name", brandName));
         }
         if (team is null || car is null || MidSeason.MovedOn(career, team)) return;
         if (offers.Any(o => o.TeamName.Equals(team.Name, StringComparison.OrdinalIgnoreCase) && o.CarClass == team.Class)) return;
