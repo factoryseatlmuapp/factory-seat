@@ -167,9 +167,12 @@ public static class FactorySeatRules
                 .OrderBy(x => x.Team.Tier).ThenBy(_ => random.Next())
                 .ToList();
             if (seats.Count == 0) continue;
-            // A strong season gets the better teams' attention.
-            var (team, car) = review.TargetMet ? seats[0] : seats[random.Next(seats.Count)];
-            var reason = Phrase.Of("{series} wants a driver with your results", ("series", series.Name));
+            // A strong season gets the better teams' attention; a missed target only the smallest teams'.
+            var smallest = seats.Where(x => x.Team.Tier == seats.Max(s => s.Team.Tier)).ToList();
+            var (team, car) = review.TargetMet ? seats[0] : smallest[random.Next(smallest.Count)];
+            var reason = review.TargetMet
+                ? Phrase.Of("{series} wants a driver with your results", ("series", series.Name))
+                : Phrase.Of("{series} has a seat open", ("series", series.Name));
             var offer = new TeamOffer
             {
                 Id = $"s{season.Number}-side{added + 1}",

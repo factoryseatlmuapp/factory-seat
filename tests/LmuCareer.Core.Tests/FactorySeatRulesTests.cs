@@ -262,4 +262,23 @@ public class FactorySeatRulesTests
         Assert.NotEmpty(promotions);
         Assert.DoesNotContain(promotions, o => gone.Any(t => t.Name == o.TeamName));
     }
+
+    [Fact]
+    public void A_missed_season_hears_from_the_other_series_smallest_teams_only()
+    {
+        for (var seed = 0; seed < 20; seed++)
+        {
+            var career = Finished("USF Pro 2000", 0, 15, "rf2-rti-long-beach");
+            career.Rf2Content = [.. Catalog.Tracks.Where(t => t.Sim == Sim.Rf2).Select(t => t.Folder), .. Catalog.Cars.Where(c => c.Sim == Sim.Rf2).Select(c => c.Folder)];
+            career.CurrentSeason.Car = new CareerCar("Tatuus PM-18", "USF Pro 2000", "7", "Exclusive Autosport") { Folder = "Tatuus_PM-18_2018" };
+            Progression.EndSeason(career, Catalog, install: null, seed: seed, pace: Pace.ProperCareer);
+            Assert.False(career.CurrentSeason.Review!.TargetMet);
+            foreach (var side in career.Offers.Where(o => o.Id.Contains("-side")))
+            {
+                var smallest = RealLineups.Teams(Catalog, career).Where(t => t.Class == side.CarClass).Max(t => t.Tier);
+                Assert.Equal(smallest, side.Tier);
+                Assert.DoesNotContain("your results", side.Reason);
+            }
+        }
+    }
 }
