@@ -1,7 +1,7 @@
 import { call, onEvent } from "./api.js";
 import { h, put, clear, trackSvg, countrySelect } from "./dom.js";
 import { configureSound, sound } from "./sound.js";
-import { applyTheme } from "./theme.js";
+import { applyTheme, setSim } from "./theme.js";
 import { setGarage, setSweep, setGarageLook } from "./garage.js";
 import { setLocale, t, number, countryName } from "./i18n.js";
 import { setupView } from "./views/setup.js";
@@ -193,7 +193,7 @@ async function route({ redraw = false } = {}) {
   if (screen !== "career") call("watchCareer", { id: "" }).catch(() => {});
   // The garage perk's look belongs to the career's own screens (which put it back on or off as they
   // load); signing the next season's deal is a new team, so it goes plain there too.
-  if (screen !== "career") setGarage(null);
+  if (screen !== "career") { setGarage(null); setSim(null); }
 
   try {
     switch (screen) {

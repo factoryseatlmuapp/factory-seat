@@ -90,5 +90,6 @@ export function countrySelect(value, onChange, { countries, nameOf, none }) {
 
 export function chip(carClass) {
   const names = { Hyper: "HY", LMP2: "P2", LMP3: "P3", GT3: "GT3", GTE: "GTE" };
-  return h("span", { class: `chip ${carClass}` }, names[carClass] ?? carClass);
+  // Other sims' series ("M2 Cup") have no class colour of their own: a neutral tag, readable in both themes.
+  return h("span", { class: `chip ${names[carClass] ? carClass : "series"}` }, names[carClass] ?? carClass);
 }

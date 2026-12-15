@@ -13,6 +13,7 @@ import { careerGuide } from "./guide.js";
 import { achievementList, achievementCount, achievementTile, popUnlocks } from "../achievements.js";
 import { openRecapCard } from "../recapCard.js";
 import { setGarage } from "../garage.js";
+import { setSim } from "../theme.js";
 import { t, tn, lmu, mark, number, dateTime, capitalize, midSentence, countryName, currentLanguage } from "../i18n.js";
 import { WEATHER_MODES, isWet, weatherSlots } from "../weather.js";
 import { LINEUPS } from "../lineups.js";
@@ -111,7 +112,7 @@ export async function careerView(view, id, tab) {
   const simTag = (carClass) => data.career.kind === "FactorySeat" && SIM_NAMES[simOf(carClass)]
     ? h("span", { class: "offer-kind" }, SIM_NAMES[simOf(carClass)]) : null;
 
-  const chrome = () => setChrome({
+  const chrome = () => (setSim(data.seasonSim), setChrome({
     crumb: data.career.name,
     back: "#/careers",
     tabs: TABS.map((x) => x.id === "briefing" && !nextRound()
@@ -119,7 +120,7 @@ export async function careerView(view, id, tab) {
       : { ...x, label: t(x.label), dot: x.id === "briefing" && !!armed() && !data.career.retiredAt, count: x.id === "inbox" ? data.unread : 0 }),
     active: tab,
     onTab: show,
-  });
+  }));
   chrome();
 
   const points = (entry) => entry.racePoints + entry.polePoints;

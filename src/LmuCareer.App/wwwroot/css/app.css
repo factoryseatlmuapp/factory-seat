@@ -94,7 +94,7 @@ input, textarea { user-select: text; }
 .stripe { position: absolute; }
 .stripe-top { top: 0; left: 0; width: 210px; height: 210px;
   background:
-    linear-gradient(135deg, var(--accent) 0 31%, transparent 31% 36%, rgba(227, 25, 47, 0.55) 36% 47%, transparent 47%); }
+    linear-gradient(135deg, var(--accent) 0 31%, transparent 31% 36%, var(--accent-2, rgba(227, 25, 47, 0.55)) 36% 47%, transparent 47%); }
 .stripe-bottom { right: 0; bottom: 0; width: 170px; height: 170px;
   background: linear-gradient(135deg, transparent 0 60%, var(--stripe-slash) 60% 64%, transparent 64% 72%,
     var(--stripe-slash) 72% 73%, transparent 73% 80%, var(--stripe-slash) 80% 81%, transparent 81%); opacity: 0.85; }
@@ -207,6 +207,7 @@ h1, h2, h3 { font-family: "Barlow Condensed", var(--cjk); text-transform: upperc
   color: #fff; letter-spacing: 0.03em; }
 .chip.Hyper { background: var(--hy); } .chip.LMP2 { background: var(--p2); }
 .chip.LMP3 { background: var(--p3); } .chip.GT3 { background: var(--gt3); } .chip.GTE { background: var(--gte); }
+.chip.series { background: #5d6472; }
 .chip.pack { background: transparent; color: var(--text-dim); border: 1px solid var(--border-soft); font-weight: 600; }
 .chip.warn { background: var(--warn); }
 .chip.champion { background: #c9a227; color: #14110a; }
@@ -571,6 +572,88 @@ select.input { padding: 6px 8px; }
 .trophy-record.empty b { color: #59627a; }
 .trophy-focus h2 { font: 700 30px/1.1 "Barlow Condensed", var(--cjk); text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
 .trophy-focus p { margin: 2px 0 0; color: #a0a8b9; font-size: 13px; }
+
+/* ---------- Other sims' colors (2.0) ----------
+   A season raced in rFactor 2 or RaceRoom wears that sim's menu colors, taken from the games' own UI
+   styles, so the app feels like part of the sim you're about to drive. LMU keeps the navy and red.
+   The Preferred garage look below still wins: it's a perk the player earned. */
+
+/* rFactor 2: neutral greys, its orange-red, white text. */
+:root[data-sim="rf2"] {
+  --bg: #141414;
+  --glow-red: rgba(255, 44, 0, 0.30);
+  --glow-blue: rgba(204, 204, 204, 0.07);
+  --panel: rgba(30, 30, 30, 0.78);
+  --panel-solid: #262626;
+  --panel-hover: rgba(51, 51, 51, 0.88);
+  --border-soft: rgba(204, 204, 204, 0.14);
+  --text: #ffffff;
+  --text-dim: #b5b8ba;
+  --text-faint: #7c7f82;
+  --accent: #ff2c00;
+  --accent-2: rgba(214, 15, 0, 0.6);
+  --accent-soft: rgba(255, 44, 0, 0.16);
+  --topbar: rgba(51, 51, 51, 0.85);
+}
+:root[data-sim="rf2"][data-theme="light"] {
+  --bg: #ececec;
+  --glow-red: rgba(255, 44, 0, 0.12);
+  --glow-blue: rgba(61, 61, 61, 0.06);
+  --panel: rgba(255, 255, 255, 0.86);
+  --panel-solid: #ffffff;
+  --panel-hover: rgba(255, 255, 255, 0.98);
+  --border-soft: rgba(51, 51, 51, 0.12);
+  --text: #1a1a1a;
+  --text-dim: #4c4c4c;
+  --text-faint: #808080;
+  --accent: #e02700;
+  --accent-soft: rgba(224, 39, 0, 0.10);
+  --topbar: rgba(255, 255, 255, 0.85);
+}
+
+/* RaceRoom: black and neutral greys under a white studio light from above, RaceRoom red. */
+:root[data-sim="raceroom"] {
+  --bg: #000000;
+  --glow-red: rgba(175, 30, 30, 0.34);
+  --glow-blue: rgba(255, 255, 255, 0.05);
+  --panel: rgba(17, 17, 17, 0.80);
+  --panel-solid: #111111;
+  --panel-hover: rgba(34, 34, 34, 0.90);
+  --border-soft: rgba(201, 209, 217, 0.13);
+  --text: #ffffff;
+  --text-dim: #aaaaaa;
+  --text-faint: #808080;
+  --accent: #db1b2d;
+  --accent-2: rgba(175, 30, 30, 0.6);
+  --accent-soft: rgba(219, 27, 45, 0.16);
+  --topbar: rgba(17, 17, 17, 0.85);
+}
+:root[data-sim="raceroom"][data-theme="light"] {
+  --bg: #e3e4e8;
+  --glow-red: rgba(219, 27, 45, 0.12);
+  --glow-blue: rgba(23, 24, 28, 0.05);
+  --panel: rgba(255, 255, 255, 0.86);
+  --panel-solid: #ffffff;
+  --panel-hover: rgba(255, 255, 255, 0.98);
+  --border-soft: rgba(23, 24, 28, 0.11);
+  --text: #17181c;
+  --text-dim: #4d4d4d;
+  --text-faint: #808080;
+  --accent: #c4162a;
+  --accent-soft: rgba(196, 22, 42, 0.10);
+  --topbar: rgba(255, 255, 255, 0.85);
+}
+:root[data-sim="raceroom"] .backdrop {
+  background:
+    radial-gradient(ellipse 55% 90% at 50% 0%, rgba(255, 255, 255, 0.13), transparent 100%),
+    radial-gradient(ellipse 40% 22% at 50% 80%, rgba(255, 255, 255, 0.06), transparent 100%),
+    radial-gradient(ellipse 55% 70% at 78% 18%, var(--glow-red), transparent 70%),
+    var(--bg); }
+:root[data-sim="raceroom"][data-theme="light"] .backdrop {
+  background:
+    radial-gradient(ellipse 55% 90% at 50% 0%, rgba(255, 255, 255, 0.7), transparent 100%),
+    radial-gradient(ellipse 55% 70% at 78% 18%, var(--glow-red), transparent 70%),
+    var(--bg); }
 
 /* ---------- Preferred garage space (1.5 perk) ----------
    While the contract holds the perk, the career's screens wear the premium look: forged carbon, brushed
