@@ -29,11 +29,12 @@ export async function careersView(view) {
         h("div", { class: "section-title" }, t("New career")),
         h("div", { class: "card clickable new-card", onclick: () => go("#/new") },
           h("div", { class: "row", style: { marginBottom: "auto", justifyContent: "flex-end" } },
-            chip("GT3"), chip("LMP3"), chip("LMP2"), chip("Hyper"), chip("GTE")),
+            // 2.0: careers run across three sims, not just LMU's classes.
+            ["Le Mans Ultimate", "rFactor 2", "RaceRoom"].map((sim) => h("span", { class: "offer-kind" }, sim))),
           h("div", { class: "card-title" }, t("Start a career")),
           h("div", { class: "muted" }, hall.entries.length
-            ? t("From LMGT3 rookie to a factory Hypercar seat, one season at a time. New Game+ is open: pick it on the first step.")
-            : t("From LMGT3 rookie to a factory Hypercar seat, one season at a time."))),
+            ? t("From a junior seat to the top of the ladder, one season at a time. New Game+ is open: pick it on the first step.")
+            : t("From a junior seat to the top of the ladder, one season at a time."))),
         hall.entries.length ? [
           h("div", { class: "section-title", style: { marginTop: "24px" } }, t("Hall of Fame")),
           h("div", { class: "stack" }, [...hall.entries].sort((a, b) => b.retiredAt.localeCompare(a.retiredAt)).map(hallCard))] : null)));
