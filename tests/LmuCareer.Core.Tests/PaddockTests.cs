@@ -281,6 +281,26 @@ public class PaddockTests
         Assert.Matches(@"^Dan Harper is ahead now, by [\d.]+ points with 1 round to go\. What happens now\?$", Asked(career));
     }
 
+    private static (string Humble, string Confident) Answers(Career career)
+    {
+        var options = Last(career, MessageKind.Interview)!.Interview!.Options;
+        return (options.Single(o => o.Tone == InterviewTone.Humble).Line.ToString(),
+            options.Single(o => o.Tone == InterviewTone.Confident).Line.ToString());
+    }
+
+    [Fact]
+    public void The_answers_answer_the_question_asked()
+    {
+        var bounce = Run([1, 1, 1, 1], new Race(1), new Race(4, Status: "DNF"), new Race(1));
+        Assert.Equal("A retirement at the Round 2 Hours, and now a win. What changed?", Asked(bounce));
+        Assert.Equal(("We went back over everything after the Round 2 Hours. The team found the answers.",
+            "Nothing changed. The Round 2 Hours was a blip, and this is where we belong."), Answers(bounce));
+
+        var streak = Run([1, 1, 1, 1, 1], new Race(1), new Race(1), new Race(1));
+        Assert.Equal(("It's the whole team. Every one of these is theirs as much as mine.",
+            "We've found something the others haven't. I don't see it stopping."), Answers(streak));
+    }
+
     [Fact]
     public void A_tie_on_points_is_called_level_not_zero_points_behind()
     {
