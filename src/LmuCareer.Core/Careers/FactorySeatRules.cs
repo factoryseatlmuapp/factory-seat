@@ -294,6 +294,9 @@ public static class FactorySeatRules
             // A deal already signed mid-season stands, like a re-sign.
             var reSign = offer.Kind == OfferKind.ReSign || offer.Early is not null;
             var promotion = offer.Kind == OfferKind.Promotion;
+            // A team that signed the player mid-season wanted them now: the pace's hold and the season's
+            // step up don't undo a class up already agreed.
+            bool Open(SeriesInfo to) => offer.Early is not null ? TierLadder.CanMove(from, to) : Allowed(to);
 
             // A step up to the top GT seat comes from the make's factory team, whichever of its teams noticed the player.
             if (promotion && stepUp is { Factory: true } && offer.CarClass.Equals(stepUp.CarClass, StringComparison.OrdinalIgnoreCase)
@@ -314,11 +317,14 @@ public static class FactorySeatRules
                 .Where(s => s.CarClass.Equals(offer.CarClass, StringComparison.OrdinalIgnoreCase) && Playable(s, career, ladder, catalog))
                 // The factory team races GT3 in IMSA as GTD Pro, never GTD; only it has the factory seats.
                 .Where(s => s.Factory ? proSeat : !(proSeat && s.Championship == Imsa.Championship && s.CarClass == LmuLadder.Gt3))
-                .Where(s => promotion ? Allowed(s) : s.Tier <= from.Tier && (reSign || Allowed(s)))
+                .Where(s => promotion ? Open(s) : s.Tier <= from.Tier && (reSign || Allowed(s)))
                 .ToList();
             if (options.Count == 0)
             {
-                if (reSign && main is not null) { offer.SeriesId = main.Id; kept.Add(offer); }
+                // Nothing playable fits: a deal that stands still needs a series of its own class, never the old seat's.
+                var fallback = main is not null && main.CarClass.Equals(offer.CarClass, StringComparison.OrdinalIgnoreCase) ? main
+                    : ladder.Series.FirstOrDefault(s => s.StandIn is null && s.CarClass.Equals(offer.CarClass, StringComparison.OrdinalIgnoreCase));
+                if (reSign && fallback is not null) { offer.SeriesId = fallback.Id; kept.Add(offer); }
                 continue;
             }
 

@@ -1,6 +1,7 @@
 using LmuCareer.Core.Careers;
 using LmuCareer.Core.Content;
 using LmuCareer.Core.Drivers;
+using LmuCareer.Core.Sims;
 
 namespace LmuCareer.Core.Tests;
 
@@ -123,6 +124,19 @@ public class FactorySeatRulesTests
             ],
             stepUp: null, Ladder, Catalog, new Random(1));
         Assert.Equal(["lmu-wec-lmgt3"], kept.Select(o => o.SeriesId));
+    }
+
+    [Fact]
+    public void A_class_up_signed_mid_season_takes_its_own_series_even_while_the_pace_holds()
+    {
+        // An FRJ champion on a Proper career is still held in Junior, but the USF Pro 2000 deal is signed.
+        var career = Finished("FRJ Cup", 25, 1, "r3e-sprint-hockenheimring-4");
+        career.RaceRoom = true;
+        career.Rf2Content = [.. Catalog.Tracks.Where(t => t.Sim == Sim.Rf2).Select(t => t.Folder), .. Catalog.Cars.Where(c => c.Sim == Sim.Rf2).Select(c => c.Folder)];
+        var kept = FactorySeatRules.Seat(career,
+            [new TeamOffer { Id = "m2-2", Kind = OfferKind.Promotion, CarClass = "USF Pro 2000", TeamName = "Jay Howard Driver Development", CarFolder = "Tatuus_PM-18_2018", Early = EarlyOfferStatus.Signed }],
+            stepUp: null, Ladder, Catalog, new Random(1), held: true);
+        Assert.Equal(["rf2-usf-pro"], kept.Select(o => o.SeriesId));
     }
 
     [Fact]

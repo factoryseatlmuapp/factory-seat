@@ -104,7 +104,8 @@ public static class GuestDrives
             var cars = team.Cars.Count > 0
                 ? team.Cars.Select(catalog.Car).OfType<CarInfo>()
                 : catalog.Cars.Where(c => c.Class == team.Class);
-            return cars.FirstOrDefault(c => Progression.CanOffer(c, career, install) && RealLineups.GuestCarFits(c, race, career));
+            // The guest races are LMU's: a seat in another sim's car can't race them.
+            return cars.FirstOrDefault(c => c.Sim == race.Sim && Progression.CanOffer(c, career, install) && RealLineups.GuestCarFits(c, race, career));
         }
     }
 

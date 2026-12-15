@@ -4,7 +4,7 @@ import { state, setChrome, go, attempt, catalog, allCatalogs, raceRoomCatalog, c
 import { sound } from "../sound.js";
 import { hallCard } from "../newGamePlus.js";
 import { runTour, tourRunning } from "../tour.js";
-import { tierName, kindName, CLASS_NAMES, target, livery, carNumbers, offerFacts, standing, signed, termsNote,
+import { tierName, kindName, CLASS_NAMES, className, SIM_NAMES, target, livery, carNumbers, offerFacts, standing, signed, termsNote,
   PERKS, perkName, perkStory, canCounter, askedNote,
   ladderFor, pathName, stageName, STAGE_AT, departureName, teamStatusName, teamStatusHint } from "./offers.js";
 import { packChecklist, raceRoomChecklist } from "./packs.js";
@@ -97,8 +97,17 @@ export async function careerView(view, id, tab) {
 
   const show = (next) => go(`#/career/${id}/${next}`);
   const season = () => data.career.currentSeason;
+  const TIER_ORDER = ["Junior", "Mid", "Advanced", "Expert"];
+  const LADDER_TIERS = { Junior: mark("Junior"), Mid: mark("Mid"), Advanced: mark("Advanced"), Expert: mark("Expert") };
+  const ROADS = { OpenWheel: mark("Open-wheel road"), SportsGt: mark("GT road"), Touring: mark("Touring road"), Prototype: mark("Prototype road"), Historic: mark("Historic racing") };
   const armed = () => season().rounds.find((r) => r.state === "Armed");
   const nextRound = () => armed() ?? season().rounds.find((r) => r.state === "Upcoming");
+  // 2.0: LMU's own words (makes, IMSA, WEC, the two roads) only for a season raced in LMU.
+  const inLmu = () => (data.seasonSim ?? "Lmu") === "Lmu";
+  const simOf = (carClass) => data.classes?.[carClass]?.sim ?? cat.cars.find((c) => c.class === carClass)?.sim;
+  // A Factory Seat seat can be in any sim: say which, so nobody looks for the class in the wrong one.
+  const simTag = (carClass) => data.career.kind === "FactorySeat" && SIM_NAMES[simOf(carClass)]
+    ? h("span", { class: "offer-kind" }, SIM_NAMES[simOf(carClass)]) : null;
 
   const chrome = () => setChrome({
     crumb: data.career.name,
@@ -211,13 +220,19 @@ export async function careerView(view, id, tab) {
       { before: async () => show("career"),
         target: () => document.querySelector(".loyalty, .loyalty-empty"),
         title: t("Loyalty"),
-        text: t("Every season with a make (or, in LMP3 and LMP2, a team) builds loyalty. How you leave a team matters: walking out on a deal costs some, a broken contract or a rival burns the bridge.") },
+        text: inLmu()
+          ? t("Every season with a make (or, in LMP3 and LMP2, a team) builds loyalty. How you leave a team matters: walking out on a deal costs some, a broken contract or a rival burns the bridge.")
+          : t("Every season with a team builds loyalty. How you leave a team matters: walking out on a deal costs some, a broken contract or a rival burns the bridge.") },
       { target: () => document.querySelector(".team-card"),
         title: t("Your team"),
-        text: t("How your team is doing. Teams with the budget run IMSA beside the WEC, and your seat can come with both.") },
+        text: inLmu()
+          ? t("How your team is doing. Teams with the budget run IMSA beside the WEC, and your seat can come with both.")
+          : t("How your team is doing: a team with money behind it can keep its best drivers and move up.") },
       { target: () => document.querySelector(".guide-button"),
         title: t("Career guide"),
-        text: t("Paths, the three doors to Hypercar, test days, IMSA and rivals: every rule, any time.") },
+        text: inLmu()
+          ? t("Paths, the three doors to Hypercar, test days, IMSA and rivals: every rule, any time.")
+          : t("How the ladder works, test days, loyalty and rivals: every rule, any time.") },
     ];
     const steps12 = state.settings.tourSeen === "1.2" ? [] : [
       { target: () => tabButton("inbox"),
@@ -615,20 +630,26 @@ export async function careerView(view, id, tab) {
           const updated = await attempt(call("withdrawTest", { id, offerId: o.id }));
           if (updated) { data = updated; openTests(); }
         };
-        const crossover = !ladderFor(data.career).includes(o.carClass);
+        // 2.0: crossing over is changing discipline; LMU's careers cross between its two roads.
+        const discipline = (c) => data.classes?.[c]?.discipline;
+        const crossover = data.road
+          ? discipline(o.carClass) != null && discipline(o.carClass) !== data.road.discipline
+          : !ladderFor(data.career).includes(o.carClass);
         // A test that's been run keeps its result: no withdrawing it.
         const done = season().rounds.some((r) => r.test && r.test.teamName === o.teamName && r.test.carClass === o.carClass && r.state === "Completed");
         return h("div", { class: "card quiet offer promotion" + (o.accepted ? " selected" : "") },
           h("div", { class: "row" },
             h("span", { class: "offer-kind" }, o.development ? t("Development driver") : crossover ? t("Crossover test") : t("Test day")),
             chip(o.carClass),
+            simTag(o.carClass),
             h("div", { class: "spacer" }),
             h("span", { class: "faint" }, tierName(o.tier))),
           h("h3", { style: { margin: "8px 0 4px" } }, o.teamName),
           h("div", { class: "muted" }, [car?.name, where].filter(Boolean).join(" · ")),
           o.development ? h("div", { class: "faint", style: { fontSize: "12px", marginTop: "4px" } },
             t("Written into your contract: a day in the car a class up.")) : crossover ? h("div", { class: "faint", style: { fontSize: "12px", marginTop: "4px" } },
-            t("A team from the other road. Impress them and a seat there opens up.")) : null,
+            data.road ? t("A team from another kind of racing. Impress them and a seat there opens up.")
+              : t("A team from the other road. Impress them and a seat there opens up.")) : null,
           h("div", { class: "row", style: { marginTop: "10px" } },
             h("div", { class: "spacer" }),
             done
@@ -1112,12 +1133,13 @@ export async function careerView(view, id, tab) {
           h("div", { class: "row" },
             h("span", { class: "offer-kind" }, o.audition ? t("Audition") : t("Guest drive")),
             chip(o.carClass),
+            simTag(o.carClass),
             h("div", { class: "spacer" }),
             h("span", { class: "faint" }, monthName(events.get(o.eventId)?.month))),
           h("h3", { style: { margin: "8px 0 4px" } }, o.eventName),
           h("div", { class: "muted" }, [o.teamName, car?.name, tierName(o.tier), livery(o.teamName, o.numbers) ?? t("Any livery")].filter(Boolean).join(" · ")),
           o.audition ? h("div", { class: "faint", style: { fontSize: "12px", marginTop: "4px" } },
-            t("A {class} team trying you out. Impress them and you're closer to a seat.", { class: CLASS_NAMES[o.carClass] })) : null,
+            t("A {class} team trying you out. Impress them and you're closer to a seat.", { class: className(o.carClass) })) : null,
           h("div", { class: "row", style: { marginTop: "10px" } },
             h("div", { class: "spacer" }),
             season().rounds.some((r) => r.guest && !r.test && r.eventId === o.eventId && r.state === "Completed")
@@ -1338,12 +1360,23 @@ export async function careerView(view, id, tab) {
             h("button", { class: "btn", "data-sound": "confirm", onclick: () => accept({}) }, t("Count this race"))));
         break;
       case "NeedsConfirmation":
+        // A season's first race only tells the app which car is yours: nothing went wrong, so it doesn't read like it.
+        if (race.reasons.length && race.reasons.every((r) => r.text?.startsWith("first race "))) {
+          sound.confirm();
+          put(results, h("div", { class: "notice good" }, h("b", {}, t("Race found")), h("div", {}, raceLine),
+            race.reasons.map((r) => h("div", { class: "muted" }, capitalize(t(r)) + ".")),
+            p && p.carNumber !== season().car.carNumber && !armed()?.guest
+              ? h("div", { class: "muted" }, t("That's your car for the season: #{n}.", { n: p.carNumber })) : null,
+            h("div", { class: "row" }, h("div", { class: "spacer" }), later,
+              h("button", { class: "btn", "data-sound": "confirm", onclick: () => accept({ acceptDifferences: true }) }, t("Count this race")))));
+          break;
+        }
         put(results, h("div", { class: "notice" }, h("b", {}, t("Close, but not quite the briefing")), h("div", {}, raceLine),
           h("ul", {}, race.reasons.map((r) => h("li", {}, t(r)))),
           p && p.carNumber !== season().car.carNumber
             ? h("div", { class: "muted" }, armed()?.guest
               ? t("Counting it records #{n} for this guest drive; your season car stays as it is.", { n: p.carNumber })
-              : t("Counting it makes #{n} your car for the rest of the career.", { n: p.carNumber })) : null),
+              : t("Counting it makes #{n} your car for the rest of the season.", { n: p.carNumber })) : null),
           h("div", { class: "row" }, h("div", { class: "spacer" }),
             h("button", { class: "btn ghost", onclick: () => { putOff(); toast(t("Run it again with the briefing's settings.")); } }, t("I'll rerun it")),
             h("button", { class: "btn", "data-sound": "confirm", onclick: () => accept({ acceptDifferences: true }) }, t("Count it anyway"))));
@@ -1459,7 +1492,8 @@ export async function careerView(view, id, tab) {
 
   /** A career from before 1.3 picks its road to Hypercar once, here; its offers are made again to match. */
   function pathChoice() {
-    if (data.career.path || data.career.gteClassic) return null;
+    // Factory Seat careers began after the roads did; outside LMU they have none to pick.
+    if (data.career.path || data.career.gteClassic || data.career.kind === "FactorySeat") return null;
     const pick = async (path) => {
       const name = path === "gt" ? t("GT road") : t("Prototype road");
       if (!await confirmDialog(t("Take the {road}?", { road: name }),
@@ -1544,12 +1578,13 @@ export async function careerView(view, id, tab) {
         h("span", { class: "offer-kind" }, offer.underContract ? t("Contract") : kindName(offer.kind)),
         offer.seasons > 1 ? h("span", { class: "offer-kind" }, tn(offer.seasons, "{n} season", "{n} seasons")) : null,
         chip(offer.carClass),
+        simTag(offer.carClass),
         h("div", { class: "spacer" }),
         talksBadge(offer),
         h("span", { class: "faint" }, tierName(offer.tier))),
       h("div", { class: "row", style: { margin: "8px 0 4px" } },
         h("h3", {}, offer.teamName),
-        offer.status ? h("span", { class: `status-chip ${offer.status}` }, teamStatusName(offer.status)) : null,
+        offer.status ? h("span", { class: `status-chip ${offer.status}` }, teamStatusName(offer.status, (simOf(offer.carClass) ?? "Lmu") === "Lmu")) : null,
         imsaChip(offer)),
       seatLine(offer),
       h("div", { class: "muted" }, offerFacts(offer, car).filter((f) => f !== tierName(offer.tier)).join(" · ")),
@@ -1705,8 +1740,43 @@ export async function careerView(view, id, tab) {
     if (offer.underContract) return t("You're under contract: another season on the same terms, unless a step up buys you out.");
     if (offer.reason) return t("They noticed {reason}.", { reason: saved(offer.reasonText, offer.reason) });
     if (offer.kind === "ReSign") return t("They want you back for another season.");
-    if (offer.kind === "Promotion") return t("Your step up to {class}.", { class: CLASS_NAMES[offer.carClass] });
+    if (offer.kind === "Promotion") return t("Your step up to {class}.", { class: className(offer.carClass) });
     return t("A seat in their {car}.", { car: car?.name ?? t("car") });
+  }
+
+  // 2.0: outside LMU the ladder is the driver's own discipline, tier by tier, not LMU's two roads.
+  const ownRoad = () => data.road && !inLmu();
+
+  function roadSteps() {
+    const road = data.road;
+    return h("div", { class: "row", style: { margin: "14px 0 4px", gap: "6px", flexWrap: "wrap" } },
+      road.steps.map((step, i) => [i ? h("span", { class: "faint" }, "›") : null,
+        h("span", { class: "ladder-step" + (step.tier === road.tier ? " here" : ""), title: step.classes.map(className).join(", ") },
+          step.tier === road.tier ? chip(season().car.carClass) : h("span", { class: "chip" }, t(LADDER_TIERS[step.tier])))]),
+      h("div", { class: "spacer" }),
+      h("span", { class: "muted" }, t(ROADS[road.discipline] ?? ROADS.OpenWheel)));
+  }
+
+  /** Only the top tier asks for a reputation, so only then does the bar get a mark. */
+  function roadBar() {
+    const road = data.road;
+    const next = road.steps.find((s) => TIER_ORDER.indexOf(s.tier) > TIER_ORDER.indexOf(road.tier));
+    return next?.tier === "Expert" ? road.topTierReputation : null;
+  }
+
+  function roadNext() {
+    const road = data.road;
+    const note = (text) => h("div", { class: "faint", style: { marginTop: "6px", fontSize: "12px" } }, text);
+    const next = road.steps.find((s) => TIER_ORDER.indexOf(s.tier) > TIER_ORDER.indexOf(road.tier));
+    if (!next) return note(road.tier === "Expert" ? t("You're at the top of the ladder.") : t("Nothing above your series is installed in your sims."));
+    const lines = [t("Next: {tier} ({classes}). Meet your team's target and teams there call at the season's end.",
+      { tier: t(LADDER_TIERS[next.tier]), classes: next.classes.map(className).join(", ") })];
+    if (road.seriesRaced < road.seriesNeeded) {
+      lines.push(t("Your pace asks for {n} different {tier} series first. You've raced {m}.",
+        { n: road.seriesNeeded, tier: t(LADDER_TIERS[road.tier]), m: road.seriesRaced }));
+    }
+    if (next.tier === "Expert") lines.push(t("The top tier also looks for {n} reputation.", { n: road.topTierReputation }));
+    return lines.map(note);
   }
 
   /** What it takes to move up a class from here. */
@@ -1717,7 +1787,7 @@ export async function careerView(view, id, tab) {
         : t("Factory Pro teams look for {n} reputation, or a GTE Am title.", { n: 35 }));
     if (!ladder.next) return h("div", { class: "faint", style: { marginTop: "10px", fontSize: "12px" } },
       season().car.carClass === "Hyper" ? t("You're at the top of the ladder.") : t("No class above yours is in the packs you own."));
-    const name = CLASS_NAMES[ladder.next];
+    const name = className(ladder.next);
     const rep = Math.round(data.career.reputation);
     const lines = [rep >= ladder.threshold
       ? t("{name} teams are talking to you (they look for {n} reputation).", { name, n: ladder.threshold })
@@ -1940,6 +2010,7 @@ export async function careerView(view, id, tab) {
           h("span", { class: "offer-kind" }, kindName(offer.kind)),
           offer.seasons > 1 ? h("span", { class: "offer-kind" }, tn(offer.seasons, "{n} season", "{n} seasons")) : null,
           chip(offer.carClass),
+          simTag(offer.carClass),
           h("div", { class: "spacer" }),
           talksBadge(offer),
           h("span", { class: "faint" }, tierName(offer.tier))),
@@ -2188,6 +2259,7 @@ export async function careerView(view, id, tab) {
     const carName = (carType) => cat.cars.find((c) => c.carTypes.includes(carType))?.name ?? carType;
     // Only LMU's packs: RaceRoom's ticks are single cars and tracks, not DLC packs.
     const packs = data.career.ownedContent.filter((p) => lmuCat.packs.some((k) => k.id === p)).length;
+    const raceRoomTicks = data.career.ownedContent.length - packs;
 
     put(view,
       h("div", { class: "grid-2", style: { gridTemplateColumns: "320px 1fr", alignItems: "start" } },
@@ -2198,17 +2270,17 @@ export async function careerView(view, id, tab) {
             : h("div", { class: "card quiet" },
             h("div", { class: "rep-figures", style: { fontSize: "44px" } }, h("b", {}, Math.round(data.career.reputation)),
               h("span", { class: "muted" }, standing(data.career.reputation))),
-            repBar(data.career.reputation, data.ladder.threshold),
+            repBar(data.career.reputation, ownRoad() ? roadBar() : data.ladder.threshold),
             data.projectedReputation != null ? h("div", { class: "muted", style: { marginTop: "8px" } },
               t("This season so far: {change}, paid at the season review", { change: `${data.projectedReputation > 0 ? "+" : data.projectedReputation < 0 ? "−" : "±"}${number(Math.abs(data.projectedReputation))}` })) : null,
-            h("div", { class: "row", style: { margin: "14px 0 4px", gap: "6px" } },
+            ownRoad() ? roadSteps() : h("div", { class: "row", style: { margin: "14px 0 4px", gap: "6px" } },
               ladderFor(data.career).map((c, i) => [i ? h("span", { class: "faint" }, "›") : null,
                 h("span", { class: "ladder-step" + (c === season().car.carClass ? " here" : "") }, chip(c))]),
               h("div", { class: "spacer" }),
               h("span", { class: "muted" }, roadLabel())),
             h("div", { class: "faint", style: { fontSize: "12px" } },
               t("Driver rating: {n}", { n: RATINGS[data.career.rating] ? t(RATINGS[data.career.rating]) : data.career.rating })),
-            nextStep()),
+            ownRoad() ? roadNext() : nextStep()),
           data.career.championshipOnly ? null : [
             h("div", { class: "section-title", style: { marginTop: "24px" } }, t("Your team")),
             teamCard()],
@@ -2227,9 +2299,14 @@ export async function careerView(view, id, tab) {
           achievementsCard(),
           h("div", { class: "section-title", style: { marginTop: "24px" } }, t("Your content")),
           h("div", { class: "card quiet" },
-            h("div", { class: "muted" }, packs
+            h("div", { class: "muted" }, (data.career.kind === "FactorySeat" ? "Le Mans Ultimate: " : "") + (packs
               ? tn(packs, "{n} DLC pack plus the base game.", "{n} DLC packs plus the base game.")
-              : t("The base game only.")),
+              : t("The base game only."))),
+            data.career.kind === "FactorySeat" && data.career.raceRoom ? h("div", { class: "muted" }, "RaceRoom: " + (raceRoomTicks
+              ? tn(raceRoomTicks, "{n} paid car or track ticked, plus the free content.", "{n} paid cars and tracks ticked, plus the free content.")
+              : t("The free content only."))) : null,
+            data.career.kind === "FactorySeat" && data.career.rf2Content ? h("div", { class: "muted" },
+              "rFactor 2: " + t("whatever you have installed counts.")) : null,
             h("div", { class: "faint", style: { fontSize: "12px", margin: "4px 0 10px" } },
               t("Bought a pack since you started? Tick it and future offers, guest drives and calendars can use it.")),
             h("button", { class: "btn ghost small", onclick: editContent }, t("Edit packs")))),
@@ -2290,16 +2367,18 @@ export async function careerView(view, id, tab) {
       h("div", { class: "row" },
         h("b", {}, teamName() || t("Learned from your first race")),
         h("div", { class: "spacer" }),
-        status ? h("span", { class: `status-chip ${status}` }, teamStatusName(status)) : null),
+        status ? h("span", { class: `status-chip ${status}` }, teamStatusName(status, inLmu())) : null),
       tierName(season().contract?.tier ?? 2) ? h("div", { class: "faint", style: { fontSize: "12px", marginTop: "4px" } }, tierName(season().contract?.tier ?? 2)) : null,
-      status ? h("div", { class: "muted", style: { marginTop: "8px" } }, teamStatusHint(status)) : null);
+      status ? h("div", { class: "muted", style: { marginTop: "8px" } }, teamStatusHint(status, inLmu())) : null);
   }
 
   function loyaltyCard() {
     const rows = data.loyalty ?? [];
     if (rows.length === 0) {
       return h("div", { class: "card quiet muted loyalty-empty" },
-        t("Race a season with a make (or, in LMP3 and LMP2, a team) and they start to know you. Results make it grow faster."));
+        inLmu()
+          ? t("Race a season with a make (or, in LMP3 and LMP2, a team) and they start to know you. Results make it grow faster.")
+          : t("Race a season with a team and they start to know you. Results make it grow faster."));
     }
     return h("div", { class: "card quiet loyalty" }, rows.map((l) => {
       const notes = [
@@ -2340,7 +2419,7 @@ export async function careerView(view, id, tab) {
   function openGuide() {
     showModal([
       h("h2", {}, t("How careers work")),
-      careerGuide(),
+      careerGuide({ factorySeat: data.career.kind === "FactorySeat", lmu: inLmu() }),
       h("div", { class: "modal-actions" }, h("button", { class: "btn", onclick: closeModal }, t("Close"))),
     ], { wide: true });
   }

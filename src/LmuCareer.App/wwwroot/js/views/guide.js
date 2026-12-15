@@ -4,8 +4,22 @@ import { t, mark } from "../i18n.js";
 // How careers work: every rule the player's choices run on, in one place. Shown on the new
 // career's Path tab and, any time later, as the Career guide on the Career tab.
 
+// 2.0: a Factory Seat career's own ladder, across sims. LMU-only sections hide when the season isn't in LMU.
+const FACTORY_SEAT = [
+  {
+    title: mark("The ladder"),
+    lines: [
+      mark("Four tiers, Junior to Expert, in each kind of racing: open wheel, GT, touring and prototypes. A tier's series can be in LMU, rFactor 2 or RaceRoom, and every offer says which sim its seat is in."),
+      mark("Meet your team's target and teams a tier up call at the season's end. Your pace can ask you to race more than one series in a tier first."),
+      mark("Only the top tier asks for a reputation as well."),
+      mark("A team from another kind of racing can offer a seat at your tier or below, never above. Your reputation counts for half there."),
+    ],
+  },
+];
+
 const SECTIONS = [
   {
+    lmuOnly: true,
     title: mark("Two roads to Hypercar"),
     lines: [
       mark("GT road: LMGT3 with a privateer, better GT teams, then a make's factory Hypercar."),
@@ -15,7 +29,8 @@ const SECTIONS = [
   {
     title: mark("Loyalty"),
     lines: [
-      mark("Every season with a make (LMGT3, LMGTE, Hypercar) or a team (LMP3, LMP2) builds loyalty: being there counts, results count more."),
+      { lmu: mark("Every season with a make (LMGT3, LMGTE, Hypercar) or a team (LMP3, LMP2) builds loyalty: being there counts, results count more."),
+        elsewhere: mark("Every season with a team builds loyalty: being there counts, results count more.") },
       mark("Unknown, On their radar, Development driver, Factory driver. Makes and teams that know you call more often."),
     ],
   },
@@ -46,6 +61,7 @@ const SECTIONS = [
     ],
   },
   {
+    lmuOnly: true,
     title: mark("Three doors to Hypercar"),
     lines: [
       mark("Factory driver for a make (or team) with a Hypercar: its team calls from reputation 50."),
@@ -58,10 +74,11 @@ const SECTIONS = [
     lines: [
       mark("Before a season, a team a class up (or from the other road) may offer a test day: 8 laps in their car in practice, against the fastest AI lap. Impress them and they call when the season's over. Fall short and nothing's lost."),
       mark("A big win can bring a test day straight after it."),
-      mark("Guest drives at Daytona, Sebring and Petit Le Mans are one-off races in another team's car."),
+      { lmu: mark("Guest drives at Daytona, Sebring and Petit Le Mans are one-off races in another team's car.") },
     ],
   },
   {
+    lmuOnly: true,
     title: mark("Team status and IMSA"),
     lines: [
       mark("Teams are struggling, stable, growing, or front-runners with the budget. A small team that wins the title grows."),
@@ -77,10 +94,14 @@ const SECTIONS = [
   },
 ];
 
-/** The rules, one collapsible section each; `open` opens them all. */
-export function careerGuide({ open = false } = {}) {
+/**
+ * The rules, one collapsible section each; `open` opens them all. factorySeat adds the 2.0 ladder;
+ * lmu false (a season in another sim) leaves out what only LMU has.
+ */
+export function careerGuide({ open = false, factorySeat = false, lmu = true } = {}) {
+  const pick = (line) => (typeof line === "string" ? line : lmu ? line.lmu : line.elsewhere);
   return h("div", { class: "guide" },
-    SECTIONS.map((s) => h("details", { class: "guide-section", open },
+    [...(factorySeat ? FACTORY_SEAT : []), ...SECTIONS.filter((s) => lmu || !s.lmuOnly)].map((s) => h("details", { class: "guide-section", open },
       h("summary", {}, t(s.title)),
-      s.lines.map((line) => h("p", {}, t(line))))));
+      s.lines.map(pick).filter(Boolean).map((line) => h("p", {}, t(line))))));
 }

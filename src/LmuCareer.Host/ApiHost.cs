@@ -1021,6 +1021,12 @@ public sealed class ApiHost
         }),
         resultsFolder = _install?.ResultsFolder,
         ladder = LadderView(career),
+        // 2.0: the sim the season is raced in, so LMU's own words (makes, IMSA, the roads) show only there.
+        seasonSim = (_catalog.Car(career.CurrentSeason.Car.Folder) ?? _catalog.CarByType(career.CurrentSeason.Car.CarType))?.Sim ?? Sim.Lmu,
+        road = career.Kind == CareerKind.FactorySeat ? RoadView(career) : null,
+        // 2.0: each class's sim and discipline, for offer cards and crossover labels.
+        classes = TierLadder.Default.Series.GroupBy(s => s.CarClass, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => new { sim = g.First().Sim, discipline = g.First().Discipline }),
         unread = Inbox.Unread(career),
         // The next race's stakes, history here, practice and AI Strength advice.
         preparation = career.CurrentSeason.NextRound is { } next ? Preparation.For(career, next, AiStrengthNow()) : null,
@@ -1048,6 +1054,31 @@ public sealed class ApiHost
             threshold = next is null ? (decimal?)null : Progression.Threshold(next),
             prototypeSeasons = Progression.StrongPrototypeSeasons(career),
             prototypeSeasonsNeeded = Progression.PrototypeSeasonsForHypercar,
+        };
+    }
+
+    /// <summary>
+    /// A Factory Seat driver's own road: the tiers of their discipline with what's playable in each,
+    /// where they are, and what the pace still asks of the tier before a step up.
+    /// </summary>
+    private object? RoadView(Career career)
+    {
+        var ladder = TierLadder.Default;
+        if (FactorySeatRules.Current(career.CurrentSeason, ladder, _catalog) is not { } current) return null;
+        var pace = (career.DriverId is { } driverId ? Drivers.Load(driverId)?.Pace : null) ?? Pace.ProperCareer;
+        var inDiscipline = ladder.Series.Where(s => s.Discipline == current.Discipline && s.Era == Era.Modern && s.StandIn is null
+            && FactorySeatRules.Playable(s, career, ladder, _catalog)).ToList();
+        return new
+        {
+            discipline = current.Discipline,
+            tier = current.Tier,
+            steps = inDiscipline.GroupBy(s => s.Tier).OrderBy(g => g.Key)
+                .Select(g => new { tier = g.Key, classes = g.Select(s => s.CarClass).Distinct().ToList() }),
+            // Counted as FactorySeatRules.Held counts them.
+            seriesNeeded = Math.Min(FactorySeatTuning.HeldSeries(pace), ladder.Series.Count(s => s.Tier == current.Tier && s.Discipline == current.Discipline
+                && FactorySeatRules.Playable(s, career, ladder, _catalog))),
+            seriesRaced = FactorySeatRules.RacedIn(career, current.Tier, ladder, _catalog).Count,
+            topTierReputation = FactorySeatTuning.TopTierReputation,
         };
     }
 

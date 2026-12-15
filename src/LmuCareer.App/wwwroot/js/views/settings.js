@@ -36,7 +36,8 @@ export async function openSettings() {
     const nameOf = (code) => locale.available.find((l) => l.code === code)?.name;
     const auto = locale.lmuLanguage && nameOf(locale.lmuLanguage)
       ? t("Same as LMU ({language})", { language: nameOf(locale.lmuLanguage) })
-      : t("Same as LMU");
+      // Without LMU's language to follow, the app goes by Windows'.
+      : t("Same as Windows");
     const choice = locale.choice && locale.choice !== "auto" ? locale.choice : "auto";
     return h("select", { class: "input", style: { width: "260px" }, onchange: (e) => setLanguage(e.target.value) },
       h("option", { value: "auto", selected: choice === "auto" }, auto),

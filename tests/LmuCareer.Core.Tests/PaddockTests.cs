@@ -94,13 +94,13 @@ public class PaddockTests
     [Fact]
     public void Interviews_follow_big_moments_with_the_tones_that_fit()
     {
-        var win = Last(Run([1], new Race(1)), MessageKind.Interview)!;
+        var win = Last(Run([1, 1], new Race(1)), MessageKind.Interview)!;
         Assert.Equal([InterviewTone.Humble, InterviewTone.Confident], win.Interview!.Options.Select(o => o.Tone));
         Assert.Equal("Your first win! What made the difference at the Round 1 Hours?", win.Interview.Question.ToString());
         // The interview tops the inbox: it's the message waiting on the player.
-        Assert.Equal(MessageKind.Interview, Run([1], new Race(1)).Inbox[^1].Kind);
+        Assert.Equal(MessageKind.Interview, Run([1, 1], new Race(1)).Inbox[^1].Kind);
 
-        var bigDnf = Last(Run([2], new Race(4, Status: "DNF")), MessageKind.Interview)!;
+        var bigDnf = Last(Run([2, 1], new Race(4, Status: "DNF")), MessageKind.Interview)!;
         Assert.Equal([InterviewTone.Humble, InterviewTone.Confident, InterviewTone.BlameTeam], bigDnf.Interview!.Options.Select(o => o.Tone));
 
         // A retirement at an ordinary round makes the news but isn't asked about; neither is a quiet P4.
@@ -111,7 +111,7 @@ public class PaddockTests
     [Fact]
     public void An_answer_is_given_once_and_only_until_the_next_race_counts()
     {
-        var career = Run([1, 1, 1], new Race(1));
+        var career = Run([1, 1, 1, 1], new Race(1));
         var interview = Last(career, MessageKind.Interview)!;
 
         Paddock.Answer(career, interview.Id, InterviewTone.Humble);
@@ -127,6 +127,15 @@ public class PaddockTests
         Assert.Throws<PlayerError>(() => Paddock.Answer(career, second.Id, InterviewTone.Humble));
         // A good moment never offers blame.
         Assert.Throws<PlayerError>(() => Paddock.Answer(career, Last(career, MessageKind.Interview)!.Id, InterviewTone.BlameTeam));
+    }
+
+    [Fact]
+    public void The_season_finale_asks_nothing_the_review_could_not_count()
+    {
+        // The review comes as soon as the last round counts, and answers only count there.
+        var career = Run([1, 1], new Race(1), new Race(1));
+        Assert.Contains(career.Inbox, m => m.Kind == MessageKind.Interview && m.Round == 1);
+        Assert.DoesNotContain(career.Inbox, m => m.Kind == MessageKind.Interview && m.Round == 2);
     }
 
     private static List<(string, decimal)> Items(Career career) =>

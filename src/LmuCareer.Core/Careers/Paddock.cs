@@ -176,6 +176,9 @@ public static class Paddock
     public static InboxMessage? Interview(Career career, Round round, DateTimeOffset now)
     {
         if (round.Guest || career.ChampionshipOnly) return null;
+        // Answers count at the season's review, and the season's last round brings it straight away:
+        // a question then could never be answered in time.
+        if (!career.CurrentSeason.Rounds.Any(r => !r.Guest && r != round && r.State is RoundState.Upcoming or RoundState.Armed)) return null;
         var moments = MomentsOf(career, round);
         // Asked about: wins and the lead, a podium or a retirement at a big round, losing the lead. A comeback makes the news but isn't asked about.
         var askable = moments.Where(m => m switch

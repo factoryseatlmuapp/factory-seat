@@ -324,6 +324,16 @@ public static class TestDays
     /// <summary>A track the class races at that the player owns: where the team would test.</summary>
     internal static EventInfo? Venue(Career career, ContentCatalog catalog, LmuInstall? install, string carClass, Random random)
     {
+        // Another sim's car tests on its own series' calendar: LMU's tracks aren't in rF2 or RaceRoom.
+        var sim = catalog.Cars.FirstOrDefault(c => c.Class == carClass)?.Sim ?? Sim.Lmu;
+        if (sim != Sim.Lmu)
+        {
+            var calendar = TierLadder.Default.Series.FirstOrDefault(s => s.Sim == sim && s.CarClass == carClass && s.Championship is not null)?.Championship;
+            var own = calendar is null ? []
+                : sim == Sim.Rf2 ? CalendarBuilder.Rf2Events(catalog, calendar, career.Rf2Content)
+                : CalendarBuilder.RaceRoomEvents(catalog, calendar, career.OwnedContent);
+            return own.Count == 0 ? null : own[random.Next(own.Count)];
+        }
         var european = carClass is LmuLadder.Lmp2 or LmuLadder.Lmp3;
         var series = european ? new[] { "european", "european-base" } : ["world", "world-base"];
         var venues = catalog.Events

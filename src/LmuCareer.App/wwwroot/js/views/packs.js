@@ -78,7 +78,12 @@ export function raceRoomChecklist(cat, series, owned, onChange) {
     .map((s) => ({ s, cars: cat.cars.filter((c) => c.class === s.carClass && paid(c)) }))
     .filter((x) => x.cars.length);
 
+  const everything = [...new Set([...raced.flatMap((x) => x.cars), ...cat.tracks.filter(paid)].map((x) => x.pack))];
+  const allOwned = everything.every((id) => owned.includes(id));
+
   return [
+    h("div", { class: "row" },
+      h("button", { class: "btn ghost small", onclick: () => setAll(everything, !allOwned) }, allOwned ? t("Clear all") : t("I own everything"))),
     h("div", { class: "rows-title" }, t("Free content"), h("span", { class: "faint", style: { fontSize: "16px" } }, t("Always included"))),
     h("div", { class: "rows" },
       h("div", { class: "setting" },

@@ -155,16 +155,27 @@ export const hoursLabel = (hours) => (hours >= 1 ? t("{hours} h", { hours: numbe
 // ---------- Routing ----------
 
 export function go(hash) {
-  if (location.hash === hash) route();
+  if (location.hash === hash) route({ redraw: true });
   else location.hash = hash;
 }
 
-async function route() {
+async function route({ redraw = false } = {}) {
   const [, screen = "careers", ...rest] = location.hash.split("/");
+  // A redraw of the page the player is on (a tick, a button) keeps them where they were.
+  const keep = redraw ? window.scrollY : 0;
   closeModal();
   clear(view);
   setBackdropTrack(null);
   window.scrollTo(0, 0);
+  if (keep) {
+    // Put back once the redrawn page is tall enough again, whatever the view awaits first.
+    route.pending?.disconnect();
+    const watch = route.pending = new ResizeObserver(() => {
+      if (document.documentElement.scrollHeight - window.innerHeight >= keep) { window.scrollTo(0, keep); watch.disconnect(); }
+    });
+    watch.observe(document.body);
+    setTimeout(() => watch.disconnect(), 3000);
+  } else route.pending?.disconnect();
 
   if (!state.lmu?.valid && screen !== "setup") return go("#/setup");
 
@@ -187,7 +198,7 @@ async function route() {
   }
 }
 
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", () => route());
 // Script errors go to page-errors.log beside the saves, for bug reports.
 window.addEventListener("error", (e) => call("log", { message: `Page error: ${e.message} (${e.filename}:${e.lineno})` }).catch(() => {}));
 window.addEventListener("unhandledrejection", (e) => call("log", { message: `Page error: ${e.reason?.stack ?? e.reason}` }).catch(() => {}));

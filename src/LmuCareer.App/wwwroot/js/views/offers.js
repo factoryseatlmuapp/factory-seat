@@ -13,6 +13,8 @@ export const kindName = (kind) => t(KIND_NAMES[kind] ?? kind);
 
 // Class names are LMU's, the same in every language.
 export const CLASS_NAMES = { GT3: "LMGT3", LMP3: "LMP3", LMP2: "LMP2", Hyper: "Hypercar", GTE: "LMGTE" };
+// rF2 and RaceRoom classes go by their own names.
+export const className = (c) => CLASS_NAMES[c] ?? c;
 
 export const target = (position) => (position === 1 ? t("Win the title") : t("Top {position} in the standings", { position }));
 
@@ -136,8 +138,19 @@ const TEAM_STATUS = {
   FrontRunnerBudget: [mark("Front-runner budget"), mark("The budget to run IMSA beside the WEC.")],
 };
 
-export const teamStatusName = (status) => (TEAM_STATUS[status] ? t(TEAM_STATUS[status][0]) : null);
-export const teamStatusHint = (status) => (TEAM_STATUS[status] ? t(TEAM_STATUS[status][1]) : null);
+// Outside LMU there's no IMSA seat to fund: the money just keeps a team at the front.
+const TEAM_STATUS_ELSEWHERE = {
+  Struggling: [mark("Struggling"), mark("Money's tight, and a poor season makes it worse.")],
+  Stable: [mark("Stable"), mark("Steady funding. A strong season could bring in more.")],
+  Growing: [mark("Growing"), mark("Results are bringing money in.")],
+  FrontRunnerBudget: [mark("Well funded"), mark("The money to keep its best drivers and fight at the front.")],
+};
+
+const statusText = (status, lmu) => (lmu === false ? TEAM_STATUS_ELSEWHERE : TEAM_STATUS)[status];
+export const teamStatusName = (status, lmu) => (statusText(status, lmu) ? t(statusText(status, lmu)[0]) : null);
+export const teamStatusHint = (status, lmu) => (statusText(status, lmu) ? t(statusText(status, lmu)[1]) : null);
+
+export const SIM_NAMES = { Lmu: "Le Mans Ultimate", Rf2: "rFactor 2", RaceRoom: "RaceRoom" };
 
 export const signed = (points) => {
   const rounded = Math.round(points * 10) / 10;

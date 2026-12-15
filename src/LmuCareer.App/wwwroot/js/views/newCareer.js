@@ -384,6 +384,8 @@ export async function newCareerView(view) {
           }, h("b", {}, chip(c.id).textContent), h("small", {}, c.label));
         })),
       tryoutField(),
+      // A junior series can run more than one car, and one may share the series' name: say it's the car being picked.
+      juniorStart() ? h("div", { class: "rows-title" }, t("Your car in {series}", { series: startSeries()?.name ?? draft.carClass })) : null,
       // The tryouts bring their own car and number, so the pickers only matter for a career that picks its team.
       tryouts() ? null : h("div", { class: "grid-3" },
         cars.map((c) => {

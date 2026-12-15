@@ -25,6 +25,29 @@ public sealed class Rf2CareerTests
     private static SeriesInfo S(string id) => Ladder.Get(id)!;
 
     [Fact]
+    public void An_rf2_car_tests_at_a_track_on_its_own_series_calendar()
+    {
+        var career = new Career { Rf2Content = Everything(), RaceRoom = true };
+        for (var seed = 0; seed < 20; seed++)
+        {
+            var venue = TestDays.Venue(career, Catalog, null, "USF Pro 2000", new Random(seed))!;
+            Assert.Equal(Sim.Rf2, venue.Sim);
+            Assert.StartsWith("rf2-road-to-indy", venue.Series);
+        }
+    }
+
+    [Fact]
+    public void An_rf2_or_raceroom_driver_gets_no_guest_seat_at_an_lmu_race()
+    {
+        var career = ProgressionTests.CareerWith(60, "FRJ Cup");
+        career.Kind = CareerKind.FactorySeat;
+        career.RaceRoom = true;
+        career.Rf2Content = Everything();
+        career.OwnedContent = [.. Catalog.Packs.Select(p => p.Id)];
+        Assert.All(GuestDrives.MakeOffers(career, Catalog, null, new Random(1)), o => Assert.Equal(Sim.Lmu, Catalog.Car(o.CarFolder)!.Sim));
+    }
+
+    [Fact]
     public void Every_rf2_series_has_cars_and_a_calendar_that_fills_a_season()
     {
         foreach (var s in Ladder.Series.Where(s => s.Sim == Sim.Rf2))
