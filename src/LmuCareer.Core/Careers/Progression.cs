@@ -630,7 +630,9 @@ public static class Progression
         var moves = held ? 0 : promoted ? 1 : keeps ? 2 : 3;
         // A step up is never forced: a player out of contract always has a seat in their own class.
         var sameClass = offers.Count(o => o.CarClass == ladderClass);
-        AddFrom(OfferKind.Move, ladderClass, BestTier(reputation, ladderClass),
+        // A missed target costs the front-runners' attention, whatever the reputation.
+        var moveTier = review.TargetMet ? BestTier(reputation, ladderClass) : Math.Max(2, BestTier(reputation, ladderClass));
+        AddFrom(OfferKind.Move, ladderClass, moveTier,
             Math.Max(moves > 0 && sameClass == 0 ? 1 : 0, moves - career.Interest.Count - doors));
         if (promoted) AddFrom(OfferKind.Promotion, next!, BestTier(reputation, next!), 2);
 

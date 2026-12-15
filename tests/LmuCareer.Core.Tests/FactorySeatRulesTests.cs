@@ -312,4 +312,19 @@ public class FactorySeatRulesTests
         Assert.Equal(OfferKind.Move, offer.Kind);
         Assert.True(offer.Lateral);
     }
+
+    [Fact]
+    public void A_missed_target_draws_no_new_front_runner_seats()
+    {
+        for (var seed = 0; seed < 20; seed++)
+        {
+            // WEC LMGT3 P4 against a top 3, with the reputation for a front-runner.
+            var career = Finished("GT3", 60, 4, Wec);
+            career.CurrentSeason.Contract = new Contract { TeamName = "Team WRT", Tier = 1, TargetPosition = 3, SeriesId = "lmu-wec-lmgt3", SeasonsLeft = 1 };
+            career.CurrentSeason.Car = new CareerCar("BMW M4 LMGT3", "GT3", "32", "Team WRT") { Folder = "BMW_M4_LMGT3_2023" };
+            Progression.EndSeason(career, Catalog, install: null, seed: seed, pace: Pace.ProperCareer);
+            Assert.False(career.CurrentSeason.Review!.TargetMet);
+            Assert.DoesNotContain(career.Offers, o => o.Kind != OfferKind.ReSign && o.Tier == 1);
+        }
+    }
 }
