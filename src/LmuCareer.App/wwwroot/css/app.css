@@ -617,10 +617,10 @@ select.input { padding: 6px 8px; }
 :root[data-sim="rf2"] .stripe-top {
   background: linear-gradient(135deg, var(--accent-2) 0 24%, transparent 24% 27%, var(--accent) 27% 40%, transparent 40%); }
 
-/* RaceRoom: black and neutral greys under a white studio light from above, RaceRoom red. */
+/* RaceRoom: the logo's black, white and two reds, on black and neutral greys under a white studio light from above. */
 :root[data-sim="raceroom"] {
   --bg: #000000;
-  --glow-red: rgba(175, 30, 30, 0.34);
+  --glow-red: rgba(199, 23, 18, 0.34);
   --glow-blue: rgba(255, 255, 255, 0.05);
   --panel: rgba(17, 17, 17, 0.80);
   --panel-solid: #111111;
@@ -629,14 +629,14 @@ select.input { padding: 6px 8px; }
   --text: #ffffff;
   --text-dim: #aaaaaa;
   --text-faint: #808080;
-  --accent: #db1b2d;
-  --accent-2: rgba(175, 30, 30, 0.6);
-  --accent-soft: rgba(219, 27, 45, 0.16);
+  --accent: #c9342d;
+  --accent-2: #c71712;
+  --accent-soft: rgba(201, 52, 45, 0.16);
   --topbar: rgba(17, 17, 17, 0.85);
 }
 :root[data-sim="raceroom"][data-theme="light"] {
   --bg: #e3e4e8;
-  --glow-red: rgba(219, 27, 45, 0.12);
+  --glow-red: rgba(199, 23, 18, 0.12);
   --glow-blue: rgba(23, 24, 28, 0.05);
   --panel: rgba(255, 255, 255, 0.86);
   --panel-solid: #ffffff;
@@ -645,8 +645,9 @@ select.input { padding: 6px 8px; }
   --text: #17181c;
   --text-dim: #4d4d4d;
   --text-faint: #808080;
-  --accent: #c4162a;
-  --accent-soft: rgba(196, 22, 42, 0.10);
+  --accent: #c71712;
+  --accent-2: #c9342d;
+  --accent-soft: rgba(199, 23, 18, 0.10);
   --topbar: rgba(255, 255, 255, 0.85);
 }
 :root[data-sim="raceroom"] .backdrop {
@@ -655,6 +656,9 @@ select.input { padding: 6px 8px; }
     radial-gradient(ellipse 40% 22% at 50% 80%, rgba(255, 255, 255, 0.06), transparent 100%),
     radial-gradient(ellipse 55% 70% at 78% 18%, var(--glow-red), transparent 70%),
     var(--bg); }
+/* The corner stripe takes the logo's two reds with black between, like its slanted checker blocks. */
+:root[data-sim="raceroom"] .stripe-top {
+  background: linear-gradient(135deg, var(--accent) 0 22%, #000 22% 27%, var(--accent-2) 27% 40%, transparent 40%); }
 :root[data-sim="raceroom"][data-theme="light"] .backdrop {
   background:
     radial-gradient(ellipse 55% 90% at 50% 0%, rgba(255, 255, 255, 0.7), transparent 100%),
