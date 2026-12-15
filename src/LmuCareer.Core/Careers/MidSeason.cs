@@ -83,6 +83,8 @@ public static class MidSeason
         var me = round.Result?.Entries.FirstOrDefault(e => e.Entry.IsPlayer);
         if (me is null) return null;
         var position = Position(season);
+        // A team only calls a driver who is doing the job for their current one.
+        if (season.Contract is { TargetPosition: > 0 } contract && position > contract.TargetPosition) return null;
         var bigResult = me.ClassRank == 1 && round.PointsWeight >= 2;
         random ??= new Random(Progression.Seed(career) ^ Negotiation.Hash($"mid-{Ordinal(season, round)}"));
 

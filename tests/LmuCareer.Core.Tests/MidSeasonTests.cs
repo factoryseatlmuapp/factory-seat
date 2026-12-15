@@ -72,6 +72,18 @@ public class MidSeasonTests
     }
 
     [Fact]
+    public void No_call_up_while_missing_the_current_teams_target()
+    {
+        // P2 is inside what the team a tier up asks for (top 3), but this team asked for the win.
+        var career = Running(2, 6, _ => 2);
+        career.CurrentSeason.Contract!.TargetPosition = 1;
+        Assert.Null(MidSeason.AfterRace(career, Last(career), Catalog, null, Now, Always));
+
+        career.CurrentSeason.Contract.TargetPosition = 2;
+        Assert.NotNull(MidSeason.AfterRace(career, Last(career), Catalog, null, Now, Always));
+    }
+
+    [Fact]
     public void No_offer_before_round_two_on_the_last_round_or_off_form()
     {
         var early = Running(1, 6, _ => 1);
