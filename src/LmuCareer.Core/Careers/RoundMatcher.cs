@@ -128,7 +128,8 @@ public static class RoundMatcher
                     ("team", car.TeamName), ("numbers", string.Join(" / #", round.GuestNumbers))));
         }
         else if (car.CarNumber.Length == 0)
-            differences.Add(hasTeam
+            // A team the player named stays theirs, so the livery's team isn't who they raced for.
+            differences.Add(hasTeam && !car.TeamNamed
                 ? Phrase.Of("first race of the season: you raced as #{number} for {team}", number, team)
                 : Phrase.Of("first race of the season: you raced as #{number}", number));
         else if (car.CustomTeam && !player.IsCustomTeam)

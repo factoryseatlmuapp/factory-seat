@@ -192,6 +192,17 @@ public class RoundFlowTests
     }
 
     [Fact]
+    public void A_team_the_player_named_isnt_called_after_the_livery_on_the_first_race()
+    {
+        var named = new CareerCar("Lexus RCF LMGT3", "GT3", "", "Silver Line Motorsport") { TeamNamed = true };
+        var race = Weekend().Car("Me", player: true, number: "87", team: "Akkodis ASP Team").Parse();
+
+        var check = RoundMatcher.Check(race, ArmedAt.AddHours(1), ArmedRound(), named);
+
+        Assert.Equal(["first race of the season: you raced as #87"], check.Reasons.Select(r => r.ToString()));
+    }
+
+    [Fact]
     public void A_custom_team_car_counts_whatever_number_is_on_it()
     {
         var custom = Car with { CustomTeam = true };
