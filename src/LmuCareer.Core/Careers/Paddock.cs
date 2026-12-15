@@ -268,6 +268,11 @@ public static class Paddock
         var pick = season.Number * 7 + round.Number;
 
         Phrase Rotate(params Phrase[] options) => options[pick % options.Length];
+        static Phrase Points(decimal gap) => gap == decimal.Truncate(gap)
+            ? Phrase.Count((int)gap, "{n} point", "{n} points")
+            : Phrase.Of("{n} points", ("n", gap));
+        // Level on points, the order is down to countback: "0 points behind" reads like a mistake.
+        var tied = leads ? gapAhead == 0 : position > 1 && gapBehind == 0;
 
         switch (asked)
         {
@@ -287,29 +292,37 @@ public static class Paddock
                         Phrase.Of("Two wins in a row, the {last} and now the {event}. What's clicked?", lastEvent, @event));
                 if (lastWasBad)
                     return Phrase.Of("{result} at the {last}, and now a win. What changed?", lastEvent).With("result", lastResult);
+                if (leads && tied)
+                    return Phrase.Of("A win at the {event}, and you're level on points at the top. Can you pull away?", @event);
                 if (leads && left > 0 && left <= 2)
-                    return Phrase.Of("A win, a lead of {gap} points, and {left}. Can you close it out?", ("gap", gapAhead)).With("left", leftPart);
+                    return Phrase.Of("A win, a lead of {gap}, and {left}. Can you close it out?").With("gap", Points(gapAhead)).With("left", leftPart);
                 if (leads)
                     return Rotate(
-                        Phrase.Of("A win at the {event}, and you lead the championship by {gap} points. What's working so well?", @event, ("gap", gapAhead)),
+                        Phrase.Of("A win at the {event}, and you lead the championship by {gap}. What's working so well?", @event).With("gap", Points(gapAhead)),
                         Phrase.Of("Another win. With {left}, how do you keep this going?").With("left", leftPart));
+                if (position > 1 && leader is not null && tied)
+                    return Phrase.Of("A win puts you level on points with {leader}. Can you get ahead?", ("leader", leader.Name));
                 if (position > 1 && leader is not null)
                     return Rotate(
-                        Phrase.Of("A win moves you to P{n} in the championship, {gap} points behind {leader}. Can you catch them?", ("n", position), ("gap", gapBehind), ("leader", leader.Name)),
-                        Phrase.Of("Winning at the {event} keeps you in the fight: P{n}, {gap} points off the lead. Is the title on?", @event, ("n", position), ("gap", gapBehind)));
+                        Phrase.Of("A win moves you to P{n} in the championship, {gap} behind {leader}. Can you catch them?", ("n", position), ("leader", leader.Name)).With("gap", Points(gapBehind)),
+                        Phrase.Of("Winning at the {event} keeps you in the fight: P{n}, {gap} off the lead. Is the title on?", @event, ("n", position)).With("gap", Points(gapBehind)));
                 return Phrase.Of("Another win at the {event}. What's working so well?", @event);
 
             case Moment.TookLead:
                 if (lastWasBad)
                     return Phrase.Of("{result} at the {last}, and now you lead the championship. How did you turn it around?", lastEvent).With("result", lastResult);
+                if (tied && left > 0)
+                    return Phrase.Of("You're level on points at the top, ahead on countback, with {left}. Can you hold on to it?").With("left", leftPart);
                 return left > 0
-                    ? Phrase.Of("You lead the championship by {gap} points with {left}. Can you hold on to it?", ("gap", gapAhead)).With("left", leftPart)
+                    ? Phrase.Of("You lead the championship by {gap} with {left}. Can you hold on to it?").With("gap", Points(gapAhead)).With("left", leftPart)
                     : Phrase.Of("You lead the championship now. Can you hold on to it?");
 
             case Moment.LostLead:
-                return leader is not null && !leader.IsPlayer
-                    ? Phrase.Of("{leader} is ahead now, by {gap} points with {left}. What happens now?", ("leader", leader.Name), ("gap", gapBehind)).With("left", leftPart)
-                    : Phrase.Of("You've lost the championship lead. What happens now?");
+                if (leader is null || leader.IsPlayer)
+                    return Phrase.Of("You've lost the championship lead. What happens now?");
+                return tied
+                    ? Phrase.Of("{leader} is level on points with you, and ahead on countback, with {left}. What happens now?", ("leader", leader.Name)).With("left", leftPart)
+                    : Phrase.Of("{leader} is ahead now, by {gap} with {left}. What happens now?", ("leader", leader.Name)).With("gap", Points(gapBehind)).With("left", leftPart);
 
             case Moment.BigPodium:
                 if (lastWasBad)
@@ -328,8 +341,10 @@ public static class Paddock
                     return Phrase.Of("That's {n} races in a row without a finish. What's going wrong?", ("n", badRun));
                 if (lastWasWin)
                     return Phrase.Of("From a win at the {last} to out of the {event}. What happened?", lastEvent, @event);
+                if (leads && tied)
+                    return Phrase.Of("Out of the {event}, and you're level on points at the top. Worried?", @event);
                 if (leads)
-                    return Phrase.Of("Out of the {event}, and the lead is down to {gap} points. Worried?", @event, ("gap", gapAhead));
+                    return Phrase.Of("Out of the {event}, and the lead is down to {gap}. Worried?", @event).With("gap", Points(gapAhead));
                 return Phrase.Of("Out of the {event}. What happened?", @event);
         }
     }

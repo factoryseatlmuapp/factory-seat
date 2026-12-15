@@ -280,4 +280,12 @@ public class PaddockTests
 
         Assert.Matches(@"^Dan Harper is ahead now, by [\d.]+ points with 1 round to go\. What happens now\?$", Asked(career));
     }
+
+    [Fact]
+    public void A_tie_on_points_is_called_level_not_zero_points_behind()
+    {
+        var career = Run([1, 1, 1, 1, 1], new Race(1), new Race(2), new Race(2), new Race(1));
+
+        Assert.Matches(@"^A win puts you level on points with [\w ]+\. Can you get ahead\?$", Asked(career));
+    }
 }
