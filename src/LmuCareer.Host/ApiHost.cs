@@ -1085,7 +1085,9 @@ public sealed class ApiHost
                 .Select(g => new { tier = g.Key, classes = g.Select(s => s.CarClass).Distinct().ToList(), series = g.Select(s => s.Name).ToList() }),
             seriesNeeded = FactorySeatRules.HeldNeed(career, pace, current, ladder, _catalog),
             seriesRaced = FactorySeatRules.RacedIn(career, current.Tier, ladder, _catalog).Count,
-            seasonsAt = FactorySeatRules.SeasonsAt(career, current.Tier, ladder, _catalog),
+            // A season with nothing raced yet isn't one the player has raced.
+            seasonsAt = FactorySeatRules.SeasonsAt(career, current.Tier, ladder, _catalog)
+                - (career.CurrentSeason.Rounds.Any(r => r.State == RoundState.Completed) ? 0 : 1),
             topTierReputation = FactorySeatTuning.TopTierReputation,
         };
     }
