@@ -179,9 +179,11 @@ async function route({ redraw = false } = {}) {
     // Put back once the redrawn page is tall enough again, whatever the view awaits first.
     route.pending?.disconnect();
     const watch = route.pending = new ResizeObserver(() => {
-      if (document.documentElement.scrollHeight - window.innerHeight >= keep) { window.scrollTo(0, keep); watch.disconnect(); }
+      // The bottom of the page can report a fraction of a pixel more than the height allows.
+      if (document.documentElement.scrollHeight - window.innerHeight >= Math.floor(keep)) { window.scrollTo(0, keep); watch.disconnect(); }
     });
-    watch.observe(document.body);
+    // The body is the window's height whatever it holds: the view is what grows.
+    watch.observe(view);
     setTimeout(() => watch.disconnect(), 3000);
   } else route.pending?.disconnect();
 
