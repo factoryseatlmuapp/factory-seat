@@ -349,7 +349,7 @@ export async function newCareerView(view) {
     const number = h("input", { class: "input big", value: draft.carNumber, maxlength: "3", style: { width: "110px" },
       placeholder: "—",
       oninput: (e) => { draft.carNumber = e.target.value.replace(/\D/g, ""); e.target.value = draft.carNumber; } });
-    const team = h("input", { class: "input", value: draft.teamName, maxlength: "60", placeholder: t("Learned from your first race"),
+    const team = h("input", { class: "input", value: draft.teamName, maxlength: "60", placeholder: juniorStart() ? t("Your team's name") : t("Learned from your first race"),
       oninput: (e) => { draft.teamName = e.target.value; } });
 
     put(view,
@@ -401,6 +401,10 @@ export async function newCareerView(view) {
                 : c.sim === "Rf2" ? t("rFactor 2's name for it is learned on your first race") : t("LMU's name for it is learned on your first race"))
                 : t("Needs {pack}", { pack: cat.packs.find((p) => p.id === c.pack)?.name ?? t("a DLC pack") })));
         })),
+      // rFactor 2 and RaceRoom grids name no teams, so a junior seat's name is the player's to give.
+      juniorStart() ? h("div", { class: "field", style: { marginTop: "24px", maxWidth: "400px" } },
+        h("label", {}, t("Your team's name")), team,
+        h("small", { class: "faint" }, t("Junior grids don't name teams. Leave it blank and you can name it later on the Career tab."))) : null,
       // Other sims' grids have no Race Control teams: the first race says which car and number are yours.
       tryouts() || juniorStart() ? null : h("div", { class: "grid-2", style: { marginTop: "24px", maxWidth: "820px" } },
         h("div", { class: "field" }, h("label", {}, t("Car number (optional)")), number,

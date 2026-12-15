@@ -2404,15 +2404,35 @@ export async function careerView(view, id, tab) {
     return pathName(career.path) ?? t("Road picked at the season's end");
   }
 
+  /**
+   * rFactor 2 and RaceRoom grids name no teams, so a junior seat stays nameless unless the player
+   * names it. LMU learns the name from the first race, so it's only asked there if that didn't.
+   */
+  function nameTeamField() {
+    const raced = season().rounds.some((r) => r.state === "Completed");
+    if (teamName() || (inLmu() && !raced)) return null;
+    const input = h("input", { class: "input", maxlength: "60", placeholder: t("Your team's name") });
+    const save = async () => {
+      if (!input.value.trim()) return input.focus();
+      const updated = await attempt(call("nameTeam", { id, name: input.value }));
+      if (updated) { data = updated; show("career"); }
+    };
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); });
+    return h("div", { style: { marginTop: "8px" } },
+      h("div", { class: "muted" }, t("This series' grid doesn't name teams. Name yours: it's used in your results, standings and offers.")),
+      h("div", { class: "row", style: { marginTop: "8px", gap: "8px" } }, input, h("button", { class: "btn", onclick: save }, t("Save"))));
+  }
+
   function teamCard() {
     const status = data.teamStatus;
     return h("div", { class: "card quiet team-card" },
       h("div", { class: "row" },
-        h("b", {}, teamName() || t("Learned from your first race")),
+        h("b", {}, teamName() || (inLmu() ? t("Learned from your first race") : t("Unnamed team"))),
         h("div", { class: "spacer" }),
         status ? h("span", { class: `status-chip ${status}` }, teamStatusName(status, imsaBesideWec(inLmu(), data.seasonSeries?.[season().number]?.championship))) : null),
       tierName(season().contract?.tier ?? 2) ? h("div", { class: "faint", style: { fontSize: "12px", marginTop: "4px" } }, tierName(season().contract?.tier ?? 2)) : null,
-      status ? h("div", { class: "muted", style: { marginTop: "8px" } }, teamStatusHint(status, imsaBesideWec(inLmu(), data.seasonSeries?.[season().number]?.championship))) : null);
+      status ? h("div", { class: "muted", style: { marginTop: "8px" } }, teamStatusHint(status, imsaBesideWec(inLmu(), data.seasonSeries?.[season().number]?.championship))) : null,
+      nameTeamField());
   }
 
   function loyaltyCard() {

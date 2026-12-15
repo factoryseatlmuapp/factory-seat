@@ -331,6 +331,7 @@ public sealed class ApiHost
             args.TryGetProperty("sign", out var sign) && sign.GetBoolean())),
         "setWeather" => Change(args, c => Weather.SetMode(c, WeatherModeOf(Str(args, "weather")))),
         "setLineups" => Change(args, c => c.Lineups = LineupsOf(Str(args, "lineups"))),
+        "nameTeam" => Change(args, c => CareerActions.NameTeam(c.CurrentSeason, Str(args, "name"))),
         "setNationality" => Change(args, c => c.Nationality = Nationality(Str(args, "nationality"))),
         "signSponsor" => Change(args, c => Sponsorship.Sign(c.CurrentSeason, Str(args, "sponsorId"))),
         "dropSponsor" => Change(args, c => Sponsorship.Drop(c.CurrentSeason, Str(args, "sponsorId"))),
