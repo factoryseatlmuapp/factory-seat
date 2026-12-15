@@ -2625,8 +2625,14 @@ export async function careerView(view, id, tab) {
     render();
   }
 
+  /** The season's own championship, or the other series while only that one has counted a round. */
+  function firstStandings() {
+    const counted = season().rounds.filter((r) => r.state === "Completed" && !r.guest).map((r) => r.seriesId ?? "");
+    return counted.includes("") ? "" : counted[0] ?? "";
+  }
+
   /** The season's own championship ("") or one raced beside it (IMSA). */
-  function standings(series = "") {
+  function standings(series = firstStandings()) {
     const tablesFor = () => (series ? data.seriesStandings?.[series] ?? [] : data.standings);
     const carFor = () => (series ? season().series.find((s) => s.id === series)?.car : null) ?? season().car;
     const myClass = carFor().carClass;
@@ -2665,7 +2671,7 @@ export async function careerView(view, id, tab) {
             e.currentTarget.parentElement.querySelectorAll(".pill").forEach((p) => p.classList.toggle("active", p === e.currentTarget));
             render();
           } }, chip(c).textContent)))),
-      done.length ? null : h("div", { class: "faint" }, t("Standings fill in as rounds are counted.")),
+      done().length ? null : h("div", { class: "faint" }, t("Standings fill in as rounds are counted.")),
       body);
     render();
   }
