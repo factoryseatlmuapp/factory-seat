@@ -23,6 +23,22 @@ public static class Progression
     /// <summary>A season started on 1.5's reputation rules gets this in <see cref="Season.ReputationRules"/>.</summary>
     public const int CurrentReputationRules = 1;
 
+    /// <summary>2.0: a Factory Seat season's rules: gentler gains for the longer climb, and a floor for rookies.</summary>
+    public const int ClimbReputationRules = 2;
+
+    /// <summary>2.0: what a Factory Seat season's gains count for.</summary>
+    public const decimal ClimbGainScale = 0.8m;
+
+    /// <summary>2.0: below this reputation a season never goes backward.</summary>
+    public const decimal RookieFloor = 10;
+
+    /// <summary>2.0: what each race finished is worth to a driver below <see cref="RookieFloor"/>.</summary>
+    public const decimal SeatTimePerRace = 0.1m;
+
+    /// <summary>The reputation rules a new season of this career starts on.</summary>
+    public static int ReputationRulesFor(Career career) =>
+        career.Kind == CareerKind.FactorySeat ? ClimbReputationRules : CurrentReputationRules;
+
     /// <summary>1.5: a race this long or longer counts in full; shorter ones count pro rata (anti-farm).</summary>
     public const int FullLengthMinutes = 45;
 
@@ -163,6 +179,7 @@ public static class Progression
     public const string CapUp = "Reputation grows at most {n} a season"; // phrase
     public const string CapDown = "Reputation falls at most {n} a season"; // phrase
     public const string RaceCostsItem = "New Game+: penalties, disqualifications and barrier DNFs"; // phrase
+    public const string RookieKept = "Still learning: below reputation {n} a season never costs any"; // phrase
 
     public const string PrestigeGains = "Team prestige: gains ×{x}"; // phrase
     public const string PrestigeLosses = "Team prestige: losses ×{x}"; // phrase
@@ -178,6 +195,7 @@ public static class Progression
 
         // 1.5's rules: each race pays by its length, season-long items by the season's average length.
         var white = season.ReputationRules >= CurrentReputationRules;
+        var climb = season.ReputationRules >= ClimbReputationRules;
         decimal Length(Round round) => white ? LengthFactor(round) : 1;
         decimal AverageLength(IReadOnlyCollection<Round> rounds) => rounds.Count == 0 ? 1 : rounds.Average(Length);
         var seasonLength = AverageLength(completed);
@@ -192,6 +210,7 @@ public static class Progression
         var items = new List<ReputationItem>();
         void Add(Phrase label, decimal points)
         {
+            if (climb && points > 0) points *= ClimbGainScale;
             points = Math.Round(points, 1);
             if (points != 0) items.Add(ReputationItem.For(label, points));
         }
@@ -218,7 +237,7 @@ public static class Progression
                 {
                     // 1.5: a back-marker's giant-killer bonus is graded, flat (never multiplied by prestige).
                     var bonus = position switch { <= 3 => 8m, <= 5 => 5m, _ when position <= target - 3 => 3m, _ => 0m };
-                    giantKiller = Math.Round(bonus * w, 1);
+                    giantKiller = Math.Round(bonus * w * (climb ? ClimbGainScale : 1), 1);
                     Add(Phrase.Of("Giant-killer: P{n} with a team expected in the top {target}", ("n", position), ("target", target)), bonus * w);
                 }
                 else if (position <= target - 3) Add(Phrase.Of("Beat the target by {n} places", ("n", target - position)), 3 * w);
@@ -345,6 +364,23 @@ public static class Progression
             var limit = LossLimit(tier);
             change = Math.Max(total, -limit);
             if (change != total) items.Add(ReputationItem.For(Phrase.Of(CapDown, ("n", limit)), change - total));
+
+            // A rookie still learning keeps what they have, and every race finished teaches a little.
+            if (climb && reputationBefore < RookieFloor)
+            {
+                var finished = mine.Count(x => x.Me.Entry.Status == FinishStatus.Finished);
+                var seatTime = Math.Min(SeatTimePerRace * finished, RookieFloor - reputationBefore);
+                if (seatTime > 0)
+                {
+                    items.Add(ReputationItem.For(Phrase.Count(finished, "Seat time: {n} race finished", "Seat time: {n} races finished"), seatTime));
+                    change += seatTime;
+                }
+                if (change < seatTime)
+                {
+                    items.Add(ReputationItem.For(Phrase.Of(RookieKept, ("n", RookieFloor)), seatTime - change));
+                    change = seatTime;
+                }
+            }
         }
         else
         {
@@ -747,7 +783,7 @@ public static class Progression
                 Perks = [.. offer.Perks],
             },
             Rounds = CalendarBuilder.Number(rounds),
-            ReputationRules = CurrentReputationRules,
+            ReputationRules = ReputationRulesFor(career),
         };
 
         // A team (or the make's partner team) running IMSA too: its season goes in beside this one.

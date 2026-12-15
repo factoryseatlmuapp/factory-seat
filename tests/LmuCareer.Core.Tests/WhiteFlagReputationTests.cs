@@ -171,4 +171,46 @@ public class WhiteFlagReputationTests
         Assert.Equal(Progression.CurrentReputationRules, next.ReputationRules);
         Assert.Equal(0, career.PastSeasons[^1].ReputationRules);
     }
+
+    // ---------- 2.0: the climb's rules ----------
+
+    [Fact]
+    public void A_factory_seat_season_gains_four_fifths_of_a_classic_one()
+    {
+        var classic = OnNewRules(0, 2, Season(8, _ => 1));
+        var climb = OnNewRules(0, 2, Season(8, _ => 1));
+        climb.CurrentSeason.ReputationRules = Progression.ClimbReputationRules;
+
+        var before = Progression.Review(classic.CurrentSeason, 20);
+        var after = Progression.Review(climb.CurrentSeason, 20);
+
+        var classicGain = before.ReputationAfter - before.ReputationBefore;
+        var climbGain = after.ReputationAfter - after.ReputationBefore;
+        Assert.InRange(climbGain, classicGain * 0.8m - 1, classicGain * 0.8m + 1);
+    }
+
+    [Fact]
+    public void A_struggling_rookie_never_goes_backward_and_seat_time_adds_a_little()
+    {
+        // Ten back-of-the-field finishes, target missed: a classic season costs reputation.
+        var career = OnNewRules(3, 3, Enumerable.Range(1, 10).Select(n => Counted(n, 10)).ToArray());
+        career.CurrentSeason.ReputationRules = Progression.ClimbReputationRules;
+        career.CurrentSeason.Contract!.TargetPosition = 3;
+
+        var review = Progression.Review(career.CurrentSeason, 3);
+
+        Assert.Equal(4m, review.ReputationAfter);
+        Assert.Contains(review.Items, i => i.Label == "Seat time: 10 races finished" && i.Points == 1);
+        Assert.Contains(review.Items, i => i.Label == "Still learning: below reputation 10 a season never costs any");
+
+        // Above the floor the losses count as before.
+        Assert.True(Progression.Review(career.CurrentSeason, 30).ReputationAfter < 30);
+    }
+
+    [Fact]
+    public void A_factory_seat_career_starts_its_seasons_on_the_climbs_rules()
+    {
+        Assert.Equal(Progression.ClimbReputationRules, Progression.ReputationRulesFor(new Career { Kind = CareerKind.FactorySeat }));
+        Assert.Equal(Progression.CurrentReputationRules, Progression.ReputationRulesFor(new Career()));
+    }
 }

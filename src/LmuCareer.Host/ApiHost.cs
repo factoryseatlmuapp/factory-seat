@@ -725,6 +725,7 @@ public sealed class ApiHost
         };
         if (career.CurrentSeason.Rounds.Count == 0) throw new PlayerError("The season needs at least one round.");
         var driver = args.TryGetProperty("kind", out var kind) && kind.GetString() == "factorySeat" ? StartFactorySeat(career, args, now) : null;
+        career.CurrentSeason.ReputationRules = Progression.ReputationRulesFor(career);
         if (driver is null && args.TryGetProperty("newGamePlus", out var ngp) && ngp.ValueKind == JsonValueKind.Object) StartNewGamePlus(career, ngp);
         // A class with too few teams to try out for keeps the team the player picked.
         if (args.TryGetProperty("tryouts", out var tryouts) && tryouts.ValueKind == JsonValueKind.True)
