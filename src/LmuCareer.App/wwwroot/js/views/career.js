@@ -2321,22 +2321,27 @@ export async function careerView(view, id, tab) {
                 h("th", { class: "num" }, t("Rounds")), h("th", { class: "num" }, t("Champ.")), h("th", {}, t("Target")),
                 data.career.championshipOnly ? null : h("th", { class: "num" }, t("Rep.")))),
               h("tbody", {}, seasons.map((s) => {
-                const done = s.rounds.filter((r) => r.state === "Completed").length;
+                // Test days are optional, so only races count here.
+                const races = s.rounds.filter((r) => !r.test);
+                const done = races.filter((r) => r.state === "Completed").length;
                 const r = s.review;
+                const lmuSeries = ["Hyper", "LMP2", "LMP3", "GT3", "GTE"].includes(s.car.carClass) ? data.seasonSeries?.[s.number] : null;
                 const past = s !== season();
                 return h("tr", { class: past ? "clickable" : "me", title: past ? t("Final standings") : null,
                   onclick: past ? () => openSeasonStandings(s.number) : null },
                   h("td", { class: "pos" }, s.number),
-                  h("td", {}, chip(s.car.carClass)),
+                  h("td", {}, chip(s.car.carClass), lmuSeries ? h("span", { class: "muted", style: { marginLeft: "6px" } },
+                    lmuSeries.championship === "IMSA" ? lmuSeries.name : lmuSeries.championship) : null),
                   h("td", {}, carName(s.car.carType, s.car.folder)),
                   h("td", { class: "muted" }, s.contract?.teamName || s.car.teamName || "–"),
-                  h("td", { class: "num" }, `${done}/${s.rounds.length}`),
+                  h("td", { class: "num" }, `${done}/${races.length}`),
                   h("td", { class: "num" }, r?.championshipPosition ? t("P{n}", { n: r.championshipPosition }) : r ? t("NC") : "–"),
                   h("td", {}, r ? h("span", { style: { color: r.targetMet ? "var(--good)" : "var(--bad)" } },
                     r.targetMet ? t("Met (top {n})", { n: r.targetPosition }) : t("Missed (top {n})", { n: r.targetPosition }))
                     : h("span", { class: "faint" }, t("Top {n}", { n: s.contract?.targetPosition ?? 6 }))),
                   data.career.championshipOnly ? null
-                    : h("td", { class: "num" }, r ? signed(r.reputationAfter - r.reputationBefore) : h("span", { class: "faint" }, t("in progress"))));
+                    : h("td", { class: "num" }, r ? (r.reputationBefore >= 100 && r.reputationAfter >= 100 ? t("max") : signed(r.reputationAfter - r.reputationBefore))
+                      : h("span", { class: "faint" }, t("in progress"))));
               }))),
             seasons.length > 1 ? h("div", { class: "faint", style: { fontSize: "12px", padding: "6px 8px" } },
               t("Click a past season for its final standings.")) : null),

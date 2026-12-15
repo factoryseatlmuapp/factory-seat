@@ -955,6 +955,12 @@ public sealed class ApiHost
             names = FactorySeatRules.SeatsOf(o, TierLadder.Default, _catalog).Select(s => s.Name).ToList(),
             championship = o.SeriesId is { Length: > 0 } id ? TierLadder.Default.Get(id)?.Championship : null,
         }),
+        // 2.0: each season's championship, so the seasons table can tell ELMS, WEC and IMSA GT3 apart.
+        seasonSeries = career.Kind != CareerKind.FactorySeat ? null
+            : career.PastSeasons.Append(career.CurrentSeason)
+                .Select(s => (s.Number, Series: s.Contract?.SeriesId is { Length: > 0 } id ? TierLadder.Default.Get(id) : null))
+                .Where(x => x.Series is not null)
+                .ToDictionary(x => x.Number.ToString(), x => new { name = x.Series!.Name, championship = x.Series.Championship }),
         // 2.0: the series the season is raced in, highest first.
         series = career.Kind != CareerKind.FactorySeat ? null
             : FactorySeatRules.SeriesIn(career.CurrentSeason, TierLadder.Default, _catalog).OrderByDescending(s => s.Tier).Select(s => s.Name).ToList(),
