@@ -1745,7 +1745,7 @@ export async function careerView(view, id, tab) {
   }
 
   // 2.0: outside LMU the ladder is the driver's own discipline, tier by tier, not LMU's two roads.
-  const ownRoad = () => data.road && !inLmu();
+  function ownRoad() { return data.road && !inLmu(); }
 
   function roadSteps() {
     const road = data.road;
