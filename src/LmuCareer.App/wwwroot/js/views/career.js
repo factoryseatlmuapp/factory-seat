@@ -1051,7 +1051,7 @@ export async function careerView(view, id, tab) {
       h("div", { class: "faint", style: { fontSize: "12px", marginTop: "2px" } }, progressText(d)),
       h("div", { class: "row", style: { marginTop: "8px" } },
         h("button", { class: "toggle" + (d.deal.runningLivery ? " on" : ""), "data-sound": "none", onclick: setLivery,
-          title: t("Racing your custom team car in their colours? Turn this on. You paint the livery yourself in LMU; it counts if you race that car in at least half the rounds.") }),
+          title: t("Racing your custom team car in their colors? Turn this on. You paint the livery yourself in LMU; it counts if you race that car in at least half the rounds.") }),
         h("span", { class: "faint", style: { fontSize: "12px" } }, t("Running their livery (+1)"),
           data.liveryRounds?.counted
             ? " · " + t("custom car {a} of {b} rounds", { a: data.liveryRounds.custom, b: data.liveryRounds.counted }) : ""),

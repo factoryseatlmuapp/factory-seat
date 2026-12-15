@@ -73,7 +73,7 @@ export async function openSettings() {
         setting(t("Premium garage look"), h("button", {
           class: "toggle" + (s.garageLook ? " on" : ""), "data-sound": "none",
           onclick: () => save({ garageLook: !s.garageLook }),
-        }), { hint: t("While your contract has the Preferred garage perk, the career wears carbon, brushed metal and your make's colour. Off: the standard look. The perk itself still counts.") }),
+        }), { hint: t("While your contract has the Preferred garage perk, the career wears carbon, brushed metal and your make's color. Off: the standard look. The perk itself still counts.") }),
         setting(t("Light sweep"), h("button", {
           class: "toggle" + (s.garageSweep ? " on" : ""), "data-sound": "none",
           onclick: () => save({ garageSweep: !s.garageSweep }),

@@ -159,7 +159,7 @@ const INFO = {
   "called-up": { icon: "calledup", name: () => t("Called Up"), rule: () => t("Impress a team at its test day.") },
   "burned-bridge": { icon: "bridge", name: () => t("Burned Bridge"), rule: () => t("Burn a bridge with a make or team.") },
   "iron-man": { icon: "ironman", name: () => t("Iron Man"), rule: () => t("Finish every race of a season: no DNFs, no skipped rounds.") },
-  "sponsors-favourite": { icon: "sponsor", name: () => t("Sponsor's Favourite"), rule: () => t("Meet every sponsor goal in a season.") },
+  "sponsors-favourite": { icon: "sponsor", name: () => t("Sponsor's Favorite"), rule: () => t("Meet every sponsor goal in a season.") },
   "raced-the-24": { icon: "raced24", name: () => t("Raced the 24"), rule: () => t("Race at Le Mans, any length.") },
   "century": { icon: "century", name: () => t("Century"), rule: () => t("Finish 100 counted races.") },
   "sonny-hayes": { icon: "sonny", name: () => t("The Sonny Hayes Experience"), rule: () => t("Win at Daytona in a Porsche 911 GT3 R.") },
