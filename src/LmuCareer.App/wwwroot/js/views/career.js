@@ -1750,7 +1750,7 @@ export async function careerView(view, id, tab) {
       if (!await confirmDialog(t("Retire {name}?", { name: data.career.name }), text, { confirm: t("Retire") })) return;
       const result = await attempt(call("retireNoSeat", { id }));
       if (!result) return;
-      toast(result.entry ? t("{name} is in the Hall of Fame. New Game+ is open on the New career screen.", { name: data.career.name })
+      toast(result.entry ? t("{name} is in the Hall of Fame. New Game+ is open for LMU careers on the New career screen.", { name: data.career.name })
         : t("{name} has retired.", { name: data.career.name }));
       go("#/careers");
     };
@@ -2273,7 +2273,7 @@ export async function careerView(view, id, tab) {
         { confirm: t("Retire") })) return;
       const result = await attempt(call("retireCareer", { id }));
       if (!result) return;
-      toast(t("{name} is in the Hall of Fame. New Game+ is open on the New career screen.", { name: data.career.name }));
+      toast(t("{name} is in the Hall of Fame. New Game+ is open for LMU careers on the New career screen.", { name: data.career.name }));
       go("#/careers");
     };
     return [

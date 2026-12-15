@@ -33,7 +33,7 @@ export async function careersView(view) {
             ["Le Mans Ultimate", "rFactor 2", "RaceRoom"].map((sim) => h("span", { class: "offer-kind" }, sim))),
           h("div", { class: "card-title" }, t("Start a career")),
           h("div", { class: "muted" }, hall.entries.length
-            ? t("From a junior seat to the top of the ladder, one season at a time. New Game+ is open: pick it on the first step.")
+            ? t("From a junior seat to the top of the ladder, one season at a time. New Game+ is open for LMU careers: pick it on the first step.")
             : t("From a junior seat to the top of the ladder, one season at a time."))),
         hall.entries.length ? [
           h("div", { class: "section-title", style: { marginTop: "24px" } }, t("Hall of Fame")),

@@ -173,7 +173,7 @@ export async function newCareerView(view) {
       h("div", { class: "card stack", style: { maxWidth: "720px" } },
         kindField(),
         h("div", { class: "field" }, h("label", {}, t("Career name")), name),
-        h("div", { class: "field" }, h("label", {}, t("Your driver name in LMU")), driverName,
+        h("div", { class: "field" }, h("label", {}, factorySeat() ? t("Your driver name in the sims") : t("Your driver name in LMU")), driverName,
           h("small", { class: "faint" }, t("Optional. Shown in the standings; races are matched by your car, not your name."))),
         factorySeat() ? factorySeatFields() : h("div", { class: "field" }, h("label", {}, t("How you want to play")),
           h("div", { class: "grid-3" },
