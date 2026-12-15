@@ -196,8 +196,17 @@ public static class FactorySeatRules
     /// </summary>
     public static SeriesInfo? StepUp(Career career, Pace pace, TierLadder ladder, ContentCatalog catalog, Func<string, bool> drivable)
     {
+        if (career.CurrentSeason.Review is not { TargetMet: true }) return null;
+        return NextUp(career, pace, ladder, catalog, drivable);
+    }
+
+    /// <summary>
+    /// The series a step up leads to as the season stands, results aside: the tier above in the
+    /// discipline, once the pace lets the driver go and, for the top tier, the reputation is there.
+    /// </summary>
+    public static SeriesInfo? NextUp(Career career, Pace pace, TierLadder ladder, ContentCatalog catalog, Func<string, bool> drivable)
+    {
         var season = career.CurrentSeason;
-        if (season.Review is not { TargetMet: true }) return null;
         if (Current(season, ladder, catalog) is not { } current) return null;
         var up = ladder.Series.FirstOrDefault(s => s.Discipline == current.Discipline && s.Tier == current.Tier + 1
             && Playable(s, career, ladder, catalog) && drivable(s.CarClass));

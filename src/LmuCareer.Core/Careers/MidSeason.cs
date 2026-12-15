@@ -94,10 +94,17 @@ public static class MidSeason
         if (currentTier > 1) candidates.Add((season.Car.CarClass, currentTier - 1));
         // Nobody is above a front-running team at the top: its rivals call instead.
         else if (atTop) candidates.Add((season.Car.CarClass, currentTier));
-        var next = career.GteClassic ? null
-            : Progression.NextClass(currentClass, c => catalog.Cars.Any(car => car.Class == c && Progression.CanOffer(car, career, install)), career.Path);
-        if (next is not null && career.Reputation >= Progression.Threshold(next) - ClassUpWithin)
-            candidates.Add((next, Progression.BestTier(career.Reputation, next)));
+        bool Drivable(string c) => catalog.Cars.Any(car => car.Class == c && Progression.CanOffer(car, career, install));
+        // 2.0 climbs the tier ladder a step at a time; LMU's classes open by reputation.
+        string? next;
+        if (career.Kind == CareerKind.FactorySeat)
+            next = FactorySeatRules.NextUp(career, pace ?? Drivers.Pace.ProperCareer, TierLadder.Default, catalog, Drivable)?.CarClass;
+        else
+        {
+            next = career.GteClassic ? null : Progression.NextClass(currentClass, Drivable, career.Path);
+            if (next is not null && career.Reputation < Progression.Threshold(next) - ClassUpWithin) next = null;
+        }
+        if (next is not null) candidates.Add((next, Progression.BestTier(career.Reputation, next)));
         if (Sideways(career, pace ?? Drivers.Pace.ProperCareer, catalog, random) is { } sideways) candidates.Add((sideways, currentTier));
         candidates = candidates.Where(c => bigResult || position <= Progression.TargetFor(c.Tier)).ToList();
         if (candidates.Count == 0) return null;
@@ -118,11 +125,12 @@ public static class MidSeason
 
             var (team, car) = pool[random.Next(pool.Count)];
             var deadline = left[Math.Min(1, left.Count - 1)];
-            var promotion = carClass != season.Car.CarClass;
+            // Only the class a step up leads to is a promotion; another series of the same tier is a move.
+            var promotion = carClass == next && carClass != season.Car.CarClass;
             var offer = new TeamOffer
             {
                 Id = $"m{season.Number}-{Ordinal(season, round)}",
-                Kind = promotion && !atTop ? OfferKind.Promotion : OfferKind.Move,
+                Kind = promotion ? OfferKind.Promotion : OfferKind.Move,
                 TeamName = team.Name,
                 CarClass = team.Class,
                 CarFolder = car!.Folder,

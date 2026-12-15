@@ -201,4 +201,37 @@ public class FactorySeatRulesTests
         Assert.False(FactorySeatRules.Held(career, Pace.ProperCareer, current, Ladder, Catalog));
         Assert.True(FactorySeatRules.Held(UsfPro(), Pace.ProperCareer, current, Ladder, Catalog));
     }
+
+    [Fact]
+    public void Mid_season_calls_follow_the_ladder_a_step_at_a_time()
+    {
+        // Mid-season, with two rounds still to come; LMU's reputation bar for GT3 is long cleared.
+        Career Running(params (string Class, string EventId)[] past)
+        {
+            var career = UsfPro(past);
+            career.Reputation = 90;
+            career.CurrentSeason.ReputationRules = Progression.CurrentReputationRules;
+            career.CurrentSeason.Contract = new Contract { TeamName = "Exclusive Autosport", Tier = 1, TargetPosition = 3 };
+            career.CurrentSeason.Rounds[4] = new Round { Number = 5, EventName = "Round 5", EventId = "rf2-rti-long-beach" };
+            career.CurrentSeason.Rounds[5] = new Round { Number = 6, EventName = "Round 6", EventId = "rf2-rti-long-beach" };
+            return career;
+        }
+        Tier? Called(Career career, int seed)
+        {
+            MidSeason.AfterRace(career, career.CurrentSeason.Rounds[3], Catalog, null, DateTimeOffset.UnixEpoch, new Random(seed), Pace.ProperCareer);
+            var offer = career.EarlyOffers.SingleOrDefault();
+            if (offer is null) return null;
+            var tier = Ladder.Series.Where(s => s.CarClass == offer.CarClass && s.StandIn is null).Min(s => s.Tier);
+            Assert.Equal(tier > Tier.Mid ? OfferKind.Promotion : OfferKind.Move, offer.Kind);
+            return tier;
+        }
+
+        var held = Enumerable.Range(0, 30).Select(seed => Called(Running(), seed)).OfType<Tier>().ToList();
+        Assert.NotEmpty(held);
+        Assert.All(held, t => Assert.Equal(Tier.Mid, t));
+
+        var free = Enumerable.Range(0, 30).Select(seed => Called(Running(("USF Pro 2000", "rf2-rti-long-beach")), seed)).OfType<Tier>().ToList();
+        Assert.Contains(Tier.Advanced, free);
+        Assert.DoesNotContain(Tier.Expert, free);
+    }
 }
