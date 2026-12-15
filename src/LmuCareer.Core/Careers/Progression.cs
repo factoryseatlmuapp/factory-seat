@@ -139,11 +139,13 @@ public static class Progression
             var stepUp = FactorySeatRules.StepUp(career, pace ?? Drivers.Pace.ProperCareer, TierLadder.Default, catalog,
                 c => catalog.Cars.Any(car => car.Class == c && CanOffer(car, career, install)));
             career.Offers = MakeOffers(career, catalog, install, new Random(seed ?? Seed(career)), stepUp?.CarClass ?? "").ToList();
-            FactorySeatRules.BrandCalls(career, career.Offers, TierLadder.Default, catalog, install, new Random((seed ?? Seed(career)) ^ 0xB4A2));
+            // A deal signed mid-season is the only one on the table.
+            var signed = MidSeason.SignedEarly(career) is not null;
+            if (!signed) FactorySeatRules.BrandCalls(career, career.Offers, TierLadder.Default, catalog, install, new Random((seed ?? Seed(career)) ^ 0xB4A2));
             AddImsa(career, catalog, install, new Random((seed ?? Seed(career)) ^ 0x1A5A));
             var held = FactorySeatRules.Current(season, TierLadder.Default, catalog) is { } current
                 && FactorySeatRules.Held(career, pace ?? Drivers.Pace.ProperCareer, current, TierLadder.Default, catalog);
-            if (held) FactorySeatRules.SidewaysCalls(career, career.Offers, TierLadder.Default, catalog, install, new Random((seed ?? Seed(career)) ^ 0x51DE));
+            if (held && !signed) FactorySeatRules.SidewaysCalls(career, career.Offers, TierLadder.Default, catalog, install, new Random((seed ?? Seed(career)) ^ 0x51DE));
             career.Offers = FactorySeatRules.Seat(career, career.Offers, stepUp, TierLadder.Default, catalog, new Random((seed ?? Seed(career)) ^ 0x5EA7), held);
             return true;
         }

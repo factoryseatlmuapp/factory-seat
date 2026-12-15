@@ -280,7 +280,7 @@ public static class FactorySeatRules
             if (review.TargetMet && random.Next(3) != 0) return;
             team = ImsaGt.ProTeam(brand) is { } pro ? catalog.Team(pro, LmuLadder.Gt3) : null;
             car = team?.Cars.Select(catalog.Car).OfType<CarInfo>().FirstOrDefault(c => c.Brand == brand && Progression.CanOffer(c, career, install));
-            reason = Phrase.Of("{name} wants you back in its factory GT team", ("name", brandName));
+            reason = Phrase.Of("{name} wants you in its factory GT team", ("name", brandName));
         }
         if (team is null || car is null) return;
         if (offers.Any(o => o.TeamName.Equals(team.Name, StringComparison.OrdinalIgnoreCase) && o.CarClass == team.Class)) return;

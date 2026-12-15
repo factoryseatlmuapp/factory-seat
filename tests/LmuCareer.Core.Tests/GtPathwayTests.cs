@@ -245,6 +245,19 @@ public class GtPathwayTests
     }
 
     [Fact]
+    public void A_deal_signed_mid_season_is_the_only_offer_at_the_review()
+    {
+        // Without the early deal, this season brings the GTD Pro call and, held by the pace, the tier's other series.
+        var career = Factory("Cadillac_V-lmdh_2023", "Cadillac WTR", 14);
+        career.EarlyOffers.Add(new TeamOffer
+        {
+            Id = "m1-4", Kind = OfferKind.Move, TeamName = "Genesis Magma Racing", CarClass = "Hyper", CarFolder = "Genesis_GMR001_2026",
+            Tier = 1, TargetPosition = 3, Early = EarlyOfferStatus.Signed,
+        });
+        Assert.Equal("Genesis Magma Racing", Assert.Single(End(career, Pace.ProperCareer)).TeamName);
+    }
+
+    [Fact]
     public void Below_the_top_level_no_make_calls()
     {
         Assert.DoesNotContain(End(Gt(80, 1, Wec, "TF Sport"), Pace.ProperCareer), o => o.Id.EndsWith("-brand"));
