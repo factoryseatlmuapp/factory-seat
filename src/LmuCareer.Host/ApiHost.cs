@@ -458,11 +458,13 @@ public sealed class ApiHost
     private object LocaleView()
     {
         var language = Language;
+        var steam = Locales.SteamCode(_settings.LmuRoot);
         return new
         {
             language,
             choice = _settings.Language,
-            lmuLanguage = Locales.SteamCode(_settings.LmuRoot),
+            // LMU in English follows Windows for US or UK spelling, so name the one in use.
+            lmuLanguage = steam == Locales.English ? _locales.Resolve("auto", _settings.LmuRoot) : steam,
             available = _locales.Available().Select(l => new { code = l.Code, name = l.Name }),
             strings = _locales.Strings(language),
             problems = _locales.Problems,
