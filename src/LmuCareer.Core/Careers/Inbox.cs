@@ -73,7 +73,7 @@ public sealed class InboxMessage
     public static string IdFor(int season, int round, MessageKind kind) => $"{season}-{round}-{kind}".ToLowerInvariant();
 }
 
-/// <summary>Writes the mail that follows a race: the engineer's debrief, the team principal, and reputation so far.</summary>
+/// <summary>Writes the mail that follows a race: the engineer's debrief with reputation so far, and the team principal.</summary>
 public static class Inbox
 {
     /// <summary>Messages kept per career; the oldest go first.</summary>
@@ -90,17 +90,22 @@ public static class Inbox
         // Newest last: what tops the inbox and the strip on Next race goes in last. The interview
         // waits for an answer, so it's on top; then the debrief.
         var season = career.CurrentSeason;
-        if (!round.Guest && !career.ChampionshipOnly && ReputationSoFar(career, season, round, now) is { } reputation) Add(career, reputation);
+        var reputation = !round.Guest && !career.ChampionshipOnly ? ReputationSoFar(career, season, round, now) : null;
+        var report = DebriefReport.For(round);
+        // One message a race is plenty: reputation rides along at the foot of the debrief when there is one.
+        if (reputation is not null && report is null) Add(career, reputation);
 
         Add(career, TeamPrincipal(season, round, now));
         if (Paddock.Press(career, round, now) is { } press) Add(career, press);
 
-        if (DebriefReport.For(round) is { } report)
+        if (report is not null)
         {
             // Expert engineer (a contract perk): a richer debrief, in the team's own races.
             var expert = !round.Guest && Negotiation.Holds(season, Perk.ExpertEngineer);
+            var body = EngineerNotes(report, expert);
+            if (reputation is not null) body = [.. body, reputation.Subject, .. reputation.Body];
             Add(career, Message(season, round, MessageKind.Debrief, now, expert ? Phrase.Of("Your expert engineer") : Phrase.Of("Your race engineer"),
-                Phrase.Of("Debrief: {event}", ("event", round.EventName)), EngineerNotes(report, expert)));
+                Phrase.Of("Debrief: {event}", ("event", round.EventName)), body));
         }
 
         if (Paddock.Interview(career, round, now) is { } interview) Add(career, interview);

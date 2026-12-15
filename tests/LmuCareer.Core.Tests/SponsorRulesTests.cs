@@ -167,8 +167,10 @@ public class SponsorRulesTests
         var career = MidSeason(secondFinish: 1);
         var first = Approach(career)!;
         Sponsorship.AnswerApproach(career, first.Id, sign: false);
-        career.CurrentSeason.Rounds[2] = Counted(3, 1);
-        var second = Sponsorship.Approach(career, career.CurrentSeason.Rounds[2], Catalog, [], [], "en", Now, seed: 1)!;
+        // Three rounds on, with one still to go: room for another call.
+        career.CurrentSeason.Rounds[4] = Counted(5, 1);
+        career.CurrentSeason.Rounds.Add(new Round { Number = 6, EventName = "Round 6" });
+        var second = Sponsorship.Approach(career, career.CurrentSeason.Rounds[4], Catalog, [], [], "en", Now, seed: 1)!;
         Assert.NotEqual(first.Approach!.Deal.SponsorId, second.Approach!.Deal.SponsorId);
     }
 
@@ -190,5 +192,18 @@ public class SponsorRulesTests
 
         var finish = new SponsorDeal { Objective = ObjectiveKind.FinishEveryRound, SignedAfterRound = 2 };
         Assert.Equal(3, Sponsorship.Progress(season, finish).Needed);
+    }
+
+    [Fact]
+    public void A_sponsor_calls_three_rounds_after_the_last_one_at_the_soonest()
+    {
+        var career = MidSeason(secondFinish: 1);
+        career.Inbox.Add(new InboxMessage { Season = 1, Round = 1, Kind = MessageKind.SponsorApproach, Approach = new SponsorApproach { Deal = new SponsorDeal { SponsorId = "earlier" } } });
+        Assert.Null(Approach(career));
+
+        // Round 4 is three after round 1: a fresh call can come.
+        career.CurrentSeason.Rounds[2] = Counted(3, 1);
+        career.CurrentSeason.Rounds[3] = Counted(4, 1);
+        Assert.NotNull(Sponsorship.Approach(career, career.CurrentSeason.Rounds[3], Catalog, [], [], "en", Now, seed: 1));
     }
 }

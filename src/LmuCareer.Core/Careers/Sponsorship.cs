@@ -414,9 +414,12 @@ public static class Sponsorship
     /// <summary>
     /// After a result that beats expectations, one sponsor can approach the player through the
     /// inbox with a deal for the rest of the season: at most one a round, none once two deals are
-    /// signed, and only in seasons on 1.2's rules. The offer lapses when the next round counts.
+    /// signed, three rounds apart at the least, and only in seasons on 1.2's rules. The offer lapses when the next round counts.
     /// </summary>
     /// <returns>The message, already in the inbox; null when no one called.</returns>
+    /// <summary>Rounds from one sponsor's call to the next one's, at the least.</summary>
+    public const int ApproachGap = 3;
+
     public static InboxMessage? Approach(Career career, Round round, ContentCatalog catalog, IReadOnlyCollection<string> builtLiveries,
         IReadOnlyList<SponsorInfo> ownSponsors, string language, DateTimeOffset now, int? seed = null)
     {
@@ -424,6 +427,11 @@ public static class Sponsorship
         if (career.ChampionshipOnly || season.SponsorRules < CurrentRules || round.Guest || season.Sponsors.Count >= MaxDealsFor(season)) return null;
         var left = season.ChampionshipRounds.Where(r => r.Number > round.Number && r.State is RoundState.Upcoming or RoundState.Armed).ToList();
         if (left.Count == 0 || !BeatExpectations(career, round)) return null;
+
+        // A good run shouldn't bring a sponsor every week: two quiet rounds after one calls.
+        var lastCall = career.Inbox.Where(m => m.Season == season.Number && m.Approach is not null && m.Round < round.Number)
+            .Select(m => (int?)m.Round).Max();
+        if (lastCall is { } last && round.Number - last < ApproachGap) return null;
 
         // Not a sponsor already signed, or one that's already called this season.
         var called = career.Inbox.Where(m => m.Season == season.Number && m.Approach is not null).Select(m => m.Approach!.Deal.SponsorId)

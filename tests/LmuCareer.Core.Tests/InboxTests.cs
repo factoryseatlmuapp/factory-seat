@@ -163,15 +163,15 @@ public sealed class InboxTests : IDisposable
         // A first win: the press and an interview join the engineer, the team principal and the manager.
         var career = CareerWith(Field());
 
-        Assert.Equal([MessageKind.Reputation, MessageKind.TeamPrincipal, MessageKind.Press, MessageKind.Debrief, MessageKind.Interview],
+        Assert.Equal([MessageKind.TeamPrincipal, MessageKind.Press, MessageKind.Debrief, MessageKind.Interview],
             career.Inbox.Select(m => m.Kind));
-        Assert.Equal(5, Inbox.Unread(career));
+        Assert.Equal(4, Inbox.Unread(career));
         Assert.All(career.Inbox, m => Assert.Equal((1, 1), (m.Season, m.Round)));
         Assert.Equal("Debrief: Round 1 6 Hours", career.Inbox[^2].Subject.ToString());
 
         // Writing a round's mail again replaces it rather than doubling up.
         Inbox.AfterRace(career, career.CurrentSeason.Rounds[0], Now);
-        Assert.Equal(5, career.Inbox.Count);
+        Assert.Equal(4, career.Inbox.Count);
     }
 
     [Fact]
@@ -192,14 +192,15 @@ public sealed class InboxTests : IDisposable
     }
 
     [Fact]
-    public void Reputation_so_far_lists_what_earned_it()
+    public void Reputation_so_far_rides_at_the_foot_of_the_debrief()
     {
-        var message = CareerWith(Field()).Inbox.Single(m => m.Kind == MessageKind.Reputation);
+        var body = CareerWith(Field()).Inbox.Single(m => m.Kind == MessageKind.Debrief).Body.Select(b => b.ToString().Replace(',', '.')).ToList();
         var review = Progression.Review(CareerWith(Field()).CurrentSeason, 0);
 
-        Assert.Equal($"Reputation this season so far: +{review.ReputationAfter - review.ReputationBefore:0.#}", message.Subject.ToString().Replace(',', '.'));
-        Assert.StartsWith("Paid at the season review.", message.Body[0].ToString());
-        Assert.Contains(message.Body, b => b.ToString().StartsWith("1 class win: +"));
+        var at = body.IndexOf($"Reputation this season so far: +{review.ReputationAfter - review.ReputationBefore:0.#}");
+        Assert.True(at > 0);
+        Assert.StartsWith("Paid at the season review.", body[at + 1]);
+        Assert.Contains(body, b => b.StartsWith("1 class win: +"));
     }
 
     [Fact]
@@ -211,7 +212,7 @@ public sealed class InboxTests : IDisposable
 
         Assert.True(Inbox.Start(career, Now));
         // The last round counted, not every round: a second win, so press and an interview too.
-        Assert.Equal(5, career.Inbox.Count);
+        Assert.Equal(4, career.Inbox.Count);
         Assert.All(career.Inbox, m => Assert.Equal(2, m.Round));
         Assert.False(Inbox.Start(career, Now));
 
@@ -226,7 +227,7 @@ public sealed class InboxTests : IDisposable
     {
         var career = CareerWith(Field());
         Inbox.MarkRead(career, career.Inbox[^1].Id);
-        Assert.Equal(4, Inbox.Unread(career));
+        Assert.Equal(3, Inbox.Unread(career));
         Inbox.MarkRead(career, null);
         Assert.Equal(0, Inbox.Unread(career));
 
