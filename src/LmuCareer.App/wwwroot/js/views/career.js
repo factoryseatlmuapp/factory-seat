@@ -1771,9 +1771,9 @@ export async function careerView(view, id, tab) {
     if (!next) return note(road.tier === "Expert" ? t("You're at the top of the ladder.") : t("Nothing above your series is installed in your sims."));
     const lines = [t("Next: {tier} ({classes}). Meet your team's target and teams there call at the season's end.",
       { tier: t(LADDER_TIERS[next.tier]), classes: next.classes.map(className).join(", ") })];
-    if (road.seriesRaced < road.seriesNeeded) {
-      lines.push(t("Your pace asks for {n} different {tier} series first. You've raced {m}.",
-        { n: road.seriesNeeded, tier: t(LADDER_TIERS[road.tier]), m: road.seriesRaced }));
+    if (road.seriesRaced < road.seriesNeeded && road.seasonsAt < road.seriesNeeded) {
+      lines.push(t("Your pace asks for {n} {tier} seasons first, ideally in different series. You've raced {m}.",
+        { n: road.seriesNeeded, tier: t(LADDER_TIERS[road.tier]), m: road.seasonsAt }));
     }
     if (next.tier === "Expert") lines.push(t("The top tier also looks for {n} reputation.", { n: road.topTierReputation }));
     return lines.map(note);

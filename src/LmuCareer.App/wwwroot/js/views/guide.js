@@ -10,7 +10,7 @@ const FACTORY_SEAT = [
     title: mark("The ladder"),
     lines: [
       mark("Four tiers, Junior to Expert, in each kind of racing: open wheel, GT, touring and prototypes. A tier's series can be in LMU, rFactor 2 or RaceRoom, and every offer says which sim its seat is in."),
-      mark("Meet your team's target and teams a tier up call at the season's end. Your pace can ask you to race more than one series in a tier first."),
+      mark("Meet your team's target and teams a tier up call at the season's end. Your pace can ask for more than one season in a tier first; while it does, teams from the tier's other series call."),
       mark("Only the top tier asks for a reputation as well."),
       mark("A team from another kind of racing can offer a seat at your tier or below, never above. Your reputation counts for half there."),
     ],

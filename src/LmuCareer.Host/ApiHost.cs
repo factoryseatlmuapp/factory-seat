@@ -1074,10 +1074,9 @@ public sealed class ApiHost
             tier = current.Tier,
             steps = inDiscipline.GroupBy(s => s.Tier).OrderBy(g => g.Key)
                 .Select(g => new { tier = g.Key, classes = g.Select(s => s.CarClass).Distinct().ToList() }),
-            // Counted as FactorySeatRules.Held counts them.
-            seriesNeeded = Math.Min(FactorySeatTuning.HeldSeries(pace), ladder.Series.Count(s => s.Tier == current.Tier && s.Discipline == current.Discipline
-                && FactorySeatRules.Playable(s, career, ladder, _catalog))),
+            seriesNeeded = FactorySeatRules.HeldNeed(career, pace, current, ladder, _catalog),
             seriesRaced = FactorySeatRules.RacedIn(career, current.Tier, ladder, _catalog).Count,
+            seasonsAt = FactorySeatRules.SeasonsAt(career, current.Tier, ladder, _catalog),
             topTierReputation = FactorySeatTuning.TopTierReputation,
         };
     }
@@ -1243,7 +1242,8 @@ public sealed class ApiHost
         var approach = round is null ? null : Sponsorship.Approach(career, round, _catalog, _settings.BuiltLiveries,
             _settings.CustomSponsors.Select(s => s.ToSponsor()).ToList(), Language, DateTimeOffset.Now);
         // 1.5: a team a tier or class up can offer next season's seat, answered in the inbox.
-        var offered = round is null ? null : MidSeason.AfterRace(career, round, _catalog, _install, DateTimeOffset.Now);
+        var offered = round is null ? null : MidSeason.AfterRace(career, round, _catalog, _install, DateTimeOffset.Now,
+            pace: career.DriverId is { } driverId ? Drivers.Load(driverId)?.Pace : null);
         if (noticed is not null || approach is not null || offered is not null) _store.Save(career);
         return new { view = CareerView(career), noticed };
     }

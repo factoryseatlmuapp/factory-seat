@@ -46,10 +46,28 @@ public static class MidSeason
     private static int Ordinal(Season season, Round round) => season.ChampionshipRounds.ToList().IndexOf(round) + 1;
 
     /// <summary>
+    /// 2.0: while the pace holds the driver in their tier, a class from one of the tier's other
+    /// series (one not raced yet first), so a call can be the way on. Null otherwise.
+    /// </summary>
+    private static string? Sideways(Career career, Drivers.Pace pace, ContentCatalog catalog, Random random)
+    {
+        if (career.Kind != CareerKind.FactorySeat) return null;
+        var ladder = TierLadder.Default;
+        if (FactorySeatRules.Current(career.CurrentSeason, ladder, catalog) is not { } current) return null;
+        if (!FactorySeatRules.Held(career, pace, current, ladder, catalog)) return null;
+        var raced = FactorySeatRules.RacedIn(career, current.Tier, ladder, catalog);
+        return ladder.Series
+            .Where(s => s.Tier == current.Tier && s.Discipline == current.Discipline && s.StandIn is null
+                && !s.CarClass.Equals(current.CarClass, StringComparison.OrdinalIgnoreCase) && FactorySeatRules.Playable(s, career, ladder, catalog))
+            .OrderBy(s => raced.Contains(s.Id) ? 1 : 0).ThenBy(_ => random.Next())
+            .FirstOrDefault()?.CarClass;
+    }
+
+    /// <summary>
     /// After a championship round counted: maybe a team makes an offer, through the inbox.
     /// </summary>
     /// <returns>The offer's message, already in the inbox; null when no one called.</returns>
-    public static InboxMessage? AfterRace(Career career, Round round, ContentCatalog catalog, LmuInstall? install, DateTimeOffset now, Random? random = null)
+    public static InboxMessage? AfterRace(Career career, Round round, ContentCatalog catalog, LmuInstall? install, DateTimeOffset now, Random? random = null, Drivers.Pace? pace = null)
     {
         var season = career.CurrentSeason;
         if (!Runs(career) || round.Guest || round.Test is not null || round.SeriesId.Length > 0 || season.Review is not null) return null;
@@ -78,6 +96,7 @@ public static class MidSeason
             : Progression.NextClass(currentClass, c => catalog.Cars.Any(car => car.Class == c && Progression.CanOffer(car, career, install)), career.Path);
         if (next is not null && career.Reputation >= Progression.Threshold(next) - ClassUpWithin)
             candidates.Add((next, Progression.BestTier(career.Reputation, next)));
+        if (Sideways(career, pace ?? Drivers.Pace.ProperCareer, catalog, random) is { } sideways) candidates.Add((sideways, currentTier));
         candidates = candidates.Where(c => bigResult || position <= Progression.TargetFor(c.Tier)).ToList();
         if (candidates.Count == 0) return null;
         if (!bigResult && random.NextDouble() >= FormChance) return null;

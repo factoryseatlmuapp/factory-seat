@@ -143,6 +143,7 @@ public static class Progression
             AddImsa(career, catalog, install, new Random((seed ?? Seed(career)) ^ 0x1A5A));
             var held = FactorySeatRules.Current(season, TierLadder.Default, catalog) is { } current
                 && FactorySeatRules.Held(career, pace ?? Drivers.Pace.ProperCareer, current, TierLadder.Default, catalog);
+            if (held) FactorySeatRules.SidewaysCalls(career, career.Offers, TierLadder.Default, catalog, install, new Random((seed ?? Seed(career)) ^ 0x51DE));
             career.Offers = FactorySeatRules.Seat(career, career.Offers, stepUp, TierLadder.Default, catalog, new Random((seed ?? Seed(career)) ^ 0x5EA7), held);
             return true;
         }
@@ -437,7 +438,8 @@ public static class Progression
         if (MidSeason.SignedEarly(career) is { } early) return [early];
         var reputation = career.Reputation;
         var currentClass = season.Car.CarClass;
-        var currentCar = catalog.CarByType(season.Car.CarType);
+        // rF2 and RaceRoom cars carry no type names in the catalog: the folder finds them.
+        var currentCar = (season.Car.Folder is { Length: > 0 } folder ? catalog.Car(folder) : null) ?? catalog.CarByType(season.Car.CarType);
         var currentTeam = season.Contract?.TeamName is { Length: > 0 } contracted ? contracted : season.Car.TeamName;
 
         bool Drivable(CarInfo car) => CanOffer(car, career, install);

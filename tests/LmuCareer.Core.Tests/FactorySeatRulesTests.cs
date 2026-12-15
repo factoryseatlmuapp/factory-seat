@@ -73,9 +73,11 @@ public class FactorySeatRulesTests
     }
 
     [Fact]
-    public void A_season_repeating_a_series_doesnt_count_as_a_new_one()
+    public void A_season_repeating_a_series_clears_the_pace_as_a_second_season()
     {
-        Assert.DoesNotContain("Hyper", Classes(Finished("LMP2", 80, 1, Elms, ("LMP2", Elms)), Pace.ProperCareer));
+        // A driver who turns the tier's other seats down isn't held for good.
+        Assert.Contains("Hyper", Classes(Finished("LMP2", 80, 1, Elms, ("LMP2", Elms)), Pace.ProperCareer));
+        Assert.DoesNotContain("Hyper", Classes(Finished("LMP2", 80, 1, Elms), Pace.ProperCareer));
     }
 
     [Fact]
@@ -162,5 +164,41 @@ public class FactorySeatRulesTests
         Progression.EndSeason(lmu, Catalog, install: null, seed: 1);
         Progression.EndSeason(withPace, Catalog, install: null, seed: 1, pace: Pace.LongRoad);
         Assert.Equal(lmu.Offers.Select(o => (o.TeamName, o.CarClass)), withPace.Offers.Select(o => (o.TeamName, o.CarClass)));
+    }
+
+    private static Career UsfPro(params (string Class, string EventId)[] past)
+    {
+        var career = Finished("USF Pro 2000", 50, 1, "rf2-rti-long-beach", past);
+        career.Rf2Content = [.. Catalog.Tracks.Where(t => t.Sim == Sim.Rf2).Select(t => t.Folder), .. Catalog.Cars.Where(c => c.Sim == Sim.Rf2).Select(c => c.Folder)];
+        career.CurrentSeason.Car = new CareerCar("Tatuus PM-18", "USF Pro 2000", "7", "Exclusive Autosport") { Folder = "Tatuus_PM-18_2018" };
+        return career;
+    }
+
+    [Fact]
+    public void An_rf2_team_wants_its_driver_back_after_a_season_on_target()
+    {
+        var career = UsfPro();
+        Progression.EndSeason(career, Catalog, install: null, seed: 1, pace: Pace.ProperCareer);
+        Assert.Contains(career.Offers, o => o.Kind == OfferKind.ReSign && o.TeamName == "Exclusive Autosport");
+    }
+
+    [Fact]
+    public void A_driver_the_pace_holds_hears_from_the_tiers_other_series()
+    {
+        var career = UsfPro();
+        Progression.EndSeason(career, Catalog, install: null, seed: 1, pace: Pace.ProperCareer);
+        var mid = Ladder.Series.Where(s => s.Tier == Tier.Mid && s.Discipline == Discipline.OpenWheel && s.CarClass != "USF Pro 2000").Select(s => s.Id).ToList();
+        Assert.Contains(career.Offers, o => mid.Contains(o.SeriesId ?? ""));
+        Assert.DoesNotContain(career.Offers, o => Ladder.Get(o.SeriesId ?? "")?.Tier > Tier.Mid);
+    }
+
+    [Fact]
+    public void A_second_season_in_the_same_series_clears_the_pace_too()
+    {
+        var career = UsfPro(("USF Pro 2000", "rf2-rti-long-beach"));
+        var current = FactorySeatRules.Current(career.CurrentSeason, Ladder, Catalog)!;
+        Assert.Equal(1, FactorySeatRules.RacedIn(career, Tier.Mid, Ladder, Catalog).Count);
+        Assert.False(FactorySeatRules.Held(career, Pace.ProperCareer, current, Ladder, Catalog));
+        Assert.True(FactorySeatRules.Held(UsfPro(), Pace.ProperCareer, current, Ladder, Catalog));
     }
 }

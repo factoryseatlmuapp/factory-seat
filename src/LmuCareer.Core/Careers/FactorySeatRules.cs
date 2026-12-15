@@ -112,8 +112,67 @@ public static class FactorySeatRules
     /// </summary>
     public static bool Held(Career career, Pace pace, SeriesInfo current, TierLadder ladder, ContentCatalog catalog)
     {
-        var there = ladder.Series.Count(s => s.Tier == current.Tier && s.Discipline == current.Discipline && Playable(s, career, ladder, catalog));
-        return RacedIn(career, current.Tier, ladder, catalog).Count < Math.Min(FactorySeatTuning.HeldSeries(pace), there);
+        var need = HeldNeed(career, pace, current, ladder, catalog);
+        // As many seasons in one series also do: turning down the tier's other seats never leaves a driver stuck.
+        return RacedIn(career, current.Tier, ladder, catalog).Count < need && SeasonsAt(career, current.Tier, ladder, catalog) < need;
+    }
+
+    /// <summary>How many of the tier's series the pace asks for, never more than the driver can race.</summary>
+    public static int HeldNeed(Career career, Pace pace, SeriesInfo current, TierLadder ladder, ContentCatalog catalog) =>
+        Math.Min(FactorySeatTuning.HeldSeries(pace),
+            ladder.Series.Count(s => s.Tier == current.Tier && s.Discipline == current.Discipline && Playable(s, career, ladder, catalog)));
+
+    /// <summary>Seasons raced at a tier, this one included.</summary>
+    public static int SeasonsAt(Career career, Tier tier, TierLadder ladder, ContentCatalog catalog) =>
+        career.PastSeasons.Append(career.CurrentSeason).Count(s => Current(s, ladder, catalog)?.Tier == tier);
+
+    /// <summary>
+    /// A driver the pace holds hears from the tier's other series, the ones not raced yet first:
+    /// that's the way on. Up to two teams, from different series.
+    /// </summary>
+    public static void SidewaysCalls(Career career, List<TeamOffer> offers, TierLadder ladder, ContentCatalog catalog, LmuInstall? install, Random random)
+    {
+        var season = career.CurrentSeason;
+        if (season.Review is not { } review || Current(season, ladder, catalog) is not { } current) return;
+        var raced = RacedIn(career, current.Tier, ladder, catalog);
+        var others = ladder.Series
+            .Where(s => s.Tier == current.Tier && s.Discipline == current.Discipline && s.Id != current.Id && s.StandIn is null
+                && !s.CarClass.Equals(current.CarClass, StringComparison.OrdinalIgnoreCase) && Playable(s, career, ladder, catalog))
+            .OrderBy(s => raced.Contains(s.Id) ? 1 : 0).ThenBy(_ => random.Next())
+            .ToList();
+        var added = 0;
+        foreach (var series in others)
+        {
+            if (added == 2) break;
+            if (offers.Any(o => o.CarClass.Equals(series.CarClass, StringComparison.OrdinalIgnoreCase))) continue;
+            var seats = RealLineups.Teams(catalog, career)
+                .Where(t => t.Class.Equals(series.CarClass, StringComparison.OrdinalIgnoreCase))
+                .Select(t => (Team: t, Car: t.Cars.Select(catalog.Car).OfType<CarInfo>().FirstOrDefault(c => Progression.CanOffer(c, career, install))
+                    ?? catalog.Cars.FirstOrDefault(c => c.Class == t.Class && Progression.CanOffer(c, career, install))))
+                .Where(x => x.Car is not null)
+                .OrderBy(x => x.Team.Tier).ThenBy(_ => random.Next())
+                .ToList();
+            if (seats.Count == 0) continue;
+            // A strong season gets the better teams' attention.
+            var (team, car) = review.TargetMet ? seats[0] : seats[random.Next(seats.Count)];
+            var reason = Phrase.Of("{series} wants a driver with your results", ("series", series.Name));
+            var offer = new TeamOffer
+            {
+                Id = $"s{season.Number}-side{added + 1}",
+                Kind = OfferKind.Move,
+                TeamName = team.Name,
+                CarClass = team.Class,
+                CarFolder = car!.Folder,
+                Tier = team.Tier,
+                TargetPosition = Progression.TargetFor(team.Tier),
+                Numbers = team.Numbers,
+                Reason = reason.ToString(),
+                ReasonText = reason,
+            };
+            Negotiation.Open(offer, Negotiation.Leverage(offer.TargetPosition, review.ChampionshipPosition), random);
+            offers.Add(offer);
+            added++;
+        }
     }
 
     /// <summary>
