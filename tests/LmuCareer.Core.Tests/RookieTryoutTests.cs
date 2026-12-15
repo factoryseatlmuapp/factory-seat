@@ -27,6 +27,21 @@ public class RookieTryoutTests
     }
 
     [Theory]
+    [InlineData(true, false, "GT3", true)]
+    [InlineData(true, false, "LMP3", true)]
+    [InlineData(true, true, "GT3", false)]
+    [InlineData(false, false, "GT3", false)]
+    public void A_new_Factory_Seat_driver_starting_in_LMU_must_try_out(bool factorySeat, bool carriedOver, string carClass, bool required) =>
+        Assert.Equal(required, RookieTryouts.Required(factorySeat, carriedOver, carClass));
+
+    [Fact]
+    public void Another_sims_junior_series_holds_no_tryouts()
+    {
+        var junior = TierLadder.Default.Series.First(s => s.Sim != Sim.Lmu).CarClass;
+        Assert.False(RookieTryouts.Required(true, false, junior));
+    }
+
+    [Theory]
     [InlineData("GT3")]
     [InlineData("LMP3")]
     [InlineData("LMP2")]

@@ -418,12 +418,17 @@ export async function newCareerView(view) {
       footer(next("season")));
   }
 
-  // Tryouts are held in LMU.
-  const tryouts = () => draft.mode === "career" && draft.tryouts && !juniorStart();
+  // Tryouts are held in LMU. A new Factory Seat driver always earns the first seat; a carried-over one isn't a rookie.
+  const rookieTryouts = () => factorySeat() && !draft.carryFrom && !juniorStart();
+  const tryouts = () => draft.mode === "career" && !juniorStart() && (factorySeat() ? !draft.carryFrom : draft.tryouts);
 
   /** Pick a team yourself or try out for one; only a career has teams to try out for. */
   function tryoutField() {
-    if (draft.mode !== "career" || juniorStart()) return null;
+    if (draft.mode !== "career" || juniorStart() || (factorySeat() && draft.carryFrom)) return null;
+    if (rookieTryouts()) return h("div", { class: "card quiet", style: { marginBottom: "18px", maxWidth: "820px" } },
+      h("h3", {}, t("Your first seat is earned")),
+      h("div", { class: "faint", style: { marginTop: "6px" } },
+        t("Before the season, three teams in this class test you at one track: a front-runner, a midfield team and a backmarker. The best team you impress signs you, with their car and number. Impress none and the backmarker still gives you a chance.")));
     const pick = (value) => { draft.tryouts = value; show("car"); };
     return h("div", { class: "grid-2", style: { marginBottom: "18px", maxWidth: "820px" } },
       [[false, t("Pick your team"), t("Choose your car below. Your first race tells the app which team and number you drive for.")],

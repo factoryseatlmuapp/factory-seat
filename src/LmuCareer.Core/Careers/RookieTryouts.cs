@@ -14,6 +14,13 @@ public static class RookieTryouts
     /// Puts the tryouts at the front of season 1 and gives the player the backmarker's seat until they
     /// settle. False when fewer than two teams in the class have a car the player can drive.
     /// </summary>
+    /// <summary>
+    /// A new Factory Seat driver starting in LMU always tries out: the first seat is earned. A driver
+    /// carried over from an LMU career isn't a rookie, and other sims' junior series hold no tryouts.
+    /// </summary>
+    public static bool Required(bool factorySeat, bool carriedOver, string carClass) =>
+        factorySeat && !carriedOver && !LmuLadder.IsOtherSim(carClass);
+
     public static bool Plan(Career career, ContentCatalog catalog, LmuInstall? install, int? seed = null)
     {
         var season = career.CurrentSeason;

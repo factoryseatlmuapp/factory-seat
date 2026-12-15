@@ -733,7 +733,9 @@ public sealed class ApiHost
         career.CurrentSeason.ReputationRules = Progression.ReputationRulesFor(career);
         if (driver is null && args.TryGetProperty("newGamePlus", out var ngp) && ngp.ValueKind == JsonValueKind.Object) StartNewGamePlus(career, ngp);
         // A class with too few teams to try out for keeps the team the player picked.
-        if (args.TryGetProperty("tryouts", out var tryouts) && tryouts.ValueKind == JsonValueKind.True)
+        var carriedOver = args.TryGetProperty("carryFrom", out var carried) && carried.ValueKind == JsonValueKind.String && carried.GetString() is { Length: > 0 };
+        if (RookieTryouts.Required(driver is not null, carriedOver, carClass)
+            || args.TryGetProperty("tryouts", out var tryouts) && tryouts.ValueKind == JsonValueKind.True)
         {
             if (LmuLadder.IsOtherSim(carClass)) throw new PlayerError("Tryouts are held in LMU only for now.");
             RookieTryouts.Plan(career, _catalog, _install);
