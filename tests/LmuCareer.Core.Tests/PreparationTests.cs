@@ -182,6 +182,18 @@ public class PreparationTests
     }
 
     [Fact]
+    public void Another_sims_race_gets_the_advice_without_LMUs_number()
+    {
+        var career = Season(1, Counted(1, 2));
+        Next(career).Practice = new PracticeRead(1, 12, 99.0, 101.0, "AI 1", null);
+        Next(career).Sim = Sim.Rf2;
+
+        var pace = Preparation.Pace(career, Next(career), strengthNow: 90)!;
+        Assert.Equal(PaceAdvice.TooEasy, pace.Advice);
+        Assert.Equal((null, null), (pace.Strength, pace.Suggested));
+    }
+
+    [Fact]
     public void Last_visit_here_counts_from_the_strength_it_was_raced_at()
     {
         // Last time here: AI Strength 96 and 2 s quicker on a 101.5 s lap, about 5 points.

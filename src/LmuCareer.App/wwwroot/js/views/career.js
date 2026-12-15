@@ -809,13 +809,23 @@ export async function careerView(view, id, tab) {
     const here = data.preparation?.pace;
     if (!here && !pace?.last) return null;
     const s = (gap) => number(Math.abs(gap), 1);
-    const advice = {
-      TooEasy: [t("The AI is too easy"), t("Raise Opponent Difficulty a few points in LMU's Race Weekend settings before the next race."), ""],
+    // RaceRoom calls it AI difficulty; LMU and rFactor 2 call it AI Strength.
+    const sim = season().rounds.find((r) => r.state !== "Completed")?.sim ?? "Lmu";
+    const advice = (sim === "RaceRoom" ? {
+      TooEasy: [t("The AI is too easy"), t("Raise the AI difficulty a few points in RaceRoom before the next race."), ""],
+      BitEasy: [t("The AI is a bit easy"), t("A notch more AI difficulty would make it a fight."), ""],
+      Matched: [t("About right"), t("You and the AI are well matched. Leave the AI difficulty where it is."), "good"],
+      TooHard: [t("The AI is too quick"), t("Lower the AI difficulty a few points, or get some practice laps in."), ""],
+      BitHard: [t("The AI is a bit quick"), t("A notch less AI difficulty, or run a practice to learn the track."), ""],
+    } : {
+      TooEasy: [t("The AI is too easy"), sim === "Rf2"
+        ? t("Raise AI Strength a few points in rFactor 2 before the next race.")
+        : t("Raise Opponent Difficulty a few points in LMU's Race Weekend settings before the next race."), ""],
       BitEasy: [t("The AI is a bit easy"), t("A notch more AI Strength would make it a fight."), ""],
       Matched: [t("About right"), t("You and the AI are well matched. Leave AI Strength where it is."), "good"],
       TooHard: [t("The AI is too quick"), t("Lower AI Strength a few points, or get some practice laps in."), ""],
       BitHard: [t("The AI is a bit quick"), t("A notch less AI Strength, or run a practice to learn the track."), ""],
-    }[here?.advice ?? pace.advice];
+    })[here?.advice ?? pace.advice];
     const quicker = (here?.gap ?? pace.recentGap) <= 0;
     const basis = !here || here.source === "Season"
       ? [

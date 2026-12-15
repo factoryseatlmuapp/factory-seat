@@ -155,6 +155,10 @@ public static class Preparation
         var pro = Pro(career, round);
         if (pro) pace = pace with { Advice = Harder(pace.Advice) };
 
+        // Only LMU's AI Strength can be read back; another sim's race gets the advice without a number,
+        // since LMU's level says nothing about the AI it runs.
+        if (round.Sim != Sim.Lmu) return pace with { MeasuredAt = null };
+
         // The level now: what LMU last wrote, else the strength of the latest race it proved.
         var now = strengthNow ?? LastStrength(career);
         return pace with
