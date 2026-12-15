@@ -1811,6 +1811,9 @@ export async function careerView(view, id, tab) {
   function roadNext() {
     const road = data.road;
     const note = (text) => h("div", { class: "faint", style: { marginTop: "6px", fontSize: "12px" } }, text);
+    // Once next season's seat is signed, what it takes to get one no longer matters.
+    const nextSeat = (data.career.earlyOffers ?? []).find((o) => o.early === "Signed");
+    if (nextSeat) return note(t("Signed with {team} for next season: {class}.", { team: nextSeat.teamName, class: className(nextSeat.carClass) }));
     const next = road.steps.find((s) => TIER_ORDER.indexOf(s.tier) > TIER_ORDER.indexOf(road.tier));
     if (!next) return note(road.tier === "Expert" ? t("You're at the top of the ladder.") : t("Nothing above your series is installed in your sims."));
     // LMU's classes span tiers (GT3 is ELMS, WEC and GTD Pro), so there the series say where the step goes.
