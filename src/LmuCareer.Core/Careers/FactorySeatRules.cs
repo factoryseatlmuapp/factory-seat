@@ -193,7 +193,7 @@ public static class FactorySeatRules
                 Reason = reason.ToString(),
                 ReasonText = reason,
             };
-            Negotiation.Open(offer, Negotiation.Leverage(offer.TargetPosition, review.ChampionshipPosition), random);
+            Negotiation.Open(offer, Negotiation.Leverage(offer.TargetPosition, review.ChampionshipPosition), random, !career.NoLmu);
             offers.Add(offer);
             added++;
         }
@@ -332,7 +332,7 @@ public static class FactorySeatRules
             Reason = reason.ToString(),
             ReasonText = reason,
         };
-        Negotiation.Open(offer, Negotiation.Leverage(offer.TargetPosition, review.ChampionshipPosition), random);
+        Negotiation.Open(offer, Negotiation.Leverage(offer.TargetPosition, review.ChampionshipPosition), random, !career.NoLmu);
         var at = offers.FindIndex(o => o.Kind != OfferKind.ReSign);
         offers.Insert(at < 0 ? offers.Count : at, offer);
     }

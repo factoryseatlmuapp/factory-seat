@@ -1693,7 +1693,7 @@ export async function careerView(view, id, tab) {
             : [stepper(t("Gains"), "gain", t("Every reputation gain this season is multiplied by this.")),
               stepper(t("Losses"), "loss", t("Every reputation loss this season is multiplied by this."))]),
         h("div", { class: "section-title", style: { marginTop: "14px" } }, t("Perks (up to {n})", { n: 3 })),
-        h("div", { class: "offer-perks" }, Object.keys(PERKS).map((p) => {
+        h("div", { class: "offer-perks" }, Object.keys(PERKS).filter((p) => data.guestDrives || p !== "GuestDrivePriority").map((p) => {
           const on = ask.perks.has(p);
           return h("label", { class: "perk-pick" + (on ? " on" : "") },
             h("input", {

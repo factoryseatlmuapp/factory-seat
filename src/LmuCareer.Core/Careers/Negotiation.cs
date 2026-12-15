@@ -87,7 +87,7 @@ public static class Negotiation
     }
 
     /// <summary>The perks a team opens with: front-runners 0–1 (engineer or garage), midfield 1–2, back-markers 2–3.</summary>
-    public static List<Perk> OpeningPerks(int tier, Random random)
+    public static List<Perk> OpeningPerks(int tier, Random random, bool guestDrives = true)
     {
         var (pool, min, max) = tier switch
         {
@@ -95,15 +95,16 @@ public static class Negotiation
             2 => (Enum.GetValues<Perk>(), 1, 2),
             _ => (Enum.GetValues<Perk>(), 2, 3),
         };
+        if (!guestDrives) pool = pool.Where(p => p != Perk.GuestDrivePriority).ToArray();
         var count = random.Next(min, max + 1);
         return pool.OrderBy(_ => random.Next()).Take(count).OrderBy(p => p).ToList();
     }
 
     /// <summary>Sets a fresh offer's opening terms: the team's prestige both ways, its perks and how far it will move.</summary>
-    public static void Open(TeamOffer offer, int leverage, Random random)
+    public static void Open(TeamOffer offer, int leverage, Random random, bool guestDrives = true)
     {
         offer.GainModifier = offer.LossModifier = Progression.Prestige(offer.Tier);
-        offer.Perks = OpeningPerks(offer.Tier, random);
+        offer.Perks = OpeningPerks(offer.Tier, random, guestDrives);
         offer.Budget = offer.Perks.Sum(Cost) + Room(leverage);
     }
 

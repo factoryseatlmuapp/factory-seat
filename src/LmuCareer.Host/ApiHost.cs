@@ -182,6 +182,7 @@ public sealed class ApiHost
         try
         {
             career = _store.Load(id).Career;
+            career.NoLmu = _install is null;
         }
         catch (FileNotFoundException)
         {
@@ -812,6 +813,7 @@ public sealed class ApiHost
     private Career Load(JsonElement args)
     {
         var loaded = _store.Load(Guid.Parse(Str(args, "id")));
+        loaded.Career.NoLmu = _install is null;
         return loaded.Career;
     }
 
@@ -950,6 +952,8 @@ public sealed class ApiHost
         // 1.5.1: the briefing's temperatures in LMU's own units.
         fahrenheit = _install is not null && WeatherProof.Fahrenheit(_install.SettingsFile) == true,
         atLastResort = Retirement.AtLastResort(career),
+        // Guest drives are raced in LMU, so without it there's no guest-drive perk to ask for.
+        guestDrives = _install is not null,
         // 2.0: which LMP2 calendar the next season's builder starts on.
         suggestFullWec = FactorySeatRules.SuggestFullWec(career, LmuLadder.Lmp2, TierLadder.Default, _catalog),
         // 2.0: the series each offer's seat is in, highest first, and the championship its calendar comes from.

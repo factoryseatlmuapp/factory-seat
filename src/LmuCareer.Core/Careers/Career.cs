@@ -712,6 +712,13 @@ public sealed class Career
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool RaceRoom { get; set; }
 
+    /// <summary>
+    /// LMU, where guest drives are raced, isn't on this PC: no team offers guest-drive priority.
+    /// Set by the host each time the career is loaded, so it follows the PC, not the save.
+    /// </summary>
+    [JsonIgnore]
+    public bool NoLmu { get; set; }
+
     public Season CurrentSeason { get; set; } = new();
     public List<Season> PastSeasons { get; set; } = [];
 

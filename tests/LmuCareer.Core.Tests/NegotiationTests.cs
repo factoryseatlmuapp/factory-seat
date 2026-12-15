@@ -168,4 +168,14 @@ public class NegotiationTests
         Assert.Equal([Perk.ExpertEngineer], next.Contract!.Perks);
         Assert.Equal((1.2m, 1.1m), Progression.Modifiers(next.Contract));
     }
+
+    [Fact]
+    public void Without_LMU_no_team_opens_with_guest_drive_priority()
+    {
+        // Back-markers open with 2-3 of every perk, so over many seeds guest drives would turn up.
+        var seeds = Enumerable.Range(0, 200).Select(seed => new Random(seed)).ToList();
+        Assert.Contains(seeds.Select(r => Negotiation.OpeningPerks(3, new Random(r.Next()))), p => p.Contains(Perk.GuestDrivePriority));
+        Assert.DoesNotContain(Enumerable.Range(0, 200).Select(seed => Negotiation.OpeningPerks(3, new Random(seed), guestDrives: false)),
+            p => p.Contains(Perk.GuestDrivePriority));
+    }
 }

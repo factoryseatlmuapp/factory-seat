@@ -149,7 +149,7 @@ public static class MidSeason
                 : Phrase.Of("your form: P{n} in the championship", ("n", position));
             offer.Reason = reason.ToString();
             offer.ReasonText = reason;
-            Negotiation.Open(offer, Negotiation.Leverage(offer.TargetPosition, position), random);
+            Negotiation.Open(offer, Negotiation.Leverage(offer.TargetPosition, position), random, !career.NoLmu);
             Teams.AddImsa(career, [offer], catalog, install, random);
             career.EarlyOffers.Add(offer);
             // Teams try to sway you: a team a class up always wants a look in its car first, a team in the class half the time.

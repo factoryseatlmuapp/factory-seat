@@ -686,7 +686,7 @@ public static class Progression
     {
         foreach (var offer in offers.Where(o => !o.UnderContract))
             Negotiation.Open(offer, Negotiation.Leverage(offer.TargetPosition, review.ChampionshipPosition),
-                new Random(Seed(career) ^ Negotiation.Hash(offer.Id)));
+                new Random(Seed(career) ^ Negotiation.Hash(offer.Id)), !career.NoLmu);
         foreach (var offer in offers.Where(o => o.UnderContract && o.GainModifier is null))
             offer.GainModifier = offer.LossModifier = Prestige(offer.Tier);
 
