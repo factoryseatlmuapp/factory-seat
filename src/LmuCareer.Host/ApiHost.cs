@@ -1080,7 +1080,7 @@ public sealed class ApiHost
             discipline = current.Discipline,
             tier = current.Tier,
             steps = inDiscipline.GroupBy(s => s.Tier).OrderBy(g => g.Key)
-                .Select(g => new { tier = g.Key, classes = g.Select(s => s.CarClass).Distinct().ToList() }),
+                .Select(g => new { tier = g.Key, classes = g.Select(s => s.CarClass).Distinct().ToList(), series = g.Select(s => s.Name).ToList() }),
             seriesNeeded = FactorySeatRules.HeldNeed(career, pace, current, ladder, _catalog),
             seriesRaced = FactorySeatRules.RacedIn(career, current.Tier, ladder, _catalog).Count,
             seasonsAt = FactorySeatRules.SeasonsAt(career, current.Tier, ladder, _catalog),

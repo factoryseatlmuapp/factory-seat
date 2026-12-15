@@ -1761,14 +1761,14 @@ export async function careerView(view, id, tab) {
     return t("A seat in their {car}.", { car: car?.name ?? t("car") });
   }
 
-  // 2.0: outside LMU the ladder is the driver's own discipline, tier by tier, not LMU's two roads.
-  function ownRoad() { return data.road && !inLmu(); }
+  // 2.0: the ladder is the driver's own discipline, tier by tier, in LMU too: LMU's classic roads don't apply.
+  function ownRoad() { return !!data.road; }
 
   function roadSteps() {
     const road = data.road;
     return h("div", { class: "row", style: { margin: "14px 0 4px", gap: "6px", flexWrap: "wrap" } },
       road.steps.map((step, i) => [i ? h("span", { class: "faint" }, "›") : null,
-        h("span", { class: "ladder-step" + (step.tier === road.tier ? " here" : ""), title: step.classes.map(className).join(", ") },
+        h("span", { class: "ladder-step" + (step.tier === road.tier ? " here" : ""), title: (inLmu() ? step.series : step.classes.map(className)).join(", ") },
           step.tier === road.tier ? chip(season().car.carClass) : h("span", { class: "chip" }, t(LADDER_TIERS[step.tier])))]),
       h("div", { class: "spacer" }),
       h("span", { class: "muted" }, t(ROADS[road.discipline] ?? ROADS.OpenWheel)));
@@ -1786,8 +1786,9 @@ export async function careerView(view, id, tab) {
     const note = (text) => h("div", { class: "faint", style: { marginTop: "6px", fontSize: "12px" } }, text);
     const next = road.steps.find((s) => TIER_ORDER.indexOf(s.tier) > TIER_ORDER.indexOf(road.tier));
     if (!next) return note(road.tier === "Expert" ? t("You're at the top of the ladder.") : t("Nothing above your series is installed in your sims."));
+    // LMU's classes span tiers (GT3 is ELMS, WEC and GTD Pro), so there the series say where the step goes.
     const lines = [t("Next: {tier} ({classes}). Meet your team's target and teams there call at the season's end.",
-      { tier: t(LADDER_TIERS[next.tier]), classes: next.classes.map(className).join(", ") })];
+      { tier: t(LADDER_TIERS[next.tier]), classes: inLmu() ? next.series.join(", ") : next.classes.map(className).join(", ") })];
     if (road.seriesRaced < road.seriesNeeded && road.seasonsAt < road.seriesNeeded) {
       lines.push(t("Your pace asks for {n} {tier} seasons first, ideally in different series. You've raced {m}.",
         { n: road.seriesNeeded, tier: t(LADDER_TIERS[road.tier]), m: road.seasonsAt }));
