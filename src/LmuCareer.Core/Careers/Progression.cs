@@ -145,7 +145,10 @@ public static class Progression
             AddImsa(career, catalog, install, new Random((seed ?? Seed(career)) ^ 0x1A5A));
             var held = FactorySeatRules.Current(season, TierLadder.Default, catalog) is { } current
                 && FactorySeatRules.Held(career, pace ?? Drivers.Pace.ProperCareer, current, TierLadder.Default, catalog);
-            if (held && !signed) FactorySeatRules.SidewaysCalls(career, career.Offers, TierLadder.Default, catalog, install, new Random((seed ?? Seed(career)) ^ 0x51DE));
+            // At the top the other series call every season, but a deal still running holds the driver.
+            var free = FactorySeatRules.AtTop(career, TierLadder.Default, catalog)
+                && (!career.Offers.Any(o => o.UnderContract) || Negotiation.Holds(season, Perk.ReleaseClause));
+            if ((held || free) && !signed) FactorySeatRules.SidewaysCalls(career, career.Offers, TierLadder.Default, catalog, install, new Random((seed ?? Seed(career)) ^ 0x51DE));
             career.Offers = FactorySeatRules.Seat(career, career.Offers, stepUp, TierLadder.Default, catalog, new Random((seed ?? Seed(career)) ^ 0x5EA7), held);
             return true;
         }

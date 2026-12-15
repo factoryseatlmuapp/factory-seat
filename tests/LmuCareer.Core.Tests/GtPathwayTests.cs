@@ -257,6 +257,77 @@ public class GtPathwayTests
         Assert.Equal("Genesis Magma Racing", Assert.Single(End(career, Pace.ProperCareer)).TeamName);
     }
 
+    /// <summary>A champion in a top Hypercar team, three seasons into the top tier, so the pace no longer holds them.</summary>
+    private static Career Settled(int seasonsLeft = 1, params Perk[] perks)
+    {
+        var career = Factory("Cadillac_V-lmdh_2023", "Cadillac WTR", 1);
+        career.RaceRoom = true;
+        career.CurrentSeason.ReputationRules = Progression.CurrentReputationRules;
+        career.CurrentSeason.Contract = new Contract
+        {
+            TeamName = "Cadillac WTR", Tier = 1, TargetPosition = 3, SeriesId = "lmu-wec-hyper", SeasonsLeft = seasonsLeft, Perks = [.. perks],
+        };
+        for (var n = 1; n <= 3; n++)
+        {
+            career.PastSeasons.Add(new Season
+            {
+                Number = n,
+                Car = career.CurrentSeason.Car,
+                Contract = new Contract { TeamName = "Cadillac WTR", SeriesId = "lmu-wec-hyper" },
+                Rounds = [new Round { Number = 1, EventId = Wec }],
+            });
+        }
+        career.CurrentSeason.Number = 4;
+        return career;
+    }
+
+    [Fact]
+    public void At_the_top_other_series_call_at_every_review_unless_a_deal_holds_the_driver()
+    {
+        static bool Sideways(TeamOffer o) => o.Id.Contains("-side");
+        var settled = Settled();
+        Assert.False(FactorySeatRules.Held(settled, Pace.ProperCareer, Ladder.Get("lmu-wec-hyper")!, Ladder, Catalog));
+
+        var calls = End(settled, Pace.ProperCareer).Where(Sideways).ToList();
+        Assert.NotEmpty(calls);
+        Assert.All(calls, o => Assert.NotEqual("Hyper", o.CarClass));
+        Assert.All(calls, o => Assert.Equal(Tier.Expert, TopTier(o)));
+
+        Assert.DoesNotContain(End(Settled(seasonsLeft: 2), Pace.ProperCareer), Sideways);
+        Assert.Contains(End(Settled(2, Perk.ReleaseClause), Pace.ProperCareer), Sideways);
+    }
+
+    [Fact]
+    public void At_the_top_every_other_discipline_is_open_but_the_makes_factory_seats()
+    {
+        var career = Settled();
+        var others = FactorySeatRules.OtherSeries(career, Ladder.Get("lmu-wec-hyper")!, Ladder, Catalog, new Random(1));
+        Assert.Contains(others, s => s.Discipline == Discipline.Touring);
+        Assert.DoesNotContain(others, s => s.Factory);
+    }
+
+    [Fact]
+    public void A_double_points_win_in_a_top_seat_brings_a_mid_season_call_that_is_not_a_step_up()
+    {
+        var kinds = new HashSet<bool>();
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var career = Settled();
+            var rounds = career.CurrentSeason.Rounds;
+            rounds[3] = ProgressionTests.Counted(4, 1, "Hyper", weight: 2);
+            rounds[4] = new Round { Number = 5, EventName = "Round 5", EventId = Wec };
+            rounds[5] = new Round { Number = 6, EventName = "Round 6", EventId = Wec };
+
+            Assert.NotNull(MidSeason.AfterRace(career, rounds[3], Catalog, null, DateTimeOffset.UnixEpoch, new Random(seed), Pace.ProperCareer));
+            var offer = Assert.Single(career.EarlyOffers);
+            Assert.Equal(OfferKind.Move, offer.Kind);
+            Assert.NotEqual("Cadillac WTR", offer.TeamName);
+            kinds.Add(offer.CarClass == "Hyper");
+        }
+        // Both a rival team and another series get their turn.
+        Assert.Equal(2, kinds.Count);
+    }
+
     [Fact]
     public void Below_the_top_level_no_make_calls()
     {

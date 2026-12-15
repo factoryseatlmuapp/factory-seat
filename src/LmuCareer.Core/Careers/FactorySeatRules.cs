@@ -126,22 +126,35 @@ public static class FactorySeatRules
     public static int SeasonsAt(Career career, Tier tier, TierLadder ladder, ContentCatalog catalog) =>
         career.PastSeasons.Append(career.CurrentSeason).Count(s => Current(s, ladder, catalog)?.Tier == tier);
 
+    /// <summary>Whether the season is at the top of the ladder, where the only way on is another of its series.</summary>
+    public static bool AtTop(Career career, TierLadder ladder, ContentCatalog catalog) =>
+        career.Kind == CareerKind.FactorySeat && Current(career.CurrentSeason, ladder, catalog)?.Tier == Tier.Expert;
+
     /// <summary>
-    /// A driver the pace holds hears from the tier's other series, the ones not raced yet first:
-    /// that's the way on. Up to two teams, from different series.
+    /// The tier's other series a team could call from, the ones not raced yet first. At the top they
+    /// come from every discipline; a factory seat is the make's to offer (<see cref="BrandCalls"/>).
+    /// </summary>
+    public static List<SeriesInfo> OtherSeries(Career career, SeriesInfo current, TierLadder ladder, ContentCatalog catalog, Random random)
+    {
+        var raced = RacedIn(career, current.Tier, ladder, catalog);
+        return ladder.Series
+            .Where(s => s.Tier == current.Tier && s.Id != current.Id && s.StandIn is null
+                && (s.Discipline == current.Discipline || (current.Tier == Tier.Expert && !s.Factory))
+                && !s.CarClass.Equals(current.CarClass, StringComparison.OrdinalIgnoreCase) && Playable(s, career, ladder, catalog))
+            .OrderBy(s => raced.Contains(s.Id) ? 1 : 0).ThenBy(_ => random.Next())
+            .ToList();
+    }
+
+    /// <summary>
+    /// A driver the pace holds, or one at the top, hears from the tier's other series: that's the
+    /// way on. Up to two teams, from different series.
     /// </summary>
     public static void SidewaysCalls(Career career, List<TeamOffer> offers, TierLadder ladder, ContentCatalog catalog, LmuInstall? install, Random random)
     {
         var season = career.CurrentSeason;
         if (season.Review is not { } review || Current(season, ladder, catalog) is not { } current) return;
-        var raced = RacedIn(career, current.Tier, ladder, catalog);
-        var others = ladder.Series
-            .Where(s => s.Tier == current.Tier && s.Discipline == current.Discipline && s.Id != current.Id && s.StandIn is null
-                && !s.CarClass.Equals(current.CarClass, StringComparison.OrdinalIgnoreCase) && Playable(s, career, ladder, catalog))
-            .OrderBy(s => raced.Contains(s.Id) ? 1 : 0).ThenBy(_ => random.Next())
-            .ToList();
         var added = 0;
-        foreach (var series in others)
+        foreach (var series in OtherSeries(career, current, ladder, catalog, random))
         {
             if (added == 2) break;
             if (offers.Any(o => o.CarClass.Equals(series.CarClass, StringComparison.OrdinalIgnoreCase))) continue;
