@@ -1009,7 +1009,7 @@ public sealed class ApiHost
                     : null,
             joining = Loyalties.Key(o.CarClass, o.CarFolder, o.TeamName, _catalog) is { } key && Loyalties.Find(career, key.Kind, key.Id) is { } with
                 && (Loyalties.Key(career.CurrentSeason, _catalog) != key)
-                ? new { name = Loyalties.Name(career, with, _catalog), stage = Loyalties.Stage(with.Points), with.Burned }
+                ? new { name = Loyalties.Name(career, with, _catalog), stage = Loyalties.Stage(with.Points), with.Kind, with.Burned }
                 : null,
             rival = Rivals.IsRivalTeam(career, o.TeamName),
         }),

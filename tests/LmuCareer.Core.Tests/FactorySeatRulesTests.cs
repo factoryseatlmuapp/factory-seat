@@ -137,7 +137,7 @@ public class FactorySeatRulesTests
         career.Rf2Content = [.. Catalog.Tracks.Where(t => t.Sim == Sim.Rf2).Select(t => t.Folder), .. Catalog.Cars.Where(c => c.Sim == Sim.Rf2).Select(c => c.Folder)];
         var kept = FactorySeatRules.Seat(career,
             [new TeamOffer { Id = "m2-2", Kind = OfferKind.Promotion, CarClass = "USF Pro 2000", TeamName = "Jay Howard Driver Development", CarFolder = "Tatuus_PM-18_2018", Early = EarlyOfferStatus.Signed }],
-            stepUp: null, Ladder, Catalog, new Random(1), held: true);
+            stepUp: null, Ladder, Catalog, new Random(1));
         Assert.Equal(["rf2-usf-pro"], kept.Select(o => o.SeriesId));
     }
 
@@ -280,5 +280,36 @@ public class FactorySeatRulesTests
                 Assert.DoesNotContain("your results", side.Reason);
             }
         }
+    }
+
+    [Fact]
+    public void A_re_sign_stays_in_its_own_series_while_the_pace_still_holds()
+    {
+        // One WEC Hypercar season on a Proper career: held at the top tier, yet the make keeps its WEC seat.
+        for (var seed = 0; seed < 10; seed++)
+        {
+            var career = Finished("Hyper", 100, 1, Wec);
+            career.CurrentSeason.Car = new CareerCar("Peugeot 9x8", "Hyper", "93", "Peugeot TotalEnergies") { Folder = "Peugeot_9x8_2023" };
+            career.CurrentSeason.Contract = new Contract { TeamName = "Peugeot TotalEnergies", Tier = 1, TargetPosition = 3, SeriesId = "lmu-wec-hyper", SeasonsLeft = 1 };
+            Assert.True(FactorySeatRules.Held(career, Pace.ProperCareer, Ladder.Get("lmu-wec-hyper")!, Ladder, Catalog));
+            Progression.EndSeason(career, Catalog, install: null, seed: seed, pace: Pace.ProperCareer);
+            var reSign = Assert.Single(career.Offers, o => o.Kind == OfferKind.ReSign);
+            Assert.Equal("lmu-wec-hyper", reSign.SeriesId);
+            Assert.False(reSign.Lateral);
+        }
+    }
+
+    [Fact]
+    public void A_seat_at_the_drivers_own_tier_in_another_series_is_lateral_never_a_step_up()
+    {
+        // From WEC LMGT3 (Advanced), the reputation door's LMP2 seat is the same tier.
+        var career = Finished("GT3", 60, 1, Wec);
+        career.CurrentSeason.Car = new CareerCar("BMW M4 LMGT3", "GT3", "32", "Team WRT") { Folder = "BMW_M4_LMGT3_2023" };
+        var kept = FactorySeatRules.Seat(career,
+            [new TeamOffer { Id = "d", Kind = OfferKind.Promotion, CarClass = "LMP2", TeamName = "United Autosports", CarFolder = "Oreca_07_LM_2023" }],
+            stepUp: null, Ladder, Catalog, new Random(1));
+        var offer = Assert.Single(kept);
+        Assert.Equal(OfferKind.Move, offer.Kind);
+        Assert.True(offer.Lateral);
     }
 }

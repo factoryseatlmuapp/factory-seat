@@ -7,7 +7,7 @@ const TIER_NAMES = { 1: mark("Front-runner"), 2: mark("Midfield"), 3: mark("Priv
 
 export const tierName = (tier) => (TIER_NAMES[tier] ? t(TIER_NAMES[tier]) : null);
 
-const KIND_NAMES = { ReSign: mark("Stay"), Move: mark("New team"), Promotion: mark("Step up") };
+const KIND_NAMES = { ReSign: mark("Stay"), Move: mark("New team"), Promotion: mark("Step up"), Lateral: mark("Lateral") };
 
 export const kindName = (kind) => t(KIND_NAMES[kind] ?? kind);
 
@@ -120,7 +120,10 @@ const STAGES = {
 /** Where each stage starts, and the next one up: for a loyalty bar. */
 export const STAGE_AT = { Unknown: 0, OnTheirRadar: 25, DevelopmentDriver: 50, FactoryDriver: 75 };
 
-export const stageName = (stage) => t(STAGES[stage] ?? stage);
+// A team isn't a factory: its top stage is the driver it builds around.
+const TEAM_TOP = mark("Team leader");
+
+export const stageName = (stage, kind) => (kind === "Team" && stage === "FactoryDriver" ? t(TEAM_TOP) : t(STAGES[stage] ?? stage));
 
 const DEPARTURES = {
   LetGo: mark("Let go"),

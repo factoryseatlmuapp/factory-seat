@@ -290,8 +290,9 @@ public class GtPathwayTests
 
         var calls = End(settled, Pace.ProperCareer).Where(Sideways).ToList();
         Assert.NotEmpty(calls);
-        Assert.All(calls, o => Assert.NotEqual("Hyper", o.CarClass));
+        Assert.All(calls, o => Assert.NotEqual("lmu-wec-hyper", o.SeriesId));
         Assert.All(calls, o => Assert.Equal(Tier.Expert, TopTier(o)));
+        Assert.All(calls, o => Assert.True(o.Lateral));
 
         Assert.DoesNotContain(End(Settled(seasonsLeft: 2), Pace.ProperCareer), Sideways);
         Assert.Contains(End(Settled(2, Perk.ReleaseClause), Pace.ProperCareer), Sideways);

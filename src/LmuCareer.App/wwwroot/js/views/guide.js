@@ -31,7 +31,7 @@ const SECTIONS = [
     lines: [
       { lmu: mark("Every season with a make (LMGT3, LMGTE, Hypercar) or a team (LMP3, LMP2) builds loyalty: being there counts, results count more."),
         elsewhere: mark("Every season with a team builds loyalty: being there counts, results count more.") },
-      mark("Unknown, On their radar, Development driver, Factory driver. Makes and teams that know you call more often."),
+      mark("Unknown, On their radar, Development driver, then Factory driver with a make or Team leader with a team. Makes and teams that know you call more often."),
     ],
   },
   {

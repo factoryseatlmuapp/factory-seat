@@ -403,6 +403,9 @@ public sealed class TeamOffer
     /// </summary>
     public string ImsaTeam { get; set; } = "";
 
+    /// <summary>2.0: a seat in another series at the driver's own tier: not a step up, not the same series.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Lateral { get; set; }
+
     /// <summary>2.0: the seat's series from the tier ladder; with <see cref="ImsaTeam"/>, IMSA beside it.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? SeriesId { get; set; }
 

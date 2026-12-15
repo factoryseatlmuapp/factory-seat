@@ -104,6 +104,8 @@ export async function careerView(view, id, tab) {
   const nextRound = () => armed() ?? season().rounds.find((r) => r.state === "Upcoming");
   // 2.0: LMU's own words (makes, IMSA, WEC, the two roads) only for a season raced in LMU.
   const inLmu = () => (data.seasonSim ?? "Lmu") === "Lmu";
+  // A team's money buys an IMSA seat beside the WEC; in 2.0 only WEC teams have that to offer.
+  const imsaBesideWec = (lmu, championship) => lmu && (data.career.kind !== "FactorySeat" || championship === "WEC");
   const simOf = (carClass) => data.classes?.[carClass]?.sim ?? cat.cars.find((c) => c.class === carClass)?.sim;
   // A Factory Seat seat can be in any sim: say which, so nobody looks for the class in the wrong one.
   const simTag = (carClass) => data.career.kind === "FactorySeat" && SIM_NAMES[simOf(carClass)]
@@ -1572,10 +1574,12 @@ export async function careerView(view, id, tab) {
     const gone = offer.walkedAway;
     return h("div", {
       class: "card offer" + (gone ? " gone" : " clickable") + (offer.kind === "Promotion" ? " promotion" : ""),
-      onclick: gone ? null : () => go(`#/next/${id}/${offer.id}`),
+      onclick: gone ? null : async () => {
+        if (await confirmBurn(offer)) go(`#/next/${id}/${offer.id}`);
+      },
     },
       h("div", { class: "row" },
-        h("span", { class: "offer-kind" }, offer.underContract ? t("Contract") : kindName(offer.kind)),
+        h("span", { class: "offer-kind" }, offer.underContract ? t("Contract") : kindName(offer.lateral ? "Lateral" : offer.kind)),
         offer.seasons > 1 ? h("span", { class: "offer-kind" }, tn(offer.seasons, "{n} season", "{n} seasons")) : null,
         chip(offer.carClass),
         simTag(offer.carClass),
@@ -1584,7 +1588,7 @@ export async function careerView(view, id, tab) {
         h("span", { class: "faint" }, tierName(offer.tier))),
       h("div", { class: "row", style: { margin: "8px 0 4px" } },
         h("h3", {}, offer.teamName),
-        offer.status ? h("span", { class: `status-chip ${offer.status}` }, teamStatusName(offer.status, (simOf(offer.carClass) ?? "Lmu") === "Lmu")) : null,
+        offer.status ? h("span", { class: `status-chip ${offer.status}` }, teamStatusName(offer.status, imsaBesideWec((simOf(offer.carClass) ?? "Lmu") === "Lmu", data.seats?.[offer.id]?.championship))) : null,
         imsaChip(offer)),
       seatLine(offer),
       h("div", { class: "muted" }, offerFacts(offer, car).filter((f) => f !== tierName(offer.tier)).join(" · ")),
@@ -1718,9 +1722,11 @@ export async function careerView(view, id, tab) {
     const lines = [];
     const leaving = note.leaving;
     if (leaving?.burns) {
-      lines.push(h("div", { class: "bad-text" }, leaving.departure === "JoinedRival"
+      // Loud on purpose: a burned bridge is for good, and it's easy to miss among the offer's facts.
+      lines.push(h("div", { class: "notice bad", style: { margin: "6px 0" } }, h("b", {}, leaving.departure === "JoinedRival"
         ? t("Burns your bridge with {name}: this is a rival.", { name: leaving.name })
-        : t("Burns your bridge with {name}: you're under contract.", { name: leaving.name })));
+        : t("Burns your bridge with {name}: you're under contract.", { name: leaving.name })),
+        h("div", {}, t("They won't offer you a seat again."))));
     } else if (leaving?.departure === "WalkedAway") {
       lines.push(h("div", { class: "warn-text" }, t("{name} loyalty drops from {before} to {after}: they wanted you back.",
         { name: leaving.name, before: Math.round(leaving.before), after: Math.round(leaving.after) })));
@@ -1731,13 +1737,24 @@ export async function careerView(view, id, tab) {
     if (note.joining && (note.joining.burned || note.joining.stage !== "Unknown")) {
       lines.push(h("div", { class: note.joining.burned ? "faint" : "good-text" }, note.joining.burned
         ? t("{name} remembers how you left.", { name: note.joining.name })
-        : t("{name} knows you: {stage}.", { name: note.joining.name, stage: stageName(note.joining.stage) })));
+        : t("{name} knows you: {stage}.", { name: note.joining.name, stage: stageName(note.joining.stage, note.joining.kind) })));
     }
     return lines.length ? h("div", { class: "offer-notes" }, lines) : null;
   }
 
+  /** Signing that breaks a contract or joins a rival asks first; true to go ahead. */
+  async function confirmBurn(offer) {
+    const leaving = data.offerNotes?.find((n) => n.id === offer.id)?.leaving;
+    if (!leaving?.burns) return true;
+    return confirmDialog(t("Burn your bridge with {name}?", { name: leaving.name }),
+      leaving.departure === "JoinedRival"
+        ? t("{team} is a rival's team. Sign with them and {name} won't offer you a seat again.", { team: offer.teamName, name: leaving.name })
+        : t("You're still under contract with {name}. Leave early for {team}, a step up included, and {name} won't offer you a seat again.", { team: offer.teamName, name: leaving.name }),
+      { confirm: t("Burn it") });
+  }
+
   function pitch(offer, car) {
-    if (offer.underContract) return t("You're under contract: another season on the same terms, unless a step up buys you out.");
+    if (offer.underContract) return t("You're under contract: another season on the same terms. Leaving early for any other seat, a step up included, burns the bridge.");
     if (offer.reason) return t("They noticed {reason}.", { reason: saved(offer.reasonText, offer.reason) });
     if (offer.kind === "ReSign") return t("They want you back for another season.");
     if (offer.kind === "Promotion") return t("Your step up to {class}.", { class: className(offer.carClass) });
@@ -2038,6 +2055,7 @@ export async function careerView(view, id, tab) {
       }
 
       const reply = async (sign) => {
+        if (sign && !await confirmBurn(offer)) return;
         if (sign && !await confirmDialog(t("Sign with {team} for next season?", { team: offer.teamName }),
           t("It's announced now and can't be undone. You finish this season with {current}; any other offer still open is turned down. Signing early costs no reputation.", { current }),
           { confirm: t("Sign early") })) return;
@@ -2374,9 +2392,9 @@ export async function careerView(view, id, tab) {
       h("div", { class: "row" },
         h("b", {}, teamName() || t("Learned from your first race")),
         h("div", { class: "spacer" }),
-        status ? h("span", { class: `status-chip ${status}` }, teamStatusName(status, inLmu())) : null),
+        status ? h("span", { class: `status-chip ${status}` }, teamStatusName(status, imsaBesideWec(inLmu(), data.seasonSeries?.[season().number]?.championship))) : null),
       tierName(season().contract?.tier ?? 2) ? h("div", { class: "faint", style: { fontSize: "12px", marginTop: "4px" } }, tierName(season().contract?.tier ?? 2)) : null,
-      status ? h("div", { class: "muted", style: { marginTop: "8px" } }, teamStatusHint(status, inLmu())) : null);
+      status ? h("div", { class: "muted", style: { marginTop: "8px" } }, teamStatusHint(status, imsaBesideWec(inLmu(), data.seasonSeries?.[season().number]?.championship))) : null);
   }
 
   function loyaltyCard() {
@@ -2398,12 +2416,12 @@ export async function careerView(view, id, tab) {
           h("b", {}, l.name),
           h("span", { class: "chip pack" }, l.kind === "Brand" ? t("Make") : t("Team")),
           h("div", { class: "spacer" }),
-          h("span", { class: "loyalty-stage " + l.stage }, stageName(l.stage))),
+          h("span", { class: "loyalty-stage " + l.stage }, stageName(l.stage, l.kind))),
         // The whole scale, with a mark where each stage starts.
         h("div", { class: "rep-bar" },
           h("div", { class: "rep-fill", style: { width: `${Math.min(100, l.points)}%` } }),
           Object.entries(STAGE_AT).filter(([, at]) => at > 0).map(([stage, at]) =>
-            h("div", { class: "rep-mark", style: { left: `${at}%` }, title: stageName(stage) }))),
+            h("div", { class: "rep-mark", style: { left: `${at}%` }, title: stageName(stage, l.kind) }))),
         notes.length ? h("div", { class: "row", style: { gap: "12px", fontSize: "12px", marginTop: "4px" } }, notes) : null);
     }));
   }
