@@ -1467,6 +1467,7 @@ export async function careerView(view, id, tab) {
             h("div", { class: "notice " + (review.targetMet ? "good" : "bad"), style: { marginBottom: "12px" } },
               h("b", {}, review.targetMet ? t("Target met") : t("Target missed")),
               h("div", {}, t("{team} asked for: {target}.", { team: teamName() || t("The team"), target: midSentence(target(review.targetPosition)) }))),
+            review.targetMet ? null : difficultyTip(),
             h("div", { class: "rows" },
               review.items.length
                 ? review.items.map((i) => h("div", { class: "setting" },
@@ -1481,8 +1482,8 @@ export async function careerView(view, id, tab) {
               h("div", { class: "lmu-path" }, t("Reputation")),
               h("div", { class: "rep-figures" }, h("span", { class: "faint" }, before), " → ", h("b", {}, after),
                 h("span", { class: "muted" }, standing(review.reputationAfter))),
-              repBar(review.reputationAfter, ladder.threshold)),
-            nextStep())),
+              repBar(review.reputationAfter, ownRoad() ? roadBar() : ladder.threshold)),
+            ownRoad() ? roadNext() : nextStep())),
         h("div", {},
           pathChoice(),
           h("div", { class: "section-title" }, t("Offers for season {n}", { n: season().number + 1 })),
@@ -1490,6 +1491,22 @@ export async function careerView(view, id, tab) {
           data.career.offers.length
             ? h("div", { class: "stack" }, data.career.offers.map(offerCard))
             : h("div", { class: "empty" }, t("No offers.")))));
+  }
+
+  /**
+   * After a missed target: a nudge toward an AI Strength the driver can beat. A career never ends
+   * for results, so the way out of a slump is a fairer fight. New Game+ fixes the AI, so not there.
+   */
+  function difficultyTip() {
+    if (data.career.newGamePlus && !data.career.newGamePlus.endedAt) return null;
+    const seasons = [...data.career.pastSeasons, season()].reverse();
+    const missed = seasons.findIndex((s) => !s.review || s.review.targetMet);
+    const run = missed < 0 ? seasons.length : missed;
+    return h("div", { class: "notice", style: { marginBottom: "12px" } },
+      h("b", {}, t("Tune the AI")),
+      h("div", {}, run >= 2
+        ? t("That's {n} seasons in a row short of the target. Try a few points less AI Strength in the sim: targets within reach make for a better career, and nothing here holds it against you.", { n: run })
+        : t("If the AI felt too quick, a few points less AI Strength in the sim can put next season's target within reach. Nothing here holds it against you.")));
   }
 
   /** A career from before 1.3 picks its road to Hypercar once, here; its offers are made again to match. */
