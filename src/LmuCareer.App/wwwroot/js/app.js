@@ -154,9 +154,17 @@ export const hoursLabel = (hours) => (hours >= 1 ? t("{hours} h", { hours: numbe
 
 // ---------- Routing ----------
 
+// What a route without a tab shows: naming it changes nothing on screen.
+const DEFAULT_TABS = ["briefing"];
+
 export function go(hash) {
   if (location.hash === hash) route({ redraw: true });
-  else location.hash = hash;
+  // The same page with its default tab now named (#/career/id → #/career/id/briefing) is a redraw too.
+  else if (location.hash.length > 2 && hash.startsWith(`${location.hash}/`) && !hash.slice(location.hash.length + 1).includes("/")
+    && DEFAULT_TABS.includes(hash.slice(location.hash.length + 1))) {
+    history.replaceState(null, "", hash);
+    route({ redraw: true });
+  } else location.hash = hash;
 }
 
 async function route({ redraw = false } = {}) {
