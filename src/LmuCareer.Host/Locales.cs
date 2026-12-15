@@ -48,6 +48,10 @@ public sealed class Locales
         ["tchinese"] = "zh-TW",
     };
 
+    /// <summary>English as written outside the US and Canada: tyre, colour, favourite.</summary>
+    private static readonly HashSet<string> UkSpelling = new(StringComparer.OrdinalIgnoreCase)
+        { "en-GB", "en-AU", "en-NZ", "en-IE", "en-ZA", "en-IN", "en-SG" };
+
     private readonly Dictionary<string, Locale> _shipped;
     private readonly Dictionary<string, Locale> _own;
 
@@ -102,7 +106,7 @@ public sealed class Locales
             .Where(code => !code.Equals(English, StringComparison.OrdinalIgnoreCase))
             .Select(code => (code, Name: (_own.GetValueOrDefault(code) ?? _shipped[code]).Name))
             .OrderBy(l => l.Name, StringComparer.CurrentCulture)
-            .Prepend((English, "English"))
+            .Prepend((English, "English (US)"))
             .ToList();
 
     /// <summary>
@@ -112,7 +116,11 @@ public sealed class Locales
     public string Resolve(string? choice, string? lmuRoot)
     {
         if (choice is { Length: > 0 } && choice != "auto" && Match(choice) is { } chosen) return chosen;
-        return Match(SteamCode(lmuRoot)) ?? Match(CultureInfo.CurrentUICulture.Name) ?? English;
+        var steam = Match(SteamCode(lmuRoot));
+        var windows = Match(UkSpelling.Contains(CultureInfo.CurrentUICulture.Name) ? "en-GB" : CultureInfo.CurrentUICulture.Name);
+        // Steam only says "english"; Windows knows whether it's US or UK English.
+        if (steam == English && windows is { } local && Base(local) == English) return local;
+        return steam ?? windows ?? English;
     }
 
     /// <summary>The language code for LMU's Steam language, when it's one LMU comes in.</summary>

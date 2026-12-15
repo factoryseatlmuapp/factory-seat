@@ -469,7 +469,7 @@ export async function careerView(view, id, tab) {
         round.raceLaps
           ? setting(t("Race length"), tn(round.raceLaps, "{n} lap", "{n} laps"), { big: true, hint: t("Set the race to laps, not time."), tick: tick("length") })
           : setting(t("Race length"), formatMinutes(round.raceMinutes), { big: true, hint: t("Set it to time, or to the laps that come closest to it: your race time is what counts."), tick: tick("length") }),
-        setting(t("Fuel use and tyre wear"), t("Normal"), { big: true, hint: t("Leave both at 1x: real fuel use, real wear."), tick: tick("rates") })));
+        setting(t("Fuel use and tire wear"), t("Normal"), { big: true, hint: t("Leave both at 1x: real fuel use, real wear."), tick: tick("rates") })));
   }
 
   /**
@@ -536,8 +536,8 @@ export async function careerView(view, id, tab) {
       case "DamageLow": return t("Damage was set below {n}%.", { n: floor.minDamage });
       case "Invulnerable": return t("The car was invulnerable.");
       case "FailuresOff": return t("Mechanical failures were off.");
-      case "RatesLow": return t("Fuel or tyre use was set below real.");
-      case "StayedDry": return t("A wet round, but no car ran a lap on wet tyres.");
+      case "RatesLow": return t("Fuel or tire use was set below real.");
+      case "StayedDry": return t("A wet round, but no car ran a lap on wet tires.");
       case "AiStrength": return t("LMU says AI Strength was {seen}%, not {n}%.", { seen: check.aiStrengthSeen, n: floor.aiStrength });
       case "Aggression": return t("AI aggression wasn't on High.");
       case "Pace": return t("No save or settings proved the AI Strength, and you beat the fastest AI in your class by {q}% in qualifying and {r}% in the race.", { q: number(check.qualifyingGap), r: number(check.raceGap) });
@@ -564,7 +564,7 @@ export async function careerView(view, id, tab) {
           ? sessions.map(([label, slots]) => setting(label, kind(slots), { big: true }))
           : sessions.map(([label, slots]) => h("div", { class: "wx-session" }, h("div", { class: "label" }, label), weatherSlots(slots, data.fahrenheit))),
         floor?.wet ? h("div", { class: "faint", style: { fontSize: "12px", padding: "6px 2px" } },
-          h("span", { class: "ngp-chip" }, t("NG+")), " ", t("A wet round: it counts as wet once a car runs a lap on wet tyres.")) : null),
+          h("span", { class: "ngp-chip" }, t("NG+")), " ", t("A wet round: it counts as wet once a car runs a lap on wet tires.")) : null),
     ];
   }
 
@@ -591,7 +591,7 @@ export async function careerView(view, id, tab) {
         setting(t("AI Strength"), `${floor.aiStrength}%`, { big: true, hint: t("Exactly this: set before you start the weekend."), tick: tick("aiStrength") }),
         setting(t("AI Aggression"), t("High"), { big: true, tick: tick("aggression") }),
         hasWeather ? null : setting(t("Weather"), floor.wet ? t("Rain") : t("Your choice"), { big: true,
-          hint: floor.wet ? t("A wet round: set rain for the race. It counts as wet once a car runs a lap on wet tyres.") : null, tick: tick("weather") }),
+          hint: floor.wet ? t("A wet round: set rain for the race. It counts as wet once a car runs a lap on wet tires.") : null, tick: tick("weather") }),
         setting(t("Damage"), t("{n}% or more", { n: floor.minDamage }), { big: true, hint: t("Never invulnerable."), tick: tick("damage") }),
         setting(t("Mechanical failures"), t("Normal or more"), { big: true, tick: tick("failures") }),
         setting(t("Rules"), t("On"), { big: true, hint: t("Penalties and track limits apply, and cost reputation."), tick: tick("rules") })),
@@ -924,8 +924,8 @@ export async function careerView(view, id, tab) {
     ] : [
       [t("Start"), t("First stint, about {time}.", { time })],
       stops === 1
-        ? [t("Pit around halfway"), t("A tank won't reach the flag at Fuel Usage {fuel}, so plan one stop for fuel and tyres.", { fuel })]
-        : [t("Pit about every {time}", { time }), t("{stops} stops for fuel and tyres at Fuel Usage {fuel}.", { stops, fuel })],
+        ? [t("Pit around halfway"), t("A tank won't reach the flag at Fuel Usage {fuel}, so plan one stop for fuel and tires.", { fuel })]
+        : [t("Pit about every {time}", { time }), t("{stops} stops for fuel and tires at Fuel Usage {fuel}.", { stops, fuel })],
       [t("To the flag"), t("Last stint, about {time}.", { time })],
     ];
 
@@ -2192,7 +2192,7 @@ export async function careerView(view, id, tab) {
       r.stints.some((s) => s.average != null) ? h("table", { class: "table debrief-table" },
         h("thead", {}, h("tr", {},
           h("th", {}, t("Stint")), h("th", {}, t("Laps")), h("th", { class: "num" }, t("Average")), h("th", { class: "num" }, t("Best")),
-          h("th", { class: "num", title: t("Its last clean laps against its first: plus is slower") }, t("Drop-off")), h("th", {}, t("Tyres")))),
+          h("th", { class: "num", title: t("Its last clean laps against its first: plus is slower") }, t("Drop-off")), h("th", {}, t("Tires")))),
         h("tbody", {}, r.stints.map((s) => h("tr", {},
           h("td", { class: "pos" }, s.number),
           h("td", { class: "muted" }, s.firstLap === s.lastLap ? `${s.firstLap}` : `${s.firstLap}–${s.lastLap}`),
@@ -2638,7 +2638,7 @@ export async function careerView(view, id, tab) {
             h("th", { class: "num" }, t("Lap")), h("th", { class: "num" }, t("Pos")), h("th", { class: "num" }, t("Time")),
             h("th", { class: "num" }, t("S1")), h("th", { class: "num" }, t("S2")), h("th", { class: "num" }, t("S3")),
             h("th", { class: "num" }, t("km/h")), h("th", { class: "num" }, t("Fuel")), hasEnergy ? h("th", { class: "num" }, t("Energy")) : null,
-            h("th", { class: "num", title: t("Tread left, average of the four tyres") }, t("Tyres")), h("th", {}, t("Compound")), h("th", {}, ""))),
+            h("th", { class: "num", title: t("Tread left, average of the four tires") }, t("Tires")), h("th", {}, t("Compound")), h("th", {}, ""))),
           h("tbody", {}, laps.map((l) => h("tr", { class: l.pit ? "pit-lap" : "" },
             h("td", { class: "num" }, l.number),
             h("td", { class: "num muted" }, l.classPosition ?? "–"),
@@ -2654,7 +2654,7 @@ export async function careerView(view, id, tab) {
             h("td", { class: "pit-flag" }, l.pit ? t("PIT") : "")))))),
       laps.length && !laps.some((l) => l.sector1 != null)
         ? h("div", { class: "faint", style: { fontSize: "12px", marginTop: "8px" } },
-          t("Sector times, fuel and tyres are kept for races counted in 1.2 or later, and for older races whose results file was still in LMU's folder."))
+          t("Sector times, fuel and tires are kept for races counted in 1.2 or later, and for older races whose results file was still in LMU's folder."))
         : null,
       h("div", { class: "modal-actions" }, h("button", { class: "btn", onclick: closeModal }, t("Close"))),
     ], { wide: true });

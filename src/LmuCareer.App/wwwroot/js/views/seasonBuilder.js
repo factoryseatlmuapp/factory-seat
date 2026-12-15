@@ -113,10 +113,10 @@ export async function seasonBuilder(view, options) {
       draft.rounds.length < SHORT_SEASON && draft.rounds.length > 0
         ? h("div", { class: "notice" }, h("b", {}, t("Short season")),
           h("div", {}, raceRoom
-            ? t("Only the RaceRoom tracks you own made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less towards your reputation.")
+            ? t("Only the RaceRoom tracks you own made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less toward your reputation.")
             : rf2
-            ? t("Only the tracks you have installed in rFactor 2 made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less towards your reputation.")
-            : t("Only the rounds your packs cover made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less towards your reputation.")))
+            ? t("Only the tracks you have installed in rFactor 2 made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less toward your reputation.")
+            : t("Only the rounds your packs cover made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less toward your reputation.")))
         : null);
   }
 

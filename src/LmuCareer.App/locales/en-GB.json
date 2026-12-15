@@ -1,0 +1,28 @@
+{
+  "_meta": {
+    "language": "en-GB",
+    "name": "English (UK)",
+    "note": "UK spellings (tyre, colour, favourite). Only the strings that differ from the US English the app is written in; everything else shows as written."
+  },
+  "Only the RaceRoom tracks you own made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less toward your reputation.": "Only the RaceRoom tracks you own made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less towards your reputation.",
+  "Only the tracks you have installed in rFactor 2 made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less toward your reputation.": "Only the tracks you have installed in rFactor 2 made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less towards your reputation.",
+  "Only the rounds your packs cover made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less toward your reputation.": "Only the rounds your packs cover made the default calendar. Add events from the library to fill it out. Seasons under 6 rounds count for less towards your reputation.",
+  "Fuel use and tire wear": "Fuel use and tyre wear",
+  "Fuel usage and tire wear": "Fuel usage and tyre wear",
+  "Fuel or tire use was set below real.": "Fuel or tyre use was set below real.",
+  "A wet round, but no car ran a lap on wet tires.": "A wet round, but no car ran a lap on wet tyres.",
+  "A wet round: it counts as wet once a car runs a lap on wet tires.": "A wet round: it counts as wet once a car runs a lap on wet tyres.",
+  "A wet round: set rain for the race. It counts as wet once a car runs a lap on wet tires.": "A wet round: set rain for the race. It counts as wet once a car runs a lap on wet tyres.",
+  "A tank won't reach the flag at Fuel Usage {fuel}, so plan one stop for fuel and tires.": "A tank won't reach the flag at Fuel Usage {fuel}, so plan one stop for fuel and tyres.",
+  "{stops} stops for fuel and tires at Fuel Usage {fuel}.": "{stops} stops for fuel and tyres at Fuel Usage {fuel}.",
+  "Racing your custom team car in their colors? Turn this on. You paint the livery yourself in LMU; it counts if you race that car in at least half the rounds.": "Racing your custom team car in their colours? Turn this on. You paint the livery yourself in LMU; it counts if you race that car in at least half the rounds.",
+  "Tires": "Tyres",
+  "Tread left, average of the four tires": "Tread left, average of the four tyres",
+  "Sector times, fuel and tires are kept for races counted in 1.2 or later, and for older races whose results file was still in LMU's folder.": "Sector times, fuel and tyres are kept for races counted in 1.2 or later, and for older races whose results file was still in LMU's folder.",
+  "Sponsor's Favorite": "Sponsor's Favourite",
+  "Damage on (full in sprints, less in long races, never invulnerable), real fuel and tire use, mechanical failures and the rules on.": "Damage on (full in sprints, less in long races, never invulnerable), real fuel and tyre use, mechanical failures and the rules on.",
+  "While your contract has the Preferred garage perk, the career wears carbon, brushed metal and your make's color. Off: the standard look. The perk itself still counts.": "While your contract has the Preferred garage perk, the career wears carbon, brushed metal and your make's colour. Off: the standard look. The perk itself still counts.",
+  "tires x{raced}, briefing says x{briefing}": "tyres x{raced}, briefing says x{briefing}",
+  "Your pace fell off by {drop} s a lap from the start of the race to the end. Worth a look at tire wear in the setup.": "Your pace fell off by {drop} s a lap from the start of the race to the end. Worth a look at tyre wear in the setup.",
+  "Your pace fell off by {drop} s a lap over stint {n}. Worth a look at tire wear in the setup.": "Your pace fell off by {drop} s a lap over stint {n}. Worth a look at tyre wear in the setup."
+}

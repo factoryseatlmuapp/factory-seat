@@ -35,3 +35,7 @@ you want to change, and yours win.
 `python tools/i18n.py check` reports, per language, what's missing, no longer used, or has a mistyped
 placeholder. `python tools/i18n.py template` rewrites `_template.json` after text changes, and
 `python tools/i18n.py update <code>` adds new strings to a language's file, empty, ready to translate.
+
+The app is written in US English. `en-GB.json` holds only the strings that read differently in UK English
+(tyre, colour, favourite, towards); when new text uses one of those words, add its UK line there. LMU's own
+menu labels ("Tyre Wear") stay as LMU writes them in both.

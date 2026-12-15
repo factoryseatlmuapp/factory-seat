@@ -19,7 +19,7 @@ export function floorRules() {
   return h("ul", { class: "ngp-rules" },
     h("li", {}, t("AI Strength set for every round, within a band that rises with the class (GT3 90–95%, Hypercar 99–104%), and AI aggression on High.")),
     h("li", {}, t("A third of each season's rounds are wet, more often at tracks where it really rains.")),
-    h("li", {}, t("Damage on (full in sprints, less in long races, never invulnerable), real fuel and tyre use, mechanical failures and the rules on.")),
+    h("li", {}, t("Damage on (full in sprints, less in long races, never invulnerable), real fuel and tire use, mechanical failures and the rules on.")),
     h("li", {}, t("Penalties, track limits and crashing out cost reputation. From LMP3 up, the team can let you go mid-season.")),
     h("li", {}, t("A race below the floor still scores its points but earns no New Game+ credit. Three in a season and the career turns normal, for good.")));
 }

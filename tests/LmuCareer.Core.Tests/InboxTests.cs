@@ -86,17 +86,17 @@ public sealed class InboxTests : IDisposable
     }
 
     [Fact]
-    public void Engineer_blames_the_tyres_only_when_the_tank_was_not_empty()
+    public void Engineer_blames_the_tires_only_when_the_tank_was_not_empty()
     {
         double[] fading = [110, 100, 100, 100, 100, 101.5, 101.5, 101.5];
         var tyres = DebriefReport.For(CareerWith(Field(playerLaps: Laps(fading))).CurrentSeason.Rounds[0])!;
-        Assert.Contains(Inbox.EngineerNotes(tyres), n => n.Text.Contains("tyre wear"));
+        Assert.Contains(Inbox.EngineerNotes(tyres), n => n.Text.Contains("tire wear"));
 
         double[] energy = [0.9, 0.8, 0.7, 0.6, 0.4, 0.2, 0.1, 0.03];
         var empty = DebriefReport.For(CareerWith(Field(playerLaps: Laps(fading, energy: energy))).CurrentSeason.Rounds[0])!;
         var notes = Inbox.EngineerNotes(empty);
         Assert.Contains(notes, n => n.Text.Contains("virtual energy ran low"));
-        Assert.DoesNotContain(notes, n => n.Text.Contains("tyre wear"));
+        Assert.DoesNotContain(notes, n => n.Text.Contains("tire wear"));
     }
 
     [Fact]

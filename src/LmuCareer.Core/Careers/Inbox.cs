@@ -235,8 +235,8 @@ public static class Inbox
                 (RanLow.Energy, false) => Phrase.Of("Your pace fell off by {drop} s a lap late in stint {n}, as the virtual energy ran low.", drop, n),
                 (RanLow.Fuel, true) => Phrase.Of("Your pace fell off by {drop} s a lap by the end, as the fuel ran low.", drop),
                 (RanLow.Fuel, false) => Phrase.Of("Your pace fell off by {drop} s a lap late in stint {n}, as the fuel ran low.", drop, n),
-                (_, true) => Phrase.Of("Your pace fell off by {drop} s a lap from the start of the race to the end. Worth a look at tyre wear in the setup.", drop),
-                _ => Phrase.Of("Your pace fell off by {drop} s a lap over stint {n}. Worth a look at tyre wear in the setup.", drop, n),
+                (_, true) => Phrase.Of("Your pace fell off by {drop} s a lap from the start of the race to the end. Worth a look at tire wear in the setup.", drop),
+                _ => Phrase.Of("Your pace fell off by {drop} s a lap over stint {n}. Worth a look at tire wear in the setup.", drop, n),
             });
             if (expert && fading.FadeFromLap is { } from)
                 notes.Add(Phrase.Of("It started going from lap {lap}.", ("lap", from)));
