@@ -11,4 +11,6 @@ Good to know
 Factory Seat is an unofficial fan project. It is not affiliated with, endorsed by or connected to Studio 397, Motorsport Games, the ACO, the FIA WEC or IMSA. Le Mans Ultimate is a trademark of its owners. Team and event names are used only to describe the racing.
 
 Barlow Condensed font (c) The Barlow Project Authors, used under the SIL Open Font License 1.1.
+Montserrat font (c) The Montserrat Project Authors, used under the SIL Open Font License 1.1.
+Ubuntu font (c) Canonical Ltd., used under the Ubuntu Font Licence 1.0.
 Track outlines traced from OpenStreetMap: map data (c) OpenStreetMap contributors, under the Open Database License (openstreetmap.org/copyright).
