@@ -1279,7 +1279,7 @@ export async function careerView(view, id, tab) {
     const test = nextRound()?.test;
     const ok = await (test ? confirmDialog(t("Skip the test?"), test.tryout
       ? t("{team} won't see you drive. If no team passes you, the smallest team still gives you a season.", { team: test.teamName })
-      : t("{team}'s offer stands as it is, and you move on to the next round.", { team: test.teamName }),
+      : t("The offer from {team} stands as it is, and you move on to the next round.", { team: test.teamName }),
       { confirm: t("Skip the test"), danger: true })
       : confirmDialog(t("Skip this round?"), t("It won't count for anyone, and you move on to the next round."),
       { confirm: t("Skip round"), danger: true }));
