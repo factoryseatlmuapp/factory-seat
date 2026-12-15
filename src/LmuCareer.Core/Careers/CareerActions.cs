@@ -235,7 +235,7 @@ public static class CareerActions
         var current = season.Contract?.TeamName is { Length: > 0 } contracted ? contracted : season.Car.TeamName;
         if (current.Length > 0) throw new PlayerError("Your team already has a name.");
         if (season.Contract is not null) season.Contract.TeamName = name;
-        season.Car = season.Car with { TeamName = name };
+        season.Car = season.Car with { TeamName = name, TeamNamed = true };
     }
 
     /// <param name="keepNumber">1.5.1: raced in the other championship than the number's: the number stays, pinned to <paramref name="home"/>.</param>
@@ -243,11 +243,11 @@ public static class CareerActions
     {
         if (car.CarType.Length == 0) car = car with { CarType = player.CarType };
         if (keepNumber) return car.NumberChampionship is null && home is not null ? car with { NumberChampionship = home } : car;
+        var team = car.TeamNamed || player.TeamName.Length == 0 ? car.TeamName : player.TeamName;
         if (player.CarNumber != car.CarNumber || player.IsCustomTeam != car.CustomTeam)
-            // rFactor 2 and RaceRoom grids name no teams: a name the player gave stays.
-            return car with { CarNumber = player.CarNumber, TeamName = player.TeamName is { Length: > 0 } team ? team : car.TeamName, CustomTeam = player.IsCustomTeam, NumberChampionship = championship };
+            return car with { CarNumber = player.CarNumber, TeamName = team, CustomTeam = player.IsCustomTeam, NumberChampionship = championship };
         if (car.NumberChampionship is null && championship is not null) car = car with { NumberChampionship = championship };
-        return car.TeamName.Length == 0 ? car with { TeamName = player.TeamName } : car;
+        return car.TeamName.Length == 0 ? car with { TeamName = team } : car;
     }
 
     /// <summary>

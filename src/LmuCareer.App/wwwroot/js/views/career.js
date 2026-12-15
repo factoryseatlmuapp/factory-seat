@@ -312,7 +312,8 @@ export async function careerView(view, id, tab) {
         ? t("{team} · any number", { team: car.teamName || t("Custom team") })
         : car.carNumber
         ? car.teamName || ""
-        : livery(teamName(), season().contract?.numbers) ?? t("Any livery: your first race sets the number and team")),
+        : livery(teamName(), season().contract?.numbers)
+          ?? (car.teamNamed ? t("{team} · any livery: your first race sets the number", { team: car.teamName }) : t("Any livery: your first race sets the number and team"))),
       h("div", { class: "spacer" }),
       h("span", { class: "faint" }, t("Target: {target}", { target: midSentence(target(season().contract?.targetPosition ?? 6)) })),
       season().contract?.seasonsLeft > 1 ? h("span", { class: "faint" }, t("Contracted through next season")) : null,
@@ -774,6 +775,8 @@ export async function careerView(view, id, tab) {
     return setting(name, numbers.length ? carNumbers(numbers) : t("Any livery"), { big: true, tick,
       hint: withSeason(numbers.length
         ? t("Pick the {team} livery. Your first race sets your number for the season.", { team: teamName() })
+        : car.teamNamed
+        ? t("Pick any livery for this car. You race for {team} whatever it says; your first race sets your number for the season.", { team: car.teamName })
         : t("Pick any livery for this car. Your first race sets your number and team for the season."), car, round) });
   }
 

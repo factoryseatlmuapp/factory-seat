@@ -713,6 +713,7 @@ public sealed class ApiHost
                 {
                     Folder = car.Folder,
                     OtherCarTypes = car.CarTypes.Skip(1).ToList(),
+                    TeamNamed = args.TryGetProperty("teamNamed", out var teamNamed) && teamNamed.GetBoolean() && Str(args, "teamName").Trim().Length > 0,
                 },
                 Contract = new Contract
                 {

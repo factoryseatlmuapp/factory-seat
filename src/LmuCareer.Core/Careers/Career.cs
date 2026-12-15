@@ -39,6 +39,12 @@ public sealed record CareerCar(string CarType, string CarClass, string CarNumber
     /// </summary>
     public string? NumberChampionship { get; init; }
 
+    /// <summary>
+    /// The player gave the team its name (a junior seat). RaceRoom liveries carry teams of their
+    /// own, and the race would otherwise rename it after the livery the player happened to pick.
+    /// </summary>
+    public bool TeamNamed { get; init; }
+
     public bool IsCarType(string carType) =>
         carType.Equals(CarType, StringComparison.OrdinalIgnoreCase)
         || OtherCarTypes.Contains(carType, StringComparer.OrdinalIgnoreCase);

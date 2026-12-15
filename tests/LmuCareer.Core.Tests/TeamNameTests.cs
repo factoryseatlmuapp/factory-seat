@@ -3,7 +3,7 @@ using LmuCareer.Core.Results;
 
 namespace LmuCareer.Core.Tests;
 
-/// <summary>2.0: rFactor 2 and RaceRoom grids name no teams, so a junior seat's name is the player's.</summary>
+/// <summary>2.0: a junior seat's team is the player's to name, whatever the livery says.</summary>
 public class TeamNameTests
 {
     private static EntryResult Player(string team, string number) =>
@@ -17,6 +17,38 @@ public class TeamNameTests
         var learned = CareerActions.Learn(car, Player("", "27"), keepNumber: false, championship: null, home: null);
 
         Assert.Equal("27", learned.CarNumber);
+        Assert.Equal("Doc Holliday Racing", learned.TeamName);
+    }
+
+    [Fact]
+    public void A_livery_team_does_not_rename_a_team_the_player_named()
+    {
+        var car = new CareerCar("Aquila CR1 Sports GT", "Aquila CR1 Cup", "", "Silver Line Motorsport") { TeamNamed = true };
+
+        var first = CareerActions.Learn(car, Player("No Regrets Racing", "1"), keepNumber: false, championship: null, home: null);
+        var later = CareerActions.Learn(first, Player("Candid Motorsports", "4"), keepNumber: false, championship: null, home: null);
+
+        Assert.Equal("1", first.CarNumber);
+        Assert.Equal("Silver Line Motorsport", first.TeamName);
+        Assert.Equal("Silver Line Motorsport", later.TeamName);
+    }
+
+    [Fact]
+    public void A_team_the_player_did_not_name_still_follows_the_livery()
+    {
+        var learned = CareerActions.Learn(new CareerCar("Car", "GT3", "", ""), Player("No Regrets Racing", "1"), keepNumber: false, championship: null, home: null);
+
+        Assert.Equal("No Regrets Racing", learned.TeamName);
+    }
+
+    [Fact]
+    public void Naming_the_team_later_keeps_it_through_the_next_race()
+    {
+        var season = new Season { Car = new CareerCar("Car", "GT3", "", ""), Contract = new Contract { TeamName = "" } };
+        CareerActions.NameTeam(season, "Doc Holliday Racing");
+
+        var learned = CareerActions.Learn(season.Car, Player("Brax Racing", "9"), keepNumber: false, championship: null, home: null);
+
         Assert.Equal("Doc Holliday Racing", learned.TeamName);
     }
 
