@@ -223,4 +223,61 @@ public class PaddockTests
         Assert.Equal([("Blamed the team again after the Round 2 Hours", -3m)], Items(career));
         Assert.Contains(Progression.Review(career.CurrentSeason, 20).Items, i => i.Label == "Blamed the team again after the Round 2 Hours" && i.Points == -3);
     }
+
+    // ---------- The press knows the season so far ----------
+
+    private static string Asked(Career career) => Last(career, MessageKind.Interview)!.Interview!.Question.ToString();
+
+    [Fact]
+    public void Wins_in_a_row_build_on_each_other()
+    {
+        var two = Asked(Run([1, 1, 1, 1, 1], new Race(1), new Race(1)));
+        Assert.True(two is "Back-to-back wins. What's going so well?"
+            or "Two wins in a row, the Round 1 Hours and now the Round 2 Hours. What's clicked?", two);
+
+        var three = Asked(Run([1, 1, 1, 1, 1], new Race(1), new Race(1), new Race(1)));
+        Assert.True(three is "That's 3 wins in a row. Is anyone going to stop you?" or "3 straight wins. What's going so well?", three);
+    }
+
+    [Fact]
+    public void A_win_after_a_bad_race_is_a_bounce_back()
+    {
+        var career = Run([1, 1, 1, 1], new Race(1), new Race(4, Status: "DNF"), new Race(1));
+
+        Assert.Equal("A retirement at the Round 2 Hours, and now a win. What changed?", Asked(career));
+    }
+
+    [Fact]
+    public void A_first_win_after_a_bad_race_says_so()
+    {
+        var career = Run([1, 1, 1], new Race(4, Status: "DNF"), new Race(1));
+
+        Assert.Equal("A retirement at the Round 1 Hours, and now your first win. What turned it around?", Asked(career));
+    }
+
+    [Fact]
+    public void A_win_in_the_lead_brings_up_the_gap_and_the_rounds_left()
+    {
+        var career = Run([1, 1, 1, 1, 1, 1], new Race(1), new Race(2), new Race(1));
+        var asked = Asked(career);
+
+        // A win, a P2, a win: the lead, and how far it is to the end.
+        Assert.True(asked.Contains("lead the championship by") || asked.Contains("3 rounds to go"), asked);
+    }
+
+    [Fact]
+    public void Close_to_the_end_in_the_lead_asks_about_closing_it_out()
+    {
+        var career = Run([1, 1, 1, 1], new Race(1), new Race(2), new Race(1));
+
+        Assert.Matches(@"^A win, a lead of [\d.]+ points, and 1 round to go\. Can you close it out\?$", Asked(career));
+    }
+
+    [Fact]
+    public void Losing_the_lead_names_who_has_it_and_by_how_much()
+    {
+        var career = Run([1, 2, 1], new Race(1), new Race(4, Status: "DNF"));
+
+        Assert.Matches(@"^Dan Harper is ahead now, by [\d.]+ points with 1 round to go\. What happens now\?$", Asked(career));
+    }
 }

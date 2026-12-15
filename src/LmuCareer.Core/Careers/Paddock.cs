@@ -192,16 +192,7 @@ public static class Paddock
 
         var season = career.CurrentSeason;
         var @event = ("event", (object?)round.EventName);
-        var question = asked switch
-        {
-            Moment.FirstWin => Phrase.Of("Your first win! What made the difference at the {event}?", @event),
-            Moment.Win => Phrase.Of("Another win at the {event}. What's working so well?", @event),
-            Moment.TookLead => Phrase.Of("You lead the championship now. Can you hold on to it?"),
-            Moment.BigPodium => Phrase.Of("A podium at the {event}. Are you happy with that?", @event),
-            Moment.LostLead => Phrase.Of("You've lost the championship lead. What happens now?"),
-            Moment.Disqualified => Phrase.Of("Disqualified from the {event}. What went wrong?", @event),
-            _ => Phrase.Of("Out of the {event}. What happened?", @event),
-        };
+        var question = Question(career, round, asked);
 
         var good = IsGood(asked);
         var blamedAlready = season.Interviews.Any(a => a.Tone == InterviewTone.BlameTeam);
@@ -234,6 +225,113 @@ public static class Paddock
             Phrase.Of("One question after the {event}", @event), [question]);
         message.Interview = new InterviewQuestion { Moment = asked, Question = question, Options = options };
         return message;
+    }
+
+    /// <summary>
+    /// The press knows the season so far: a run of wins builds on itself, a win after a bad race is a
+    /// bounce back, a bad race after a win is a fall, and the standings and rounds left come into it.
+    /// Phrasings rotate so the same moment isn't asked the same way every time.
+    /// </summary>
+    internal static Phrase Question(Career career, Round round, Moment asked)
+    {
+        var season = career.CurrentSeason;
+        var @event = ("event", (object?)round.EventName);
+        var races = season.SeriesRounds(round.SeriesId)
+            .Where(r => !r.Guest && r.Test is null && r.State == RoundState.Completed && r.Result is not null && r.Number <= round.Number)
+            .OrderBy(r => r.Number)
+            .Select(r => (Round: r, Me: r.Result!.Entries.FirstOrDefault(e => e.Entry.IsPlayer)))
+            .ToList();
+        var before = races.Count >= 2 ? races[^2] : default;
+        var lastWasWin = before.Me?.ClassRank == 1;
+        static bool Out(ScoredEntry? me) => me is null || me.Entry.Status is FinishStatus.Dnf or FinishStatus.Dq || me.ClassRank is null;
+        // Bad is out of the race, or behind both the team's target and the top 5.
+        var lastWasBad = before.Round is not null && (Out(before.Me) || before.Me!.ClassRank > Math.Max(season.Contract?.TargetPosition ?? 5, 5));
+        var lastResult = Out(before.Me) ? Phrase.Of("A retirement") : Phrase.Of("P{n}", ("n", before.Me!.ClassRank));
+        var lastEvent = ("last", (object?)before.Round?.EventName);
+
+        var streak = 0;
+        for (var i = races.Count - 1; i >= 0 && races[i].Me?.ClassRank == 1; i--) streak++;
+        var badRun = 0;
+        for (var i = races.Count - 1; i >= 0 && Out(races[i].Me); i--) badRun++;
+
+        var table = season.StandingsFor(round)?.Drivers.ToList() ?? [];
+        var position = table.FindIndex(d => d.IsPlayer) + 1;
+        var leader = table.FirstOrDefault();
+        var second = table.Skip(1).FirstOrDefault();
+        var mine = position > 0 ? table[position - 1] : null;
+        var left = season.SeriesRounds(round.SeriesId).Count(r => !r.Guest && r.Test is null && r.State is RoundState.Upcoming or RoundState.Armed);
+        var leads = position == 1 && second is not null;
+        var gapAhead = leads && second is not null ? mine!.Points - second.Points : 0;
+        var gapBehind = !leads && mine is not null && leader is not null ? leader.Points - mine.Points : 0;
+        var leftPart = Phrase.Count(left, "{n} round to go", "{n} rounds to go");
+        // Fixed per round, not random: the question is the same however often the round is replayed.
+        var pick = season.Number * 7 + round.Number;
+
+        Phrase Rotate(params Phrase[] options) => options[pick % options.Length];
+
+        switch (asked)
+        {
+            case Moment.FirstWin:
+                return lastWasBad
+                    ? Phrase.Of("{result} at the {last}, and now your first win. What turned it around?", lastEvent).With("result", lastResult)
+                    : Phrase.Of("Your first win! What made the difference at the {event}?", @event);
+
+            case Moment.Win:
+                if (streak >= 3)
+                    return Rotate(
+                        Phrase.Of("That's {n} wins in a row. Is anyone going to stop you?", ("n", streak)),
+                        Phrase.Of("{n} straight wins. What's going so well?", ("n", streak)));
+                if (streak == 2)
+                    return Rotate(
+                        Phrase.Of("Back-to-back wins. What's going so well?"),
+                        Phrase.Of("Two wins in a row, the {last} and now the {event}. What's clicked?", lastEvent, @event));
+                if (lastWasBad)
+                    return Phrase.Of("{result} at the {last}, and now a win. What changed?", lastEvent).With("result", lastResult);
+                if (leads && left > 0 && left <= 2)
+                    return Phrase.Of("A win, a lead of {gap} points, and {left}. Can you close it out?", ("gap", gapAhead)).With("left", leftPart);
+                if (leads)
+                    return Rotate(
+                        Phrase.Of("A win at the {event}, and you lead the championship by {gap} points. What's working so well?", @event, ("gap", gapAhead)),
+                        Phrase.Of("Another win. With {left}, how do you keep this going?").With("left", leftPart));
+                if (position > 1 && leader is not null)
+                    return Rotate(
+                        Phrase.Of("A win moves you to P{n} in the championship, {gap} points behind {leader}. Can you catch them?", ("n", position), ("gap", gapBehind), ("leader", leader.Name)),
+                        Phrase.Of("Winning at the {event} keeps you in the fight: P{n}, {gap} points off the lead. Is the title on?", @event, ("n", position), ("gap", gapBehind)));
+                return Phrase.Of("Another win at the {event}. What's working so well?", @event);
+
+            case Moment.TookLead:
+                if (lastWasBad)
+                    return Phrase.Of("{result} at the {last}, and now you lead the championship. How did you turn it around?", lastEvent).With("result", lastResult);
+                return left > 0
+                    ? Phrase.Of("You lead the championship by {gap} points with {left}. Can you hold on to it?", ("gap", gapAhead)).With("left", leftPart)
+                    : Phrase.Of("You lead the championship now. Can you hold on to it?");
+
+            case Moment.LostLead:
+                return leader is not null && !leader.IsPlayer
+                    ? Phrase.Of("{leader} is ahead now, by {gap} points with {left}. What happens now?", ("leader", leader.Name), ("gap", gapBehind)).With("left", leftPart)
+                    : Phrase.Of("You've lost the championship lead. What happens now?");
+
+            case Moment.BigPodium:
+                if (lastWasBad)
+                    return Phrase.Of("{result} at the {last}, and now a podium at the {event}. Is the season back on track?", lastEvent, @event).With("result", lastResult);
+                if (lastWasWin)
+                    return Phrase.Of("A win at the {last}, a podium at the {event}. Happy with that, or did you want more?", lastEvent, @event);
+                return Phrase.Of("A podium at the {event}. Are you happy with that?", @event);
+
+            case Moment.Disqualified:
+                return lastWasWin
+                    ? Phrase.Of("A win at the {last}, and now disqualified from the {event}. What went wrong?", lastEvent, @event)
+                    : Phrase.Of("Disqualified from the {event}. What went wrong?", @event);
+
+            default:
+                if (badRun >= 2)
+                    return Phrase.Of("That's {n} races in a row without a finish. What's going wrong?", ("n", badRun));
+                if (lastWasWin)
+                    return Phrase.Of("From a win at the {last} to out of the {event}. What happened?", lastEvent, @event);
+                if (leads)
+                    return Phrase.Of("Out of the {event}, and the lead is down to {gap} points. Worried?", @event, ("gap", gapAhead));
+                return Phrase.Of("Out of the {event}. What happened?", @event);
+        }
     }
 
     private static InterviewOption Option(InterviewTone tone, Phrase line, params InterviewOutcome[] outcomes) =>
