@@ -810,7 +810,7 @@ export async function careerView(view, id, tab) {
     if (!here && !pace?.last) return null;
     const s = (gap) => number(Math.abs(gap), 1);
     // RaceRoom calls it AI difficulty; LMU and rFactor 2 call it AI Strength.
-    const sim = season().rounds.find((r) => r.state !== "Completed")?.sim ?? "Lmu";
+    const sim = nextRound()?.sim ?? "Lmu";
     const advice = (sim === "RaceRoom" ? {
       TooEasy: [t("The AI is too easy"), t("Raise the AI difficulty a few points in RaceRoom before the next race."), ""],
       BitEasy: [t("The AI is a bit easy"), t("A notch more AI difficulty would make it a fight."), ""],
@@ -976,9 +976,9 @@ export async function careerView(view, id, tab) {
           ? t("Start the weekend here first, then set it up in RaceRoom. Only races after this point count, so a test drive or an online race never does.")
           : t("Start the weekend here first, then set it up in LMU. Only races after this point count, so a test drive or an online race never does.")),
         h("div", { class: "row" },
-          h("button", { class: "btn", "data-sound": "confirm", onclick: arm }, t("Start race weekend")),
+          h("button", { class: "btn", "data-sound": "confirm", onclick: arm }, round.test ? t("Start the test day") : t("Start race weekend")),
           h("div", { class: "spacer" }),
-          h("button", { class: "btn ghost small", onclick: skip }, t("Skip round"))));
+          h("button", { class: "btn ghost small", onclick: skip }, round.test ? t("Skip the test") : t("Skip round"))));
       return panel;
     }
 
@@ -1267,14 +1267,22 @@ export async function careerView(view, id, tab) {
   }
 
   async function disarm() {
-    const ok = await confirmDialog(t("Cancel the weekend?"), t("Races run so far won't count. You can start the weekend again any time."),
+    const test = nextRound()?.test;
+    const ok = await confirmDialog(t("Cancel the weekend?"), test
+      ? t("Laps run so far won't count. You can start the test day again any time.")
+      : t("Races run so far won't count. You can start the weekend again any time."),
       { confirm: t("Cancel weekend") });
     if (ok && (await attempt(call("disarmRound", { id })))) show("briefing");
   }
 
   async function skip() {
-    const ok = await confirmDialog(t("Skip this round?"), t("It won't count for anyone, and you move on to the next round."),
-      { confirm: t("Skip round"), danger: true });
+    const test = nextRound()?.test;
+    const ok = await (test ? confirmDialog(t("Skip the test?"), test.tryout
+      ? t("{team} won't see you drive. If no team passes you, the smallest team still gives you a season.", { team: test.teamName })
+      : t("{team}'s offer stands as it is, and you move on to the next round.", { team: test.teamName }),
+      { confirm: t("Skip the test"), danger: true })
+      : confirmDialog(t("Skip this round?"), t("It won't count for anyone, and you move on to the next round."),
+      { confirm: t("Skip round"), danger: true }));
     if (ok && (await attempt(call("skipRound", { id })))) show("briefing");
   }
 
