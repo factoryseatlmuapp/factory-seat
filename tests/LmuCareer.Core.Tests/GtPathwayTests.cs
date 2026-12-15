@@ -329,6 +329,24 @@ public class GtPathwayTests
     }
 
     [Fact]
+    public void A_team_whose_mid_season_offer_ran_out_does_not_call_again_at_the_review()
+    {
+        var before = End(Settled(), Pace.ProperCareer).Where(o => o.Kind == OfferKind.Move).ToList();
+        Assert.Contains(before, o => o.CarClass == "Hyper");
+        Assert.Contains(before, o => o.CarClass != "Hyper");
+        foreach (var gone in before)
+        {
+            var career = Settled();
+            career.EarlyOffers.Add(new TeamOffer
+            {
+                Id = "m4-3", Kind = OfferKind.Move, TeamName = gone.TeamName, CarClass = gone.CarClass, CarFolder = gone.CarFolder,
+                Tier = gone.Tier, TargetPosition = 3, Early = EarlyOfferStatus.Lapsed,
+            });
+            Assert.DoesNotContain(End(career, Pace.ProperCareer), o => o.TeamName == gone.TeamName && o.CarClass == gone.CarClass);
+        }
+    }
+
+    [Fact]
     public void Below_the_top_level_no_make_calls()
     {
         Assert.DoesNotContain(End(Gt(80, 1, Wec, "TF Sport"), Pace.ProperCareer), o => o.Id.EndsWith("-brand"));

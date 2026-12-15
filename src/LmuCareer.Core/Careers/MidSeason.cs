@@ -34,6 +34,10 @@ public static class MidSeason
     /// <summary>An offer the player can still sign or haggle over.</summary>
     public static bool IsOpen(TeamOffer offer) => offer.Early == EarlyOfferStatus.Open && !offer.WalkedAway;
 
+    /// <summary>A team whose offer ran out this season: it signed someone else, so it doesn't call again at the review.</summary>
+    public static bool MovedOn(Career career, TeamInfo team) => career.EarlyOffers.Any(o => o.Early == EarlyOfferStatus.Lapsed
+        && o.TeamName.Equals(team.Name, StringComparison.OrdinalIgnoreCase) && o.CarClass == team.Class);
+
     /// <summary>The player's place in the season's own class standings now; null before anything counted.</summary>
     public static int? Position(Season season)
     {

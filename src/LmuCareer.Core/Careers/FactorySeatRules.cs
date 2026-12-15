@@ -159,7 +159,8 @@ public static class FactorySeatRules
             if (added == 2) break;
             if (offers.Any(o => o.CarClass.Equals(series.CarClass, StringComparison.OrdinalIgnoreCase))) continue;
             var seats = RealLineups.Teams(catalog, career)
-                .Where(t => t.Class.Equals(series.CarClass, StringComparison.OrdinalIgnoreCase))
+                .Where(t => t.Class.Equals(series.CarClass, StringComparison.OrdinalIgnoreCase)
+                    && !MidSeason.MovedOn(career, t))
                 .Select(t => (Team: t, Car: t.Cars.Select(catalog.Car).OfType<CarInfo>().FirstOrDefault(c => Progression.CanOffer(c, career, install))
                     ?? catalog.Cars.FirstOrDefault(c => c.Class == t.Class && Progression.CanOffer(c, career, install))))
                 .Where(x => x.Car is not null)
@@ -295,7 +296,7 @@ public static class FactorySeatRules
             car = team?.Cars.Select(catalog.Car).OfType<CarInfo>().FirstOrDefault(c => c.Brand == brand && Progression.CanOffer(c, career, install));
             reason = Phrase.Of("{name} wants you in its factory GT team", ("name", brandName));
         }
-        if (team is null || car is null) return;
+        if (team is null || car is null || MidSeason.MovedOn(career, team)) return;
         if (offers.Any(o => o.TeamName.Equals(team.Name, StringComparison.OrdinalIgnoreCase) && o.CarClass == team.Class)) return;
 
         var offer = new TeamOffer

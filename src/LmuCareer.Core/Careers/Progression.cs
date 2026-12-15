@@ -481,7 +481,7 @@ public static class Progression
                 for (var tier = bestTier; tier <= 3; tier++)
                 {
                     var pool = RealLineups.Teams(catalog, career)
-                        .Where(t => t.Class == carClass && t.Tier == tier && !IsCurrentTeam(t)
+                        .Where(t => t.Class == carClass && t.Tier == tier && !IsCurrentTeam(t) && !MidSeason.MovedOn(career, t)
                             && !offers.Any(o => o.TeamName == t.Name && o.CarClass == t.Class))
                         .Select(t => (Team: t, Car: CarFor(t)))
                         .Where(x => x.Car is not null)
