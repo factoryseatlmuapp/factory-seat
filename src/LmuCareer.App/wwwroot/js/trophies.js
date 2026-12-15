@@ -14,6 +14,27 @@ export const TRACKS = {
   Indianapolis_2026: ["indianapolis", "Indianapolis"], WatkinsGlen_2026: ["watkinsglen", "Watkins Glen"],
 };
 
+/** The same circuit in the other sims, by the folder its trophy goes under: a win in any sim is a plate on the one cup. */
+const SAME_CIRCUIT = {
+  Spa_2023: ["SpaFrancorchamps_2020", "13255"], Monza_2023: ["Monza_2021", "1670"], Sebring_2023: ["Sebring_2018"],
+  BahrainWEC_2023: ["BahrainIC_2022"], PortimaoWEC_2023: ["Portugal_2009", "1771"], ImolaWEC_2024: ["Imola18_2018"],
+  Interlagos_2024: ["SaoPaulo_2013"], Silverstone_2025: ["4038"], Daytona_2026: ["Daytona_2022", "8366"],
+  LagunaSeca_2026: ["LagunaSeca_2022", "1855"], LongBeach_2026: ["LongBeach_2022"], Indianapolis_2026: ["Indianapolis_2020"],
+  WatkinsGlen_2026: ["9176"], Zandvoort_2020: ["10781"], Malaysia_2007: ["6340"], Nurburgring_2018: ["1690"], BrandsHatch_2021: ["9472"],
+};
+const CIRCUIT_OF = Object.fromEntries(Object.entries(SAME_CIRCUIT).flatMap(([circuit, folders]) => folders.map((f) => [f, circuit])));
+export const circuitOf = (folder) => CIRCUIT_OF[folder] ?? folder;
+
+/** Plaque names for circuits LMU doesn't have, where the full one is too long to read. */
+const SHORT_NAMES = {
+  Zandvoort_2020: "Zandvoort", Malaysia_2007: "Sepang", ISI_Montreal_2000: "Montreal", NolaMP_2016: "NOLA", Portland_2019: "Portland",
+  LimeRockPark_2021: "Lime Rock", AtlantaMP_2014: "Atlanta Motorsports Park", WorldWideRaceway_2022: "World Wide Technology", Virginia18_2018: "VIR",
+  Mores_2013: "Mores", Guapore_2018: "Guaporé", DiriyahFE_2020: "Riyadh", HongKong_2018: "Hong Kong", RomeFE_2020: "Rome", BerlinFE_2020: "Berlin",
+  NewYorkFE_2020: "New York", LondonFE_2022: "London", Zolder_2024: "Zolder", Donington_2021: "Donington",
+  6657: "Motegi", 1692: "Hockenheim", 12505: "Oschersleben",
+};
+export const plaqueName = (track) => TRACKS[track.folder]?.[1] ?? SHORT_NAMES[track.folder] ?? track.name;
+
 export const CLASS_LABEL = { Hyper: "HYPERCAR", LMP2: "LMP2", LMP3: "LMP3", GT3: "GT3", GTE: "GTE" };
 /** The records board, in order: name, how a value reads, and how the best is picked across careers. */
 export const RECORDS = [

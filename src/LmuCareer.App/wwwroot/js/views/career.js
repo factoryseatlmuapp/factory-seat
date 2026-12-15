@@ -2227,7 +2227,8 @@ export async function careerView(view, id, tab) {
         const rooms = await attempt(call("trophyRoom", {}));
         if (!rooms) return;
         const { openTrophyRoom } = await import("../trophyRoom.js");
-        await openTrophyRoom({ rooms, careerId: id, tracks: cat.tracks, carName });
+        await openTrophyRoom({ rooms, careerId: id, tracks: cat.tracks, carName,
+          upcoming: data.road ? season().rounds.map((r) => r.trackFolder) : null });
       } finally {
         button.disabled = false;
       }
@@ -2256,7 +2257,8 @@ export async function careerView(view, id, tab) {
 
   function history() {
     const seasons = [...data.career.pastSeasons, season()];
-    const carName = (carType) => cat.cars.find((c) => c.carTypes.includes(carType))?.name ?? carType;
+    const carName = (carType, folder = null) => cat.cars.find((c) => c.carTypes.includes(carType))?.name
+      ?? (carType || cat.cars.find((c) => folder && c.folder === folder)?.name || "");
     // Only LMU's packs: RaceRoom's ticks are single cars and tracks, not DLC packs.
     const packs = data.career.ownedContent.filter((p) => lmuCat.packs.some((k) => k.id === p)).length;
     const raceRoomTicks = data.career.ownedContent.length - packs;
@@ -2326,7 +2328,7 @@ export async function careerView(view, id, tab) {
                   onclick: past ? () => openSeasonStandings(s.number) : null },
                   h("td", { class: "pos" }, s.number),
                   h("td", {}, chip(s.car.carClass)),
-                  h("td", {}, carName(s.car.carType)),
+                  h("td", {}, carName(s.car.carType, s.car.folder)),
                   h("td", { class: "muted" }, s.contract?.teamName || s.car.teamName || "–"),
                   h("td", { class: "num" }, `${done}/${s.rounds.length}`),
                   h("td", { class: "num" }, r?.championshipPosition ? t("P{n}", { n: r.championshipPosition }) : r ? t("NC") : "–"),

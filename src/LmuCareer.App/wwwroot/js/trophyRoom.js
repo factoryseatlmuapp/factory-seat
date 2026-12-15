@@ -1,6 +1,6 @@
 import { h } from "./dom.js";
 import { t } from "./i18n.js";
-import { TRACKS, CLASS_LABEL, RECORDS } from "./trophies.js";
+import { TRACKS, CLASS_LABEL, RECORDS, circuitOf, plaqueName } from "./trophies.js";
 
 // The 3D trophy room: one trophy per track, a plate on its base for each class win there, and a
 // silver cup on the top shelf for each title. Built from code with three.js (lathes, tubes,
@@ -9,16 +9,16 @@ import { TRACKS, CLASS_LABEL, RECORDS } from "./trophies.js";
 
 /** Each track's landmark and the short name on its shelf plaque, by its folder in LMU. */
 const MAX_PLATES = 6;
-const MAX_TITLES = 6;
 
 /**
  * Opens the trophy room over the page.
  * @param rooms every career's wins and titles (the trophyRoom call)
  * @param careerId the career it opens on; a toggle switches to all careers
- * @param tracks the catalog's tracks, in shelf order
+ * @param tracks every sim's tracks, in shelf order
+ * @param upcoming the track folders of a multi-sim career's season, its cups still to win; null for an LMU career, which shows LMU's tracks
  * @param carName turns LMU's car name into the one the app shows
  */
-export async function openTrophyRoom({ rooms, careerId, tracks, carName }) {
+export async function openTrophyRoom({ rooms, careerId, tracks, upcoming = null, carName }) {
   const THREE = await import("../vendor/three/three.module.js");
   const { RoomEnvironment } = await import("../vendor/three/RoomEnvironment.js");
   await document.fonts.load('700 40px "Barlow Condensed"').catch(() => {});
@@ -32,6 +32,7 @@ export async function openTrophyRoom({ rooms, careerId, tracks, carName }) {
   const focusEl = h("div", { class: "trophy-focus" }, focusName, h("p", {}, t("Drag to turn · click outside or press Esc to put it back")));
   const scope = h("div", { class: "trophy-scope" });
   const summary = h("p", {});
+  const more = h("div", { class: "trophy-more" }, t("Scroll for more"));
   const board = h("div", { class: "trophy-records" });
   let boardOpen = false;
   put();
@@ -39,6 +40,7 @@ export async function openTrophyRoom({ rooms, careerId, tracks, carName }) {
     h("div", { class: "trophy-hud" }, heading, summary, scope),
     board,
     h("button", { class: "btn ghost trophy-close", onclick: () => close(), "data-sound": "back" }, t("Close")),
+    more,
     focusEl);
   document.body.append(overlay);
 
@@ -508,9 +510,13 @@ export async function openTrophyRoom({ rooms, careerId, tracks, carName }) {
 
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), M.wall); wall.position.set(0, 4, -1.1); wall.receiveShadow = true; scene.add(wall);
   const COLS = 6, GAP = 2.35, SCALE = 0.42, TITLE_SCALE = 0.5;
-  const TITLE_Y = 7.2;
-  const rows = Math.max(1, Math.ceil(tracks.length / COLS));
-  const ROW_Y = Array.from({ length: rows }, (_, i) => 4.9 - i * 2.3);
+  const TITLE_Y = 7.2, TITLE_ROW = 2.5, ROW = 2.3;
+  // The plaques hang nearer the camera than the cups stand, so they're drawn in to line up with them.
+  const PLAQUE_X = (camera.position.z - 0.92) / (camera.position.z - 0.1);
+  // The shelves move and the room stays, so the lights and the stage hold still. At the top they
+  // start low enough to clear the heading.
+  const SCROLL_TOP = -1;
+  let scroll = SCROLL_TOP, scrollEnd = SCROLL_TOP;
   let rack = null;
   let pickable = [];
 
@@ -522,7 +528,7 @@ export async function openTrophyRoom({ rooms, careerId, tracks, carName }) {
   function place(obj, x, y, scale, label, lit) {
     obj.scale.setScalar(scale); obj.position.set(x, y, 0.1); rack.add(obj);
     const p = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.27), new THREE.MeshBasicMaterial({ map: plaqueTexture(label, lit) }));
-    p.position.set(x, y - 0.22, 0.92); rack.add(p);
+    p.position.set(x * PLAQUE_X, y - 0.22, 0.92); rack.add(p);
   }
 
   const seasonLine = (x, career) => [lifetime ? career : null, t("Season {n}", { n: x.season }), carName(x.carType)].filter(Boolean).join(" · ");
@@ -540,14 +546,21 @@ export async function openTrophyRoom({ rooms, careerId, tracks, carName }) {
     const titles = shown.flatMap((r) => r.titles.filter((x) => !!x.newGamePlus === wing).map((x) => ({ ...x, career: r.careerName })));
     theme();
 
-    ROW_Y.forEach((y) => shelfAt(y, COLS * GAP + 0.6));
-    const titleSlots = Math.max(3, Math.min(MAX_TITLES, titles.length));
-    shelfAt(TITLE_Y, titleSlots * GAP * 1.25 + 0.6);
+    const titleSlots = Math.max(3, titles.length);
+    const titleRows = Math.ceil(titleSlots / COLS);
+    for (let r = 0; r < titleRows; r++) shelfAt(TITLE_Y - r * TITLE_ROW, Math.min(COLS, titleSlots - r * COLS) * GAP * 1.25 + 0.6);
+    const circuits = shelved(wins);
+    const rowY = (r) => TITLE_Y - (titleRows - 1) * TITLE_ROW - (r + 1) * ROW;
+    const rows = Math.ceil(circuits.length / COLS);
+    for (let r = 0; r < rows; r++) shelfAt(rowY(r), COLS * GAP + 0.6);
+    scrollEnd = Math.max(SCROLL_TOP, -0.3 - rowY(rows - 1));
+    scroll = SCROLL_TOP;
+    rack.position.y = scroll;
 
-    tracks.forEach((track, i) => {
-      const [landmark, name] = TRACKS[track.folder] ?? ["", track.name];
-      const x = ((i % COLS) - (COLS - 1) / 2) * GAP, y = ROW_Y[Math.floor(i / COLS)];
-      const here = wins.filter((w) => w.trackFolder === track.folder).slice(-MAX_PLATES)
+    circuits.forEach((track, i) => {
+      const landmark = TRACKS[track.folder]?.[0] ?? "", name = plaqueName(track);
+      const x = ((i % COLS) - (COLS - 1) / 2) * GAP, y = rowY(Math.floor(i / COLS));
+      const here = wins.filter((w) => circuitOf(w.trackFolder) === track.folder).slice(-MAX_PLATES)
         .map((w) => [CLASS_LABEL[w.carClass] ?? w.carClass.toUpperCase(), seasonLine(w, w.career)]);
       if (here.length) {
         const trophy = buildTrophy(landmark, here);
@@ -556,23 +569,34 @@ export async function openTrophyRoom({ rooms, careerId, tracks, carName }) {
       } else place(ghostTrophy(), x, y, SCALE, name, false);
     });
 
-    const shelf = titles.slice(-MAX_TITLES);
     for (let i = 0; i < titleSlots; i++) {
-      const x = (i - (titleSlots - 1) / 2) * GAP * 1.25;
-      const title = shelf[i];
+      const r = Math.floor(i / COLS), inRow = Math.min(COLS, titleSlots - r * COLS);
+      const x = (i % COLS - (inRow - 1) / 2) * GAP * 1.25, y = TITLE_Y - r * TITLE_ROW;
+      const title = titles[i];
       if (title) {
         const cls = CLASS_LABEL[title.carClass] ?? title.carClass.toUpperCase();
         const label = title.seriesId === "imsa" ? t("IMSA {class} champion", { class: cls }) : t("{class} champion", { class: cls });
         const cupObj = titleTrophy([[cls, seasonLine(title, title.career)]]);
-        cupObj.userData = { name: label, line: seasonLine(title, title.career), home: { x, y: TITLE_Y, s: TITLE_SCALE } };
-        place(cupObj, x, TITLE_Y, TITLE_SCALE, label, true); pickable.push(cupObj);
-      } else place(ghostTrophy(), x, TITLE_Y, TITLE_SCALE, t("Championship"), false);
+        cupObj.userData = { name: label, line: seasonLine(title, title.career), home: { x, y, s: TITLE_SCALE } };
+        place(cupObj, x, y, TITLE_SCALE, label, true); pickable.push(cupObj);
+      } else place(ghostTrophy(), x, y, TITLE_SCALE, t("Championship"), false);
     }
 
     records(shown);
-    const won = new Set(wins.map((w) => w.trackFolder)).size;
-    summary.textContent = t("{wins} class wins at {tracks} of {total} tracks · {titles} titles",
-      { wins: wins.length, tracks: won, total: tracks.length, titles: titles.length });
+    const won = new Set(wins.map((w) => circuitOf(w.trackFolder))).size;
+    const counts = { wins: wins.length, tracks: won, total: circuits.length, titles: titles.length };
+    summary.textContent = upcoming
+      ? t("{wins} class wins at {tracks} tracks · {titles} titles", counts)
+      : t("{wins} class wins at {tracks} of {total} tracks · {titles} titles", counts);
+  }
+
+  /** The circuits on the shelves: LMU's all have a place; a multi-sim career's are the ones won, then this season's still to win. */
+  function shelved(wins) {
+    const won = new Set(wins.map((w) => circuitOf(w.trackFolder)));
+    const circuits = tracks.filter((x) => circuitOf(x.folder) === x.folder);
+    if (!upcoming) return circuits.filter((x) => TRACKS[x.folder] || won.has(x.folder));
+    const next = new Set(upcoming.map(circuitOf));
+    return [...circuits.filter((x) => won.has(x.folder)), ...circuits.filter((x) => !won.has(x.folder) && next.has(x.folder))];
   }
 
   /** The New Game+ wing is lit and finished in gold; the normal room in blue and red. */
@@ -660,10 +684,14 @@ export async function openTrophyRoom({ rooms, careerId, tracks, carName }) {
     if (trophy) { setFocus(trophy); hovered = null; canvas.style.cursor = "grab"; }
   };
   const onKey = (e) => {
+    const step = { ArrowDown: ROW, PageDown: ROW * 2, End: 1e3, ArrowUp: -ROW, PageUp: -ROW * 2, Home: -1e3 }[e.key];
+    if (step) { e.preventDefault(); scrollBy(step); return; }
     if (e.key !== "Escape") return;
     e.stopPropagation();
     if (focused) setFocus(null); else close();
   };
+  const scrollBy = (by) => { if (!focused) scroll = Math.min(scrollEnd, Math.max(SCROLL_TOP, scroll + by)); };
+  overlay.addEventListener("wheel", (e) => { e.preventDefault(); scrollBy(e.deltaY * 0.012); }, { passive: false });
   const onResize = () => {
     const [w, hgt] = size();
     camera.aspect = w / hgt; camera.updateProjectionMatrix();
@@ -693,9 +721,11 @@ export async function openTrophyRoom({ rooms, careerId, tracks, carName }) {
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.05, (now - prev) / 1000); prev = now;
     const k = 1 - Math.pow(0.0015, dt);
+    rack.position.y = ease(rack.position.y, scroll, k);
+    more.classList.toggle("on", !focused && scroll < scrollEnd - 0.1);
     for (const trophy of pickable) {
       const home = trophy.userData.home, isF = trophy === focused;
-      const tx = isF ? STAGE.x : home.x, ty = isF ? STAGE.y : home.y + (trophy === hovered ? 0.08 : 0);
+      const tx = isF ? STAGE.x : home.x, ty = isF ? STAGE.y - rack.position.y : home.y + (trophy === hovered ? 0.08 : 0);
       const tz = isF ? STAGE.z : 0.1, ts = isF ? STAGE.s : home.s * (trophy === hovered ? 1.05 : 1);
       trophy.position.set(ease(trophy.position.x, tx, k), ease(trophy.position.y, ty, k), ease(trophy.position.z, tz, k));
       trophy.scale.setScalar(ease(trophy.scale.x, ts, k));

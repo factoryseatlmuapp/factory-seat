@@ -537,7 +537,13 @@ select.input { padding: 6px 8px; }
 /* ---------- Trophy room ---------- */
 .trophy-room { position: fixed; inset: 0; z-index: 80; background: #0b0f1a; color: #f2f4f8; }
 .trophy-room canvas { display: block; }
-.trophy-hud { position: absolute; left: 20px; top: 16px; }
+/* Cups scroll under the heading: the fade keeps it readable, and lets clicks through to them. */
+.trophy-hud { position: absolute; left: 0; right: 0; top: 0; padding: 16px 20px 44px; pointer-events: none;
+  background: linear-gradient(rgba(8, 11, 19, 0.94) 60%, transparent); }
+.trophy-hud button { pointer-events: auto; }
+.trophy-more { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 5px 14px; border-radius: 4px;
+  background: rgba(8, 11, 19, 0.85); color: #a0a8b9; font-size: 13px; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+.trophy-more.on { opacity: 1; }
 .trophy-hud h1 { font: 700 28px/1 "Barlow Condensed", var(--cjk); text-transform: uppercase; letter-spacing: 0.04em; margin: 0; }
 .trophy-hud p { margin: 4px 0 10px; color: #a0a8b9; font-size: 13px; }
 .trophy-scope { display: flex; gap: 6px; }
