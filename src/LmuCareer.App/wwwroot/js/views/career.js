@@ -675,6 +675,9 @@ export async function careerView(view, id, tab) {
     setBackdropTrack(map);
     const share = number(test.passShare * 100, 1);
     const practice = round.practice;
+    // LMU's own menu words only fit an LMU test day; the other sims get plain ones.
+    const inLmuSim = round.sim !== "Rf2" && round.sim !== "RaceRoom";
+    const menu = (word) => inLmuSim ? lmu(word) : t(word);
 
     put(view,
       h("div", { class: "hero" },
@@ -700,19 +703,19 @@ export async function careerView(view, id, tab) {
         h("div", { class: "muted" }, t("It isn't a race: it counts for no championship, and nothing else in your season moves."))),
       h("div", { class: "grid-2", style: { gridTemplateColumns: "1.25fr 1fr", alignItems: "start" } },
         h("div", {},
-          h("div", { class: "section-title" }, t("Set up in LMU")),
-          h("div", { class: "lmu-path" }, lmu("Circuit")),
+          h("div", { class: "section-title" }, round.sim === "Rf2" ? t("Set up in rFactor 2") : round.sim === "RaceRoom" ? t("Set up in RaceRoom") : t("Set up in LMU")),
+          h("div", { class: "lmu-path" }, inLmuSim ? lmu("Circuit") : t("Track")),
           h("div", { class: "rows", style: { marginBottom: "16px" } },
-            setting(lmu("Circuit"), track?.name ?? round.trackCourse, { big: true }),
-            setting(lmu("Layout"), layoutLmuName(round) ?? layoutName(round), { big: true, hint: calendarName(round) })),
-          h("div", { class: "lmu-path" }, lmu("Car")),
+            setting(inLmuSim ? lmu("Circuit") : t("Track"), track?.name ?? round.trackCourse, { big: true }),
+            setting(menu("Layout"), (inLmuSim ? layoutLmuName(round) : null) ?? layoutName(round), { big: true, hint: calendarName(round) })),
+          h("div", { class: "lmu-path" }, round.sim === "Rf2" ? t("Vehicle") : menu("Car")),
           h("div", { class: "rows", style: { marginBottom: "16px" } }, guestCarRow(round, null)),
-          h("div", { class: "lmu-path" }, lmu("Event settings")),
+          h("div", { class: "lmu-path" }, inLmuSim ? lmu("Event settings") : t("Race settings")),
           h("div", { class: "rows" },
-            setting(lmu("Practice"), tn(test.minLaps, "{n} lap or more", "{n} laps or more"), { big: true,
+            setting(menu("Practice"), tn(test.minLaps, "{n} lap or more", "{n} laps or more"), { big: true,
               hint: t("With AI in your class in the session: their fastest lap is the one to get close to.") }),
-            setting(lmu("Qualifying"), t("Not needed"), {}),
-            setting(lmu("Race"), t("Not needed"), {}))),
+            setting(menu("Qualifying"), t("Not needed"), {}),
+            setting(menu("Race"), t("Not needed"), {}))),
         h("div", {},
           h("div", { class: "section-title" }, test.tryout ? t("Tryout") : t("Test day")),
           weekendPanel(round, isArmed),
@@ -974,7 +977,11 @@ export async function careerView(view, id, tab) {
     put(panel,
       h("div", { class: "notice info" }, h("b", {}, t("Weekend started")),
         h("div", {}, round.test
-          ? t("Started {date}. Run your laps in practice in LMU and leave this app open: it reads them when the session ends.", { date: dateTime(round.armedAt) })
+          ? (round.sim === "Rf2"
+            ? t("Started {date}. Run your laps in practice in rFactor 2 and leave this app open: it reads them when the session ends.", { date: dateTime(round.armedAt) })
+            : round.sim === "RaceRoom"
+            ? t("Started {date}. Run your laps in practice in RaceRoom and leave this app open: it reads them when the session ends.", { date: dateTime(round.armedAt) })
+            : t("Started {date}. Run your laps in practice in LMU and leave this app open: it reads them when the session ends.", { date: dateTime(round.armedAt) }))
           : round.sim === "Rf2"
             ? t("Started {date}. Go race in rFactor 2 and leave this app open in the background: it watches for your results and pops up when the race ends.", { date: dateTime(round.armedAt) })
             : round.sim === "RaceRoom"
