@@ -234,4 +234,32 @@ public class FactorySeatRulesTests
         Assert.Contains(Tier.Advanced, free);
         Assert.DoesNotContain(Tier.Expert, free);
     }
+
+    [Fact]
+    public void A_step_up_still_comes_when_every_team_at_its_level_moved_on_mid_season()
+    {
+        // A driver new enough that only the class's smallest teams call.
+        Career Ready()
+        {
+            var career = UsfPro(("USF Pro 2000", "rf2-rti-long-beach"));
+            career.Reputation = 5;
+            return career;
+        }
+        var first = Ready();
+        Progression.EndSeason(first, Catalog, install: null, seed: 1, pace: Pace.ProperCareer);
+        var step = first.Offers.First(o => o.Kind == OfferKind.Promotion);
+        Assert.Equal(3, step.Tier);
+
+        var career = Ready();
+        var gone = RealLineups.Teams(Catalog, career).Where(t => t.Class == step.CarClass && t.Tier >= step.Tier).ToList();
+        career.EarlyOffers = gone.Select((t, i) => new TeamOffer
+        {
+            Id = $"m2-{i}", Kind = OfferKind.Promotion, TeamName = t.Name, CarClass = t.Class, Tier = t.Tier, Early = EarlyOfferStatus.Lapsed,
+        }).ToList();
+        Progression.EndSeason(career, Catalog, install: null, seed: 1, pace: Pace.ProperCareer);
+
+        var promotions = career.Offers.Where(o => o.Kind == OfferKind.Promotion && o.CarClass == step.CarClass).ToList();
+        Assert.NotEmpty(promotions);
+        Assert.DoesNotContain(promotions, o => gone.Any(t => t.Name == o.TeamName));
+    }
 }

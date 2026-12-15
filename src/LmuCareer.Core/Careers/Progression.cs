@@ -474,11 +474,14 @@ public static class Progression
             team.Name.Equals(currentTeam, StringComparison.OrdinalIgnoreCase) && team.Class == currentClass;
 
         // Picks a team of the best tier on offer, else the next tier down, never one already offering.
+        // A step up earned is never lost to teams that moved on: a better team takes their place.
         void AddFrom(OfferKind kind, string carClass, int bestTier, int count)
         {
+            var tiers = Enumerable.Range(bestTier, 4 - bestTier);
+            if (kind == OfferKind.Promotion) tiers = tiers.Concat(Enumerable.Range(1, bestTier - 1).Reverse());
             for (var n = 0; n < count; n++)
             {
-                for (var tier = bestTier; tier <= 3; tier++)
+                foreach (var tier in tiers)
                 {
                     var pool = RealLineups.Teams(catalog, career)
                         .Where(t => t.Class == carClass && t.Tier == tier && !IsCurrentTeam(t) && !MidSeason.MovedOn(career, t)
