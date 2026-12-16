@@ -120,7 +120,7 @@ export async function newCareerView(view) {
     tab = next;
     setChrome({ crumb: t("New career"), back: "#/careers", tabs: tabs().map((x) => ({ ...x, label: t(x.label) })), active: tab, onTab: show });
     clear(view);
-    ({ driver, content, path, car, season })[tab]();
+    return ({ driver, content, path, car, season })[tab]();
   }
 
   function setKind(kind) {
@@ -145,10 +145,14 @@ export async function newCareerView(view) {
     redraw();
   }
 
-  /** Redraws the Driver step after a pick on it, where the player was: the name box's focus would jump to the top. */
-  function redraw() {
+  /**
+   * Redraws a step after a pick on it, where the player was. Content waits on the sims while it
+   * rebuilds, and the page empty for that moment would scroll to the top, so it keeps its height.
+   */
+  async function redraw(step = "driver") {
     const y = scrollY;
-    show("driver");
+    view.style.minHeight = `${view.offsetHeight}px`;
+    try { await show(step); } finally { view.style.minHeight = ""; }
     scrollTo(0, y);
   }
 
@@ -275,9 +279,9 @@ export async function newCareerView(view) {
   // ---------- Content ----------
 
   async function content() {
-    const change = async (owned) => { draft.ownedPacks = owned; draft.rounds = null; await refreshStarts(); show("content"); };
+    const change = async (owned) => { draft.ownedPacks = owned; draft.rounds = null; await refreshStarts(); await redraw("content"); };
     // A folder set by hand can change which sims count, so everything that hangs on them is read again.
-    const simsChanged = async () => { await refreshStarts(); show("content"); };
+    const simsChanged = async () => { await refreshStarts(); await redraw("content"); };
     const sims = factorySeat() ? await simsPanel(simsChanged, { here: true }) : null;
     const raceRoom = factorySeat() && state.raceRoom?.root ? simCat : null;
     if (tab !== "content") return;
@@ -312,7 +316,7 @@ export async function newCareerView(view) {
     const pick = (value) => {
       draft.path = value;
       if (!startClasses().includes(draft.carClass)) { draft.carClass = startClasses()[0]; draft.rounds = null; }
-      show("path");
+      redraw("path");
     };
 
     put(view,
@@ -346,7 +350,7 @@ export async function newCareerView(view) {
       if (id === draft.carClass) return;
       draft.carClass = id;
       draft.rounds = null;
-      show("car");
+      redraw("car");
     };
 
     const number = h("input", { class: "input big", value: draft.carNumber, maxlength: "3", style: { width: "110px" },
@@ -396,7 +400,7 @@ export async function newCareerView(view) {
           return h("div", {
             class: "card quiet" + (owned ? " clickable" : "") + (c.folder === draft.carFolder ? " selected" : ""),
             style: owned ? {} : { opacity: 0.45 },
-            onclick: owned ? () => { draft.carFolder = c.folder; show("car"); } : null,
+            onclick: owned ? () => { draft.carFolder = c.folder; redraw("car"); } : null,
           },
             h("div", { class: "row" }, h("h3", {}, c.name), h("div", { class: "spacer" }), chip(c.class)),
             h("div", { class: "faint", style: { marginTop: "6px" } },
@@ -429,7 +433,7 @@ export async function newCareerView(view) {
       h("h3", {}, t("Your first seat is earned")),
       h("div", { class: "faint", style: { marginTop: "6px" } },
         t("Before the season, three teams in this class test you at one track: a front-runner, a midfield team and a backmarker. The best team you impress signs you, with their car and number. Impress none and the backmarker still gives you a chance.")));
-    const pick = (value) => { draft.tryouts = value; show("car"); };
+    const pick = (value) => { draft.tryouts = value; redraw("car"); };
     return h("div", { class: "grid-2", style: { marginBottom: "18px", maxWidth: "820px" } },
       [[false, t("Pick your team"), t("Choose your car below. Your first race tells the app which team and number you drive for.")],
         [true, t("Try out for a seat"), t("Before the season, three teams in this class test you at one track: a front-runner, a midfield team and a backmarker. The best team you impress signs you, with their car and number. Impress none and the backmarker still gives you a chance.")]]
