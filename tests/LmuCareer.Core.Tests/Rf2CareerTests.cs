@@ -237,14 +237,30 @@ public sealed class Rf2CareerTests
     }
 
     [Fact]
-    public void The_first_rf2_race_in_a_car_teaches_the_career_its_name()
+    public void The_first_rf2_race_in_a_car_counts_and_teaches_the_career_its_name()
     {
+        // The catalog knows the class the IR18's mod writes, so that check stands in for the name.
         var car = new CareerCar("", "IndyCar", "30", "Sample Racing") { Folder = "DallaraIR18_2020" };
         var round = CalendarBuilder.RoundFor(Catalog, Catalog.Event("rf2-indy-gp")!, "IndyCar", DriverRating.Silver);
         round.State = RoundState.Armed;
         round.ArmedAt = ArmedAt;
 
         var check = RoundMatcher.Check(Rf2Adapter.InCareerClass(IndyRace("Dallara IR18"), car, Catalog), ArmedAt.AddMinutes(50), round, car);
+
+        Assert.Equal(MatchVerdict.Match, check.Verdict);
+        Assert.Equal("Dallara IR18", CareerActions.Learn(car, check.Session.Player!, false, null, null).CarType);
+    }
+
+    [Fact]
+    public void The_first_rf2_race_in_a_car_whose_class_no_race_has_shown_asks()
+    {
+        // Without the mod's class on file any class is moved into the career's, so only the player can say.
+        var car = new CareerCar("", "IndyCar", "30", "Sample Racing") { Folder = "DallaraDW12_2014" };
+        var round = CalendarBuilder.RoundFor(Catalog, Catalog.Event("rf2-indy-gp")!, "IndyCar", DriverRating.Silver);
+        round.State = RoundState.Armed;
+        round.ArmedAt = ArmedAt;
+
+        var check = RoundMatcher.Check(Rf2Adapter.InCareerClass(IndyRace("Dallara DW12"), car, Catalog), ArmedAt.AddMinutes(50), round, car);
 
         Assert.Equal(MatchVerdict.NearMiss, check.Verdict);
         Assert.Equal(["first race in this car: rFactor 2 calls it \"Dallara IR18\""], check.Reasons.Select(r => r.ToString()));

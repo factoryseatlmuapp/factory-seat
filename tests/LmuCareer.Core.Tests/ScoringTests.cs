@@ -144,6 +144,21 @@ public class ScoringTests
         .Parse());
 
     [Fact]
+    public void The_player_is_one_driver_in_the_table_under_any_name()
+    {
+        static ScoredRace Race(string me) => RaceScorer.Score(new ResultsXml()
+            .Car(me, player: true, vehicle: "Dallara IR18 #2", number: "2", team: "Penske")
+            .Car("Alex Palou", classPos: 2, vehicle: "Dallara IR18 #10", number: "10", team: "Ganassi")
+            .Parse());
+
+        var table = Standings.Build([Race("Sam Sample"), Race("S. Sample")]).Single();
+
+        var me = Assert.Single(table.Drivers, d => d.IsPlayer);
+        Assert.Equal("S. Sample", me.Name);
+        Assert.Equal(2, me.Starts);
+    }
+
+    [Fact]
     public void Copies_of_a_car_are_wildcards_left_out_of_the_tables()
     {
         var table = Standings.Build([Overrun("Tim Privett", false), Overrun("Brady Buskirk", true), Overrun("Ken Pavlov", false)]).Single();

@@ -24,7 +24,15 @@ public sealed class Rf2Adapter : SimAdapter
 
     public override string ResultsFolder(string root) => Path.Combine(root, "UserData", "Log", "Results");
     public override string ResultsPattern => "*.xml";
-    public override SessionResult Read(string path) => ResultsParser.Load(path);
+    public override SessionResult Read(string path)
+    {
+        // rF2 liveries pad the number ("07" on the #7 car); LMU's "007" is a real number, so only here.
+        var session = ResultsParser.Load(path);
+        return session with { Entries = [.. session.Entries.Select(e => e with { CarNumber = Unpadded(e.CarNumber) })] };
+    }
+
+    internal static string Unpadded(string number) =>
+        number.Length > 1 && number.All(char.IsAsciiDigit) ? number.TrimStart('0') is { Length: > 0 } n ? n : "0" : number;
 
     /// <summary>
     /// Every installed track and car folder, for <see cref="Careers.Career.Rf2Content"/>. Older ISI

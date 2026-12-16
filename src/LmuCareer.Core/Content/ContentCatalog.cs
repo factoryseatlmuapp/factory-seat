@@ -70,6 +70,12 @@ public sealed record CarInfo(
     /// mod its own. Null when no race has shown it yet: then any class at the round counts as a near miss.
     /// </summary>
     public IReadOnlyList<string>? ResultClasses { get; init; }
+
+    /// <summary>
+    /// The version to pick when the sim lists more than one of the car ("Cup" or "Clubsport" for
+    /// rF2's M2); rF2 writes it in results as the car's name, so the briefing names it.
+    /// </summary>
+    public string? Version { get; init; }
 }
 
 /// <summary>A make, or makes under one roof (Chevrolet and Cadillac are both GM).</summary>
@@ -220,6 +226,10 @@ public sealed record ContentCatalog(
         Tracks.FirstOrDefault(t => t.Folder.Equals(folder, StringComparison.OrdinalIgnoreCase));
 
     public EventInfo? Event(string id) => Events.FirstOrDefault(e => e.Id == id);
+
+    /// <summary>A career's car: by folder when the career has one, since rF2's result name is only the car's version ("Cup").</summary>
+    public CarInfo? CarOf(Careers.CareerCar car) =>
+        (car.Folder.Length > 0 ? Car(car.Folder) : null) ?? CarByType(car.CarType);
 
     public CarInfo? CarByType(string carType) =>
         Cars.FirstOrDefault(c => c.CarTypes.Contains(carType, StringComparer.OrdinalIgnoreCase));

@@ -646,7 +646,7 @@ public sealed class ApiHost
         }),
         cars = catalog.Cars.Select(c => new
         {
-            c.Folder, c.Name, c.Class, c.Pack, c.CarTypes, c.Seasons, c.Sim,
+            c.Folder, c.Name, c.Class, c.Pack, c.CarTypes, c.Seasons, c.Sim, c.Version,
             installed = c.Sim == Sim.Lmu ? _install?.CarFolders.Contains(c.Folder, StringComparer.OrdinalIgnoreCase) ?? true : Installed(c.Sim, c.Folder),
             liveries = c.Sim == Sim.RaceRoom && int.TryParse(c.Folder, out var carId) ? RaceRoomAdapter.Instance.Names.LiveriesOf(carId) : 0,
         }),
@@ -1027,7 +1027,7 @@ public sealed class ApiHost
         teamStatus = career.ChampionshipOnly ? (TeamStatus?)null
             : Teams.Status(career.CurrentSeason, career.CurrentSeason.Contract?.TeamName is { Length: > 0 } team ? team : career.CurrentSeason.Car.TeamName,
                 career.CurrentSeason.Car.CarClass, career.CurrentSeason.Contract?.Tier ?? 2),
-        carName = _catalog.CarByType(career.CurrentSeason.Car.CarType)?.Name ?? career.CurrentSeason.Car.CarType,
+        carName = _catalog.CarOf(career.CurrentSeason.Car)?.Name ?? career.CurrentSeason.Car.CarType,
         // 1.5.1: each round's championship (WEC, ELMS or null) for LMU's season to pick, and whether
         // the car's number is from the other one's grid, so any livery counts there.
         roundChampionships = career.CurrentSeason.Rounds.Select(r => new
@@ -1039,7 +1039,7 @@ public sealed class ApiHost
         resultsFolder = _install?.ResultsFolder,
         ladder = LadderView(career),
         // 2.0: the sim the season is raced in, so LMU's own words (makes, IMSA, the roads) show only there.
-        seasonSim = (_catalog.Car(career.CurrentSeason.Car.Folder) ?? _catalog.CarByType(career.CurrentSeason.Car.CarType))?.Sim ?? Sim.Lmu,
+        seasonSim = _catalog.CarOf(career.CurrentSeason.Car)?.Sim ?? Sim.Lmu,
         road = career.Kind == CareerKind.FactorySeat ? RoadView(career) : null,
         // 2.0: each class's sim and discipline, for offer cards and crossover labels.
         classes = TierLadder.Default.Series.GroupBy(s => s.CarClass, StringComparer.OrdinalIgnoreCase)

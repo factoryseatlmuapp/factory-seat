@@ -11,7 +11,9 @@ export async function careersView(view) {
   const careers = await call("listCareers");
   const hall = await call("hallOfFame").catch(() => ({ entries: [] }));
   const cat = await allCatalogs();
-  const carName = (carType) => cat.cars.find((c) => c.carTypes.includes(carType))?.name ?? carType;
+  // rF2's name in results can be just the version ("Cup"), so the folder, when known, names it.
+  const carName = (carType, folder) => (folder && cat.cars.find((c) => c.folder === folder)?.name)
+    ?? cat.cars.find((c) => c.carTypes.includes(carType))?.name ?? carType;
 
   const list = careers.length === 0
     ? h("div", { class: "empty" }, t("No careers yet. Start one on the right."))
@@ -50,7 +52,7 @@ export async function careersView(view) {
         c.retired ? h("span", { class: "faint" }, c.retiredNoSeat ? t("Retired, no seat") : t("Retired")) : null,
         chip(c.carClass)),
       h("div", { class: "muted", style: { marginTop: "4px" } },
-        [carName(c.carType), t("Season {number}", { number: c.seasonNumber }),
+        [carName(c.carType, c.carFolder), t("Season {number}", { number: c.seasonNumber }),
           t("{roundsDone} of {roundsTotal} rounds", { roundsDone: c.roundsDone, roundsTotal: c.roundsTotal }),
           t("Reputation {n}", { n: Math.round(c.reputation) })].filter(Boolean).join(" · ")),
       h("div", { style: { height: "3px", background: "var(--border-soft)", margin: "10px 0 8px" } },

@@ -29,6 +29,35 @@ public class RoundFlowTests
         RoundMatcher.Check(session, ArmedAt.AddMinutes(minutesAfterArming), round ?? ArmedRound(), Car);
 
     [Fact]
+    public void A_first_rf2_race_in_a_car_whose_class_is_known_counts_without_asking()
+    {
+        // rF2 writes the M2's version ("Cup") as its name and its mod's class ("M2-CS"), and pads the number.
+        var car = new CareerCar("", "M2 Cup", "7", "Sample Racing") { Folder = "BMW_M2_CS_2020" };
+        var round = ArmedRound();
+        round.Sim = Sim.Rf2;
+        var file = Path.Combine(Path.GetTempPath(), $"rf2-{Guid.NewGuid():N}.xml");
+        Weekend().Car("Sam Sample", player: true, carClass: "M2-CS", carType: "Cup", number: "07").Build().Save(file);
+        SessionResult raced;
+        try { raced = Sims.Rf2Adapter.Instance.Read(file); }
+        finally { File.Delete(file); }
+        var session = Sims.Rf2Adapter.InCareerClass(raced, car, Content.ContentCatalog.Default);
+
+        var check = RoundMatcher.Check(session, ArmedAt.AddMinutes(45), round, car);
+
+        Assert.Equal(MatchVerdict.Match, check.Verdict);
+        Assert.Empty(check.Reasons);
+    }
+
+    [Theory]
+    [InlineData("07", "7")]
+    [InlineData("7", "7")]
+    [InlineData("00", "0")]
+    [InlineData("100", "100")]
+    [InlineData("A07", "A07")]
+    public void Rf2_numbers_lose_their_padding(string written, string number) =>
+        Assert.Equal(number, Sims.Rf2Adapter.Unpadded(written));
+
+    [Fact]
     public void Matching_session_matches()
     {
         var check = Check(Weekend().Car("Sam Sample", player: true, number: "69").Parse());

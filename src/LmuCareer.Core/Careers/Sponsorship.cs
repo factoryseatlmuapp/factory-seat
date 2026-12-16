@@ -113,7 +113,7 @@ public static class Sponsorship
         if (career.Reputation < RookieReputation) return locals.Select(s => (s, 2)).ToList();
 
         var season = career.CurrentSeason;
-        var carFolder = catalog.CarByType(season.Car.CarType)?.Folder;
+        var carFolder = catalog.CarOf(season.Car)?.Folder;
         var spec = season.Car.CarClass is LmuLadder.Lmp2 or LmuLadder.Lmp3;
         int Weight(SponsorInfo s)
         {

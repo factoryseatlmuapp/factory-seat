@@ -118,7 +118,7 @@ public sealed record BriefingFile(
             new BriefingCar(car.CarClass,
                 car.Folder.Length > 0 ? car.Folder : car.CarType.Length > 0 ? catalog.CarByType(car.CarType)?.Folder : null,
                 new[] { car.CarType }.Concat(car.OtherCarTypes).Where(t => t.Length > 0).Distinct().ToList(),
-                catalog.CarByType(car.CarType)?.Name ?? car.CarType,
+                catalog.CarOf(car)?.Name ?? car.CarType,
                 car.CarNumber.Length > 0 && !anyLivery ? car.CarNumber : null,
                 car.CustomTeam,
                 car.TeamName.Length > 0 ? car.TeamName : null,

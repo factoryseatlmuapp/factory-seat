@@ -98,7 +98,7 @@ public static class TestDays
         var season = career.CurrentSeason;
         var name = season.Contract?.TeamName is { Length: > 0 } contracted ? contracted : season.Car.TeamName;
         var own = catalog.Teams.FirstOrDefault(t => t.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && t.Class == season.Car.CarClass);
-        var brand = catalog.CarByType(season.Car.CarType)?.Brand;
+        var brand = catalog.CarOf(season.Car)?.Brand;
         var pool = RealLineups.Teams(catalog, career)
             .Where(t => t.Class == carClass)
             .Select(t => (Team: t, Car: (t.Cars.Count > 0 ? t.Cars.Select(catalog.Car).OfType<CarInfo>() : catalog.Cars.Where(c => c.Class == t.Class))

@@ -19,7 +19,8 @@ public sealed record CareerSummary(
     bool Retired = false,
     bool RetiredNoSeat = false,
     CareerKind Kind = CareerKind.LmuCareer,
-    bool ChampionshipOnly = false);
+    bool ChampionshipOnly = false,
+    string CarFolder = "");
 
 public sealed record LoadedCareer(Career Career, bool RecoveredFromBackup);
 
@@ -181,7 +182,8 @@ public sealed class CareerStore
         c.RetiredAt is not null,
         c.RetiredNoSeat,
         c.Kind,
-        c.ChampionshipOnly);
+        c.ChampionshipOnly,
+        c.CurrentSeason.Car.Folder);
 
     private string PathFor(Guid id) => Path.Combine(_careersDir, id.ToString("N") + Extension);
 

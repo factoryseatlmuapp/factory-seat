@@ -50,7 +50,8 @@ public static class Standings
         var regulars = entries.Where(x => !wildcards.Contains(x.Scored)).ToList();
 
         var drivers = regulars
-            .GroupBy(x => NameKey(x.Scored.Entry.Name))
+            // The player is one driver whatever name the sim had them under that week.
+            .GroupBy(x => x.Scored.Entry.IsPlayer ? "\0player" : NameKey(x.Scored.Entry.Name))
             .Select(g =>
             {
                 // Name, team and number come from the driver's most recent start.

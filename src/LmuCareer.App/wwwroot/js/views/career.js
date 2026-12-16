@@ -259,9 +259,11 @@ export async function careerView(view, id, tab) {
   // ---------- Your car, on every tab ----------
 
   // Before the first race the sim's name for the car isn't known yet, but its folder is.
+  // rF2's name in results can be just the version ("Cup"), so the folder, when known, names it.
   function carName(carType, folder = null) {
-    return cat.cars.find((c) => c.carTypes.includes(carType))?.name
-      ?? (carType || cat.cars.find((c) => folder && c.folder === folder)?.name || t("Your car"));
+    return (folder && cat.cars.find((c) => c.folder === folder)?.name)
+      ?? cat.cars.find((c) => c.carTypes.includes(carType))?.name
+      ?? (carType || t("Your car"));
   }
 
   /** 1.5.1: a round's championship (WEC, ELMS or null) and whether any livery of the car counts there. */
@@ -288,8 +290,10 @@ export async function careerView(view, id, tab) {
 
   /** A car row's hint with the LMU season on a line of its own under it. */
   function withSeason(hint, car, round) {
+    const version = car.folder && cat.cars.find((c) => c.folder === car.folder)?.version;
+    const pick = version ? t("In the car list, pick the {version} version.", { version }) : null;
     const where = lmuSeason(car, round);
-    return where ? [hint, h("br"), where] : hint;
+    return [hint, ...[pick, where].filter(Boolean).flatMap((x) => [h("br"), x])];
   }
 
   function carStrip() {
@@ -328,6 +332,14 @@ export async function careerView(view, id, tab) {
   }
 
   // Only the first season's car can change, before its first round counts; after that the car comes with the seat.
+  /** The car the armed round is raced in: a guest drive's, another series' or the season's. */
+  function roundCar() {
+    const round = armed();
+    return round?.guestCar
+      ?? (round?.seriesId ? season().series.find((s) => s.id === round.seriesId)?.car : null)
+      ?? season().car;
+  }
+
   function canChangeCar() {
     return data.career.pastSeasons.length === 0 && !season().tryouts && !season().rounds.some((r) => r.state === "Completed");
   }
@@ -789,7 +801,7 @@ export async function careerView(view, id, tab) {
     const car = round.guestCar;
     const numbers = round.guestNumbers ?? [];
     const value = car.carNumber ? `#${car.carNumber}` : numbers.length ? carNumbers(numbers) : t("Any livery");
-    return setting(carName(car.carType), value, { big: true, tick,
+    return setting(carName(car.carType, car.folder), value, { big: true, tick,
       hint: withSeason(numbers.length || car.carNumber ? t("Pick the {team} livery.", { team: car.teamName }) : t("Any livery: you're guesting for {team}.", { team: car.teamName }), car, round) });
   }
 
@@ -797,7 +809,7 @@ export async function careerView(view, id, tab) {
     const car = round.guestCar;
     return h("div", { class: "notice info", style: { marginBottom: "24px" } },
       h("b", {}, t("Guest drive")), " ", chip(car.carClass),
-      h("div", {}, t("A one-off for {team} in their {car}.", { team: car.teamName, car: carName(car.carType) }), " ",
+      h("div", {}, t("A one-off for {team} in their {car}.", { team: car.teamName, car: carName(car.carType, car.folder) }), " ",
         t("It doesn't count for the championship or your sponsors' deals, but a good result builds your reputation.")));
   }
 
@@ -1211,7 +1223,7 @@ export async function careerView(view, id, tab) {
         h("div", {}, t("You finished a race at {track} at {time}, just before starting this weekend. It looks like this round's race.",
           { track: race.track, time: dateTime(race.writtenAt) })),
         p ? h("div", { class: "muted" }, t("{carType} #{n}: class P{pos}, {laps} laps ({file})",
-          { carType: p.carType, n: p.carNumber, pos: p.classPosition, laps: p.laps, file: race.file })) : null),
+          { carType: carName(p.carType, race.wrongCar ? null : roundCar()?.folder), n: p.carNumber, pos: p.classPosition, laps: p.laps, file: race.file })) : null),
       h("p", { class: "muted" }, t("Count it, or leave it and race the round again.")),
       h("div", { class: "modal-actions" },
         h("div", { class: "spacer" }),
@@ -1329,7 +1341,7 @@ export async function careerView(view, id, tab) {
     sound.error();
     const raced = race.player ? carName(race.player.carType) : t("another car");
     const round = armed();
-    const career = carName((round?.guestCar ?? season().car).carType);
+    const career = carName((round?.guestCar ?? season().car).carType, (round?.guestCar ?? season().car).folder);
     // Before the first round counts, the career can take on the car that was raced, if it's in the same class.
     const switchTo = canChangeCar() && !round?.guest && race.player
       ? cat.cars.find((c) => c.carTypes.includes(race.player.carType) && c.class === season().car.carClass)
@@ -1360,7 +1372,7 @@ export async function careerView(view, id, tab) {
     const later = inModal ? h("button", { class: "btn ghost", onclick: putOff, "data-sound": "back" }, t("Later")) : null;
     const race = evaluation.race;
     const p = race?.player;
-    const raceLine = p ? t("{carType} #{n}: class P{pos}, {laps} laps ({file})", { carType: p.carType, n: p.carNumber, pos: p.classPosition, laps: p.laps, file: race.file }) : "";
+    const raceLine = p ? t("{carType} #{n}: class P{pos}, {laps} laps ({file})", { carType: carName(p.carType, race.wrongCar ? null : roundCar()?.folder), n: p.carNumber, pos: p.classPosition, laps: p.laps, file: race.file }) : "";
 
     const test = armed()?.test;
     switch (evaluation.status) {
@@ -2325,8 +2337,8 @@ export async function careerView(view, id, tab) {
 
   function history() {
     const seasons = [...data.career.pastSeasons, season()];
-    const carName = (carType, folder = null) => cat.cars.find((c) => c.carTypes.includes(carType))?.name
-      ?? (carType || cat.cars.find((c) => folder && c.folder === folder)?.name || "");
+    const carName = (carType, folder = null) => (folder && cat.cars.find((c) => c.folder === folder)?.name)
+      ?? cat.cars.find((c) => c.carTypes.includes(carType))?.name ?? (carType || "");
     // Only LMU's packs: RaceRoom's ticks are single cars and tracks, not DLC packs.
     const packs = data.career.ownedContent.filter((p) => lmuCat.packs.some((k) => k.id === p)).length;
     const raceRoomTicks = data.career.ownedContent.length - packs;

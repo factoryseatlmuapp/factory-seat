@@ -98,12 +98,17 @@ public static class RoundMatcher
             // right class is a near miss, and confirming it teaches the career the name.
             if (!player.CarClass.Equals(car.CarClass, StringComparison.OrdinalIgnoreCase))
                 return Ignored(Phrase.Of(WrongCar, ("car", player.CarType)));
-            differences.Add(round.Sim switch
+            // rF2 already checked the class against the ones this car's mod writes (Rf2Adapter.InCareerClass),
+            // so the race is in this car; the name is learned when it counts.
+            if (round.Sim != Sim.Rf2 || Content.ContentCatalog.Default.Car(car.Folder)?.ResultClasses is not { Count: > 0 })
             {
-                Sim.Rf2 => Phrase.Of("first race in this car: rFactor 2 calls it \"{car}\"", ("car", player.CarType)),
-                Sim.RaceRoom => Phrase.Of("first race in this car: RaceRoom calls it \"{car}\"", ("car", player.CarType)),
-                _ => Phrase.Of("first race in this car: LMU calls it \"{car}\"", ("car", player.CarType)),
-            });
+                differences.Add(round.Sim switch
+                {
+                    Sim.Rf2 => Phrase.Of("first race in this car: rFactor 2 calls it \"{car}\"", ("car", player.CarType)),
+                    Sim.RaceRoom => Phrase.Of("first race in this car: RaceRoom calls it \"{car}\"", ("car", player.CarType)),
+                    _ => Phrase.Of("first race in this car: LMU calls it \"{car}\"", ("car", player.CarType)),
+                });
+            }
         }
         else if (!car.IsCarType(player.CarType))
         {

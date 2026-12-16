@@ -82,7 +82,7 @@
     {"folder": "SC2015_2015", "name": "Stock Car (2015)", "class": "Stock Car Brasil", "pack": "rf2-base", "carTypes": [], "sim": "Rf2"},
     {"folder": "BMW_M4_Class1_2021", "name": "BMW M4 Class 1", "class": "DTM Class 1", "pack": "rf2-base", "carTypes": [], "sim": "Rf2"},
     {"folder": "Caterham_Academy_2021", "name": "Caterham Academy", "class": "Caterham Academy", "pack": "rf2-base", "carTypes": [], "sim": "Rf2"},
-    {"folder": "BMW_M2_CS_2020", "name": "BMW M2 CS Racing", "class": "M2 Cup", "pack": "rf2-dlc", "carTypes": [], "sim": "Rf2"},
+    {"folder": "BMW_M2_CS_2020", "name": "BMW M2 CS Racing", "class": "M2 Cup", "pack": "rf2-dlc", "carTypes": [], "sim": "Rf2", "resultClasses": ["M2-CS"], "version": "Cup"},
     {"folder": "Porsche_992_GT3_Cup_2022", "name": "Porsche 911 GT3 Cup (992)", "class": "Carrera Cup", "pack": "rf2-dlc", "carTypes": [], "sim": "Rf2"},
     {"folder": "Porsche_Cup_GT3_2018", "name": "Porsche 911 GT3 Cup (991)", "class": "Carrera Cup", "pack": "rf2-dlc", "carTypes": [], "sim": "Rf2"},
     {"folder": "McLaren_720S_GT3_2018", "name": "McLaren 720S GT3", "class": "rF2 GT3", "pack": "rf2-dlc", "carTypes": [], "sim": "Rf2", "brand": "mclaren"},

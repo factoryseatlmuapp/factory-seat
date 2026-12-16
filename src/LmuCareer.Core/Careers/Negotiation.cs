@@ -224,7 +224,7 @@ public static class Negotiation
             .Select(t => (Team: t, Car: (t.Cars.Count > 0 ? t.Cars.Select(catalog.Car) : catalog.Cars.Where(c => c.Class == t.Class))
                 .OfType<CarInfo>().FirstOrDefault(c => Progression.CanOffer(c, career, install))))
             .FirstOrDefault(x => x.Car is not null);
-        var car = pick.Car ?? catalog.CarByType(season.Car.CarType);
+        var car = pick.Car ?? catalog.CarOf(season.Car);
         if (car is null) return null;
 
         var offer = new TeamOffer
