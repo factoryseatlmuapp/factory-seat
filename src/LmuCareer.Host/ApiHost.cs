@@ -150,6 +150,13 @@ public sealed class ApiHost
     /// <summary>The rFactor 2 folders installed, or null without rF2.</summary>
     private List<string>? Rf2Content() => _rf2Root is null ? null : Rf2Adapter.Content(_rf2Root);
 
+    /// <summary>rF2's catalog, plus the installed tracks it doesn't list so a custom event can still use them.</summary>
+    private ContentCatalog Rf2Catalog()
+    {
+        var rf2 = _catalog.Only(Sim.Rf2);
+        return _rf2Root is null ? rf2 : rf2 with { Tracks = [.. rf2.Tracks, .. Rf2Adapter.UnlistedTracks(_rf2Root, _catalog)] };
+    }
+
     /// <summary>A Factory Seat career's rF2 content as installed now: rF2 adds and removes content as the player subscribes.</summary>
     private bool RefreshRf2(Career career)
     {
@@ -250,7 +257,7 @@ public sealed class ApiHost
         "setLmuRoot" => SetLmuRoot(Str(args, "path")),
         "browseRf2" => BrowseRf2(),
         "setRf2Root" => SetRf2Root(Str(args, "path")),
-        "rf2Catalog" => CatalogView(_catalog.Only(Sim.Rf2)),
+        "rf2Catalog" => CatalogView(Rf2Catalog()),
         "browseRaceRoom" => BrowseRaceRoom(),
         "setRaceRoomRoot" => SetRaceRoomRoot(Str(args, "path")),
         "raceRoomCatalog" => CatalogView(_catalog.Only(Sim.RaceRoom)),
@@ -665,19 +672,29 @@ public sealed class ApiHost
             return CalendarBuilder.RoundFor(_catalog, e, carClass, DriverRating.Silver, minutes);
         }
 
-        // A custom event on any layout.
+        // A custom event on any layout, in the sim the track is in.
         var custom = args.GetProperty("custom");
+        var folder = Str(custom, "folder");
+        var track = _catalog.Track(folder) ?? Rf2Catalog().Track(folder);
+        var sim = track?.Sim ?? Sim.Lmu;
         var customEvent = new EventInfo(
             Id: "",
             Name: Str(custom, "name"),
             Series: "custom",
             Month: custom.TryGetProperty("month", out var month) ? month.GetInt32() : 0,
             StartTime: custom.TryGetProperty("startTime", out var start) ? start.GetString() ?? "12:00" : "12:00",
-            Hours: custom.GetProperty("hours").GetDouble(),
-            Folder: Str(custom, "folder"),
-            Layout: Str(custom, "layout"));
+            // Another sim's races are sprints set by their minutes, with no real-world length to scale from.
+            Hours: sim == Sim.Lmu ? custom.GetProperty("hours").GetDouble() : 0,
+            Folder: folder,
+            Layout: Str(custom, "layout"))
+        {
+            Sim = sim,
+            Minutes = sim == Sim.Lmu ? null : 20,
+        };
         if (customEvent.Name.Trim().Length == 0) throw new PlayerError("Give the custom event a name.");
-        return CalendarBuilder.RoundFor(_catalog, customEvent, carClass, DriverRating.Silver, minutes);
+        var round = CalendarBuilder.RoundFor(_catalog, customEvent, carClass, DriverRating.Silver, minutes);
+        if (track is not null) round.TrackCourse = track.Name;
+        return round;
     }
 
     private object CreateCareer(JsonElement args)

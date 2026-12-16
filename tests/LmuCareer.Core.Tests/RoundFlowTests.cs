@@ -49,6 +49,20 @@ public class RoundFlowTests
     }
 
     [Theory]
+    [InlineData("ISI_LostValley_2014", "Lost Valley")]
+    [InlineData("3PA_Bathurst_2014", "Bathurst")]
+    [InlineData("KS_Road_America_2025", "Road America")]
+    [InlineData("Imola18_2018", "Imola18")]
+    public void An_unlisted_rf2_track_is_named_from_its_folder(string folder, string name)
+    {
+        var track = Sims.Rf2Adapter.UnlistedTrack(folder);
+
+        Assert.Equal(name, track.Name);
+        Assert.Equal(Sim.Rf2, track.Sim);
+        Assert.Empty(track.Layouts);
+    }
+
+    [Theory]
     [InlineData("07", "7")]
     [InlineData("7", "7")]
     [InlineData("00", "0")]

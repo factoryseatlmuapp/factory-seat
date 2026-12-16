@@ -267,10 +267,11 @@ public sealed class Rf2CareerTests
     }
 
     [Fact]
-    public void A_track_with_no_layout_files_matches_on_its_folder()
+    public void A_round_with_no_layout_matches_any_layout_at_its_track()
     {
+        // A custom event at a track the catalog has no layouts for (a Workshop track) names none.
         var car = new CareerCar("Dallara IR18", "IndyCar", "30", "Sample Racing");
-        var round = CalendarBuilder.RoundFor(Catalog, Catalog.Event("rf2-indy-montreal")!, "IndyCar", DriverRating.Silver);
+        var round = CalendarBuilder.RoundFor(Catalog, Catalog.Event("rf2-indy-montreal")! with { Layout = "" }, "IndyCar", DriverRating.Silver);
         round.State = RoundState.Armed;
         round.ArmedAt = ArmedAt;
         SessionResult At(string folder) => new ResultsXml
@@ -285,6 +286,25 @@ public sealed class Rf2CareerTests
         Assert.Equal("", round.LayoutFile);
         Assert.Equal(MatchVerdict.Match, RoundMatcher.Check(At("ISI_Montreal_2000"), ArmedAt.AddMinutes(50), round, car).Verdict);
         Assert.Equal(MatchVerdict.Ignored, RoundMatcher.Check(At("Portugal_2009"), ArmedAt.AddMinutes(50), round, car).Verdict);
+    }
+
+    [Fact]
+    public void An_older_rf2_track_names_the_layout_file_its_results_write()
+    {
+        var round = CalendarBuilder.RoundFor(Catalog, Catalog.Event("rf2-indy-montreal")!, "IndyCar", DriverRating.Silver);
+        round.State = RoundState.Armed;
+        round.ArmedAt = ArmedAt;
+        var raced = new ResultsXml
+        {
+            Course = "Montreal GP",
+            TrackData = @"D:\rFactor 2\Installed\Locations\ISI_Montreal_2000\1.01\Montreal_2006.mas",
+            RaceMinutes = 45,
+            Fuel = 1,
+            Tires = 1,
+        }.Car("Sam Sample", carClass: "IndyCar", carType: "Dallara IR18", classPos: 1, laps: 30, number: "30", player: true).Parse("R1.xml");
+
+        Assert.Equal("Montreal_2006", round.LayoutFile);
+        Assert.Equal(MatchVerdict.Match, RoundMatcher.Check(raced, ArmedAt.AddMinutes(50), round, new CareerCar("Dallara IR18", "IndyCar", "30", "Sample Racing")).Verdict);
     }
 
     [Fact]

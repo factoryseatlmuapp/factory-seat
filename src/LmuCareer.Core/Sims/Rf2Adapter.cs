@@ -51,6 +51,30 @@ public sealed class Rf2Adapter : SimAdapter
     }
 
     /// <summary>
+    /// A track installed in rF2 that the catalog doesn't list (a Workshop track, or one released
+    /// since), named from its folder ("ISI_LostValley_2014" is "Lost Valley"). With no layouts on
+    /// file its rounds match any layout at the track.
+    /// </summary>
+    public static TrackInfo UnlistedTrack(string folder)
+    {
+        var name = System.Text.RegularExpressions.Regex.Replace(folder, @"^(ISI|3PA|KS)_|_\d{4}$", "");
+        name = System.Text.RegularExpressions.Regex.Replace(name.Replace('_', ' '), "(?<=[a-z])(?=[A-Z])", " ").Trim();
+        return new TrackInfo(folder, name.Length > 0 ? name : folder, "", "", 0, "rf2-base", new Dictionary<string, string>()) { Sim = Sim.Rf2 };
+    }
+
+    /// <summary>The installed track folders the catalog doesn't list, as <see cref="UnlistedTrack"/>s.</summary>
+    public static List<TrackInfo> UnlistedTracks(string root, ContentCatalog catalog)
+    {
+        var locations = Path.Combine(root, "Installed", "Locations");
+        if (!Directory.Exists(locations)) return [];
+        return [.. Directory.EnumerateDirectories(locations)
+            .Select(Path.GetFileName).OfType<string>()
+            .Where(f => catalog.Track(f) is null && !catalog.IsNotRacing(f))
+            .Order(StringComparer.OrdinalIgnoreCase)
+            .Select(UnlistedTrack)];
+    }
+
+    /// <summary>
     /// The session with the player's class under the career's name for it. rF2's class names come
     /// from each car's mod ("Dallara IR18"), so the player's class mates are put in the career
     /// class and standings, rivals and the grid check work as they do in LMU. A class the catalog

@@ -259,12 +259,18 @@ export async function seasonBuilder(view, options) {
   }
 
   function customEvent() {
-    const racing = cat.tracks.filter((track) => track.layouts.some((l) => l.installed));
+    const sim = rf2 ? "Rf2" : raceRoom ? "RaceRoom" : "Lmu";
+    // rF2 tracks the catalog has no layout list for match on the track alone, whichever layout is raced.
+    const anyLayout = (track) => track.sim === "Rf2" && track.layouts.length === 0;
+    const racing = cat.tracks.filter((track) => (track.sim ?? "Lmu") === sim && (anyLayout(track) ? track.installed : track.layouts.some((l) => l.installed)))
+      .sort((a, b) => a.name.localeCompare(b.name));
     const trackSelect = h("select", { class: "input" }, racing.map((track) => h("option", { value: track.folder }, track.name)));
     const layoutSelect = h("select", { class: "input" });
     const fillLayouts = () => {
-      put(clear(layoutSelect), ...tracks.get(trackSelect.value).layouts.filter((l) => l.installed)
-        .map((l) => h("option", { value: l.file }, l.name)));
+      const track = tracks.get(trackSelect.value);
+      put(clear(layoutSelect), ...(anyLayout(track)
+        ? [h("option", { value: "" }, t("Any layout (pick it in rFactor 2)"))]
+        : track.layouts.filter((l) => l.installed).map((l) => h("option", { value: l.file }, l.name))));
     };
     trackSelect.addEventListener("change", fillLayouts);
     fillLayouts();
@@ -281,7 +287,8 @@ export async function seasonBuilder(view, options) {
         h("div", { class: "field" }, h("label", {}, t("Track")), trackSelect),
         h("div", { class: "field" }, h("label", {}, t("Layout")), layoutSelect),
         h("div", { class: "field" }, h("label", {}, t("Event name")), name),
-        h("div", { class: "field" }, h("label", {}, t("Real race length")), hours),
+        // Another sim's race is a sprint: its length is set on the calendar, not from a real race.
+        sim === "Lmu" ? h("div", { class: "field" }, h("label", {}, t("Real race length")), hours) : null,
         h("div", { class: "field" }, h("label", {}, t("Month")), month)),
       h("div", { class: "modal-actions" },
         h("button", { class: "btn ghost", onclick: addEvent, "data-sound": "back" }, t("Back")),
@@ -290,7 +297,8 @@ export async function seasonBuilder(view, options) {
             const track = tracks.get(trackSelect.value);
             closeModal();
             if (!trackOwned(track.folder) && !(await warnNotOwned(track))) return;
-            await insert({ custom: { name: name.value || t("{track} {hours} Hours", { track: track.name, hours: +hours.value }), folder: track.folder,
+            const fallback = sim === "Lmu" ? t("{track} {hours} Hours", { track: track.name, hours: +hours.value }) : track.name;
+            await insert({ custom: { name: name.value || fallback, folder: track.folder,
               layout: layoutSelect.value, hours: +hours.value, month: +month.value } }, +month.value);
           },
         }, t("Add event"))),
