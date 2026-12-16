@@ -78,6 +78,22 @@ public sealed class BriefingFileTests : IDisposable
     }
 
     [Fact]
+    public void Since_2_0_a_round_names_its_sim()
+    {
+        var career = Career();
+        var round = career.CurrentSeason.Rounds[0];
+        var sim = () => JsonDocument.Parse(BriefingFile.For(career, ContentCatalog.Default, "2.0.0", DateTimeOffset.Now).ToJson())
+            .RootElement.GetProperty("round").GetProperty("sim").GetString();
+        Assert.Equal("Lmu", sim());
+
+        round.Sim = Sim.Rf2;
+        Assert.Equal("Rf2", sim());
+
+        round.Sim = Sim.RaceRoom;
+        Assert.Equal("RaceRoom", sim());
+    }
+
+    [Fact]
     public void Since_1_4_a_new_game_plus_round_says_its_floor()
     {
         var career = Career();

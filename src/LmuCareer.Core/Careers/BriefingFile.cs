@@ -92,6 +92,7 @@ public sealed record BriefingFile(
         {
             Series = round.SeriesId.Length > 0 ? round.SeriesId : null,
             GtClass = round.GtClass,
+            Sim = round.Sim,
         };
     }
 
@@ -145,6 +146,7 @@ public sealed record BriefingFile(
                 : null,
             Weather = round.Weather,
             GtClass = round.GtClass,
+            Sim = round.Sim,
         };
     }
 
@@ -263,6 +265,12 @@ public sealed record BriefingRound(
 
     /// <summary>Since 2.0: an IMSA GT3 round's class, "GTD" or "GTD Pro"; null otherwise. Places count in that class only.</summary>
     public string? GtClass { get; init; }
+
+    /// <summary>
+    /// Since 2.0: the sim the round is raced in. A season can mix sims, and track folders, layout
+    /// files and car types are that sim's own, so a companion compares them with that game.
+    /// </summary>
+    public Sim Sim { get; init; }
 }
 
 /// <summary>
@@ -279,6 +287,7 @@ public sealed record BriefingResult(int Season, int Round, string Event, bool Gu
 {
     public string? Series { get; init; }
     public string? GtClass { get; init; }
+    public Sim Sim { get; init; }
 }
 
 /// <param name="Id">The catalog event; null for a custom event.</param>

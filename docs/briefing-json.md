@@ -153,6 +153,9 @@ The weekend's weather, when the career has random weather on (`null` when it's o
 
 ## Added in 2.0 (still version 1)
 
+- `round.sim` and `lastRound.sim`: the game the round is raced in, `Lmu`, `Rf2` or `RaceRoom`. A
+  season can mix sims, so check it per round. Track folders, layout files and car types are that
+  sim's own, so compare them with that game. A round without `sim` (before 2.0) is LMU.
 - `seat`: a Factory Seat career's place on the ladder; `null` for an LMU career. `driver` is the
   driver's name, `id` the highest series of the season (e.g. `lmu-imsa-gtdpro`), `tier` one of
   `Junior`, `Mid`, `Advanced`, `Expert`, `discipline` `Prototype` or `SportsGt` (and others as more
