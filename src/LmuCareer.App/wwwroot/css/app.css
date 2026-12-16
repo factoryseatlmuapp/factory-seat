@@ -172,6 +172,8 @@ h1, h2, h3 { font-family: var(--font-head); text-transform: uppercase; margin: 0
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+/* A wide table scrolls inside its own card instead of stretching its column past the window. */
+.grid-2 > *, .grid-3 > * { min-width: 0; }
 
 /* ---------- Cards ---------- */
 
