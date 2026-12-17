@@ -5,7 +5,8 @@
 Start it, then run a session in RaceRoom on the layout: a single race against the AI is enough,
 nobody has to drive. It watches every car through the game's shared memory and keeps the first
 clean lap any of them completes (line to line, never in the pit lane), then writes
-tools/laps/<track id>-<layout id>.json. Add "<track id>/<layout id>": "lap" to
+tools/laps/<track id>-<layout id>.json. It keeps running, so one sitting can cover every layout:
+quit the session, start the next layout, and it picks that one up. Layouts already saved are skipped. Add "<track id>/<layout id>": "lap" to
 trackmaps.sources.json and `trackmaps.py build` draws the outline from it.
 
 The points are where the cars drove, read while the game runs; nothing comes from its files.
@@ -77,9 +78,10 @@ def record() -> None:
         if memory is None:
             print("Waiting for RaceRoom...", end="\r")
             time.sleep(2)
-    print("RaceRoom found. Start a session on the layout you want; any car's clean lap will do.")
+    print("RaceRoom found. Start a session on the layout you want; any car's clean lap will do. Ctrl+C when finished.")
 
     layout = None
+    done = False
     cars: dict[int, Car] = {}
     while True:
         time.sleep(1 / 60)
@@ -95,7 +97,11 @@ def record() -> None:
             continue
         if here != layout:
             layout, cars = here, {}
-            print(f"Track {here[0]}, layout {here[1]}, {length / 1000:.2f} km: watching for a clean lap.")
+            done = (LAPS / f"{here[0]}-{here[1]}.json").exists()
+            print(f"Track {here[0]}, layout {here[1]}, {length / 1000:.2f} km: "
+                  + ("already saved, start the next layout." if done else "watching for a clean lap."))
+        if done:
+            continue
 
         for n in range(min(i32(buf, NUM_CARS), 128)):
             at = DRIVERS + n * DRIVER_SIZE
@@ -109,7 +115,8 @@ def record() -> None:
             if lap != car.lap:
                 if car.clean and len(car.points) >= COVERAGE * length / STEP_M:
                     save(layout, length, car.points)
-                    return
+                    done = True
+                    break
                 car.next_lap(lap)
             if i32(buf, at + IN_PITLANE):
                 car.clean = False
@@ -125,12 +132,12 @@ def save(layout: tuple[int, int], length: float, points: dict[int, tuple[float, 
     line = [points[k] for k in sorted(points)]
     out.write_text(json.dumps({"track": layout[0], "layout": layout[1], "lengthM": round(length, 1),
                                "stepM": STEP_M, "points": line}), encoding="utf-8")
-    print(f"Saved {len(line)} points to {out}")
-    print(f'Next: add "{layout[0]}/{layout[1]}": "lap" to trackmaps.sources.json and run trackmaps.py build.')
+    print(f"Saved {len(line)} points to {out}. Start the next layout, or Ctrl+C when finished.")
 
 
 if __name__ == "__main__":
     try:
         record()
     except KeyboardInterrupt:
-        print("\nStopped; nothing saved.")
+        print("\nStopped. Saved laps are in tools/laps; add each as \"<track>/<layout>\": \"lap\" "
+              "to trackmaps.sources.json and run trackmaps.py build.")
