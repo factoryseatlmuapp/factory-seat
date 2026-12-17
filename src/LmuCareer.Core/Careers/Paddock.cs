@@ -267,6 +267,13 @@ public static class Paddock
         var pick = season.Number * 7 + round.Number;
 
         Phrase Rotate(params Phrase[] options) => options[pick % options.Length];
+        // Answer pairs rotate too, on their own count, so a long run of wins doesn't get the same reply
+        // to every question.
+        (Phrase, Phrase, Phrase) AskAny(Phrase question, params (Phrase Humble, Phrase Confident)[] answers)
+        {
+            var (humble, confident) = answers[pick % answers.Length];
+            return (question, humble, confident);
+        }
         static Phrase Points(decimal gap) => gap == decimal.Truncate(gap)
             ? Phrase.Count((int)gap, "{n} point", "{n} points")
             : Phrase.Of("{n} points", ("n", gap));
@@ -290,18 +297,31 @@ public static class Paddock
                         Phrase.Of(WinHumble), Phrase.Of("It took a while to come, but it won't be the last."));
 
             case Moment.Win:
+                // A dominant season is mostly this branch, so it has the most ways to ask and to answer.
                 if (streak >= 3)
-                    return Ask(Rotate(
+                    return AskAny(Rotate([
                             Phrase.Of("That's {n} wins in a row. Is anyone going to stop you?", ("n", streak)),
-                            Phrase.Of("{n} straight wins. What's going so well?", ("n", streak))),
-                        Phrase.Of("It's the whole team. Every one of these is theirs as much as mine."),
-                        Phrase.Of("We've found something the others haven't. I don't see it stopping."));
+                            Phrase.Of("{n} straight wins. What's going so well?", ("n", streak)),
+                            Phrase.Of("{n} in a row now, with the {event} added to the list. Where's the limit?", @event, ("n", streak)),
+                            Phrase.Of("Another win makes it {n} in a row. Do the others have an answer?", ("n", streak)),
+                            .. leads && !tied
+                                ? [Phrase.Of("{n} wins in a row, and you lead by {gap}. Can anyone catch you now?", ("n", streak)).With("gap", Points(gapAhead))]
+                                : Array.Empty<Phrase>()]),
+                        (Phrase.Of("It's the whole team. Every one of these is theirs as much as mine."),
+                            Phrase.Of("We've found something the others haven't. I don't see it stopping.")),
+                        (Phrase.Of("I'm not counting. We take them one at a time."),
+                            Phrase.Of("Nobody's stopped us yet, and I don't see that changing.")),
+                        (Phrase.Of("The car's been perfect. My job is not to mess it up."),
+                            Phrase.Of("While the car's this good, they'll have to come and take it from us.")));
                 if (streak == 2)
-                    return Ask(Rotate(
+                    return AskAny(Rotate(
                             Phrase.Of("Back-to-back wins. What's going so well?"),
-                            Phrase.Of("Two wins in a row, the {last} and now the {event}. What's clicked?", lastEvent, @event)),
-                        Phrase.Of("The team keeps giving me a great car. I'm just trying not to waste it."),
-                        Phrase.Of("Everything's clicked. Two in a row, and we want more."));
+                            Phrase.Of("Two wins in a row, the {last} and now the {event}. What's clicked?", lastEvent, @event),
+                            Phrase.Of("The {last}, now the {event}. Is this the start of a run?", lastEvent, @event)),
+                        (Phrase.Of("The team keeps giving me a great car. I'm just trying not to waste it."),
+                            Phrase.Of("Everything's clicked. Two in a row, and we want more.")),
+                        (Phrase.Of("Two good weekends, that's all. We start from zero again next time."),
+                            Phrase.Of("It's a run if we keep it going, and we will.")));
                 if (lastWasBad)
                     return Ask(Phrase.Of("{result} at the {last}, and now a win. What changed?", lastEvent).With("result", lastResult),
                         Phrase.Of("We went back over everything after the {last}. The team found the answers.", lastEvent),
@@ -315,11 +335,14 @@ public static class Paddock
                         Phrase.Of("Nothing's done until the last flag. We keep our heads down."),
                         Phrase.Of("We'll close it out. It's ours to lose."));
                 if (leads)
-                    return Ask(Rotate(
+                    return AskAny(Rotate(
                             Phrase.Of("A win at the {event}, and you lead the championship by {gap}. What's working so well?", @event).With("gap", Points(gapAhead)),
-                            Phrase.Of("Another win. With {left}, how do you keep this going?").With("left", leftPart)),
-                        Phrase.Of("There's a long way to go. We take it one race at a time."),
-                        Phrase.Of("Let them chase us. We're not slowing down."));
+                            Phrase.Of("Another win. With {left}, how do you keep this going?").With("left", leftPart),
+                            Phrase.Of("Top of the table, {gap} clear, and a win at the {event}. Is anyone close enough to worry you?", @event).With("gap", Points(gapAhead))),
+                        (Phrase.Of("There's a long way to go. We take it one race at a time."),
+                            Phrase.Of("Let them chase us. We're not slowing down.")),
+                        (Phrase.Of("I only worry about our car. The rest takes care of itself."),
+                            Phrase.Of("The lead's ours, and we intend to keep it.")));
                 if (position > 1 && leader is not null && tied)
                     return Ask(Phrase.Of("A win puts you level on points with {leader}. Can you get ahead?", ("leader", leader.Name)),
                         Phrase.Of("We just need to keep scoring and see where it lands."),
@@ -330,7 +353,12 @@ public static class Paddock
                             Phrase.Of("Winning at the {event} keeps you in the fight: P{n}, {gap} off the lead. Is the title on?", @event, ("n", position)).With("gap", Points(gapBehind))),
                         Phrase.Of("We just need to keep scoring and see where it lands."),
                         Phrase.Of("We're coming for the title. They know it."));
-                return Ask(Phrase.Of("Another win at the {event}. What's working so well?", @event), Phrase.Of(WinHumble), Phrase.Of(WinConfident));
+                return AskAny(Rotate(
+                        Phrase.Of("Another win at the {event}. What's working so well?", @event),
+                        Phrase.Of("You made the {event} look easy. Was it?", @event)),
+                    (Phrase.Of(WinHumble), Phrase.Of(WinConfident)),
+                    (Phrase.Of("It's never easy. The team did a lot of work you don't see."),
+                        Phrase.Of("It felt easy, and that's the scary part for everyone else.")));
 
             case Moment.TookLead:
                 if (lastWasBad)

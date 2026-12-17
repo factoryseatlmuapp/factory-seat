@@ -233,10 +233,30 @@ public class PaddockTests
     {
         var two = Asked(Run([1, 1, 1, 1, 1], new Race(1), new Race(1)));
         Assert.True(two is "Back-to-back wins. What's going so well?"
-            or "Two wins in a row, the Round 1 Hours and now the Round 2 Hours. What's clicked?", two);
+            or "Two wins in a row, the Round 1 Hours and now the Round 2 Hours. What's clicked?"
+            or "The Round 1 Hours, now the Round 2 Hours. Is this the start of a run?", two);
 
         var three = Asked(Run([1, 1, 1, 1, 1], new Race(1), new Race(1), new Race(1)));
-        Assert.True(three is "That's 3 wins in a row. Is anyone going to stop you?" or "3 straight wins. What's going so well?", three);
+        Assert.Contains("3", three);
+        Assert.True(three.Contains("in a row") || three.Contains("straight wins"), three);
+    }
+
+    [Fact]
+    public void A_season_of_wins_does_not_ask_or_answer_the_same_way_twice_running()
+    {
+        // Wins 3 to 7 of an 8-round season; the last round has no interview.
+        var weights = Enumerable.Repeat(1m, 8).ToArray();
+        var seen = Enumerable.Range(3, 5)
+            .Select(n => Run(weights, Enumerable.Repeat(new Race(1), n).ToArray()))
+            .Select(c => (Question: Asked(c), Answers: Answers(c)))
+            .ToList();
+
+        for (var i = 1; i < seen.Count; i++)
+        {
+            Assert.NotEqual(seen[i - 1].Question.Replace($"{i + 2}", "n"), seen[i].Question.Replace($"{i + 3}", "n"));
+            Assert.NotEqual(seen[i - 1].Answers, seen[i].Answers);
+        }
+        Assert.True(seen.Select(s => s.Answers).Distinct().Count() >= 3);
     }
 
     [Fact]
@@ -297,8 +317,12 @@ public class PaddockTests
             "Nothing changed. The Round 2 Hours was a blip, and this is where we belong."), Answers(bounce));
 
         var streak = Run([1, 1, 1, 1, 1], new Race(1), new Race(1), new Race(1));
-        Assert.Equal(("It's the whole team. Every one of these is theirs as much as mine.",
-            "We've found something the others haven't. I don't see it stopping."), Answers(streak));
+        Assert.Contains(Answers(streak), new[]
+        {
+            ("It's the whole team. Every one of these is theirs as much as mine.", "We've found something the others haven't. I don't see it stopping."),
+            ("I'm not counting. We take them one at a time.", "Nobody's stopped us yet, and I don't see that changing."),
+            ("The car's been perfect. My job is not to mess it up.", "While the car's this good, they'll have to come and take it from us."),
+        });
     }
 
     [Fact]
