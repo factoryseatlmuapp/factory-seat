@@ -931,10 +931,11 @@ public sealed class ApiHost
         guests |= TestDays.EnsureOffers(career, _catalog, _install);
         var customTeam = CareerActions.RecognizeCustomTeam(career);
         var phrases = CareerActions.AddPhrases(career);
+        var reviews = CareerActions.RepairElmsReviews(career, _catalog);
         var debriefs = Debriefs.Backfill(career, _install?.ResultsFolder);
         var inbox = Inbox.Start(career, DateTimeOffset.Now);
         var rf2 = RefreshSims(career);
-        if (sponsors || guests || customTeam || phrases || debriefs || inbox || rf2) _store.Save(career);
+        if (sponsors || guests || customTeam || phrases || reviews || debriefs || inbox || rf2) _store.Save(career);
         return CareerView(career);
     }
 

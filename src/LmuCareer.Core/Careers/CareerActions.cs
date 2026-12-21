@@ -291,6 +291,53 @@ public static class CareerActions
     }
 
     /// <summary>
+    /// Before 1.5.3 an ELMS LMP2 season was reviewed on its Le Mans table alone (#37), so a title
+    /// could close as NC or P17 with the target missed. 1.5.3 fixed the table but kept the saved
+    /// review. Here a reviewed LMP2 season whose title position no longer matches its standings is
+    /// reviewed again, and the difference in reputation and loyalty is paid now. Only LMP2: any
+    /// other class's position can't have moved for this reason, and re-scoring it would move
+    /// reputation over unrelated rule changes.
+    /// </summary>
+    /// <returns>True when a review was redone (the career needs saving).</returns>
+    public static bool RepairElmsReviews(Career career, ContentCatalog catalog)
+    {
+        var changed = false;
+        foreach (var season in career.PastSeasons.Append(career.CurrentSeason))
+        {
+            if (season.Review is not { } old || season.Car.CarClass != LmuLadder.Lmp2) continue;
+            var table = season.Standings().FirstOrDefault(s => s.CarClass.Equals(season.Car.CarClass, StringComparison.OrdinalIgnoreCase));
+            var index = table?.Drivers.ToList().FindIndex(d => d.IsPlayer) ?? -1;
+            int? position = index >= 0 ? index + 1 : null;
+            if (position == old.ChampionshipPosition) continue;
+
+            var oldLoyalty = Loyalties.SeasonGain(season);
+            // Review() adds the season's race costs back onto what it's given; the saved figure already has them.
+            var raceCosts = season.Rounds.Sum(r => r.Result?.Floor?.ReputationCost ?? 0);
+            var fresh = Progression.Review(season, old.ReputationBefore - raceCosts);
+            if (career.ChampionshipOnly)
+            {
+                fresh.Items = [];
+                fresh.ReputationAfter = fresh.ReputationBefore;
+            }
+            season.Review = fresh;
+
+            var owed = fresh.ReputationAfter - old.ReputationAfter;
+            if (owed != 0 && !career.ChampionshipOnly)
+            {
+                career.Reputation = Math.Clamp(career.Reputation + owed, 0, 100);
+                career.Rating = Progression.RatingFor(career.Reputation);
+            }
+            if (Loyalties.Key(season, catalog) is { } key && Loyalties.Find(career, key.Kind, key.Id) is { } loyalty)
+            {
+                var rate = loyalty.Burned ? Loyalties.BurnedRate : 1;
+                loyalty.Points = Math.Clamp(loyalty.Points + (Loyalties.SeasonGain(season) - oldLoyalty) * rate, 0, Loyalties.Max);
+            }
+            changed = true;
+        }
+        return changed;
+    }
+
+    /// <summary>
     /// Careers saved before custom team cars were recognised: if the season's last counted race was
     /// in the custom team car under the career's number, the car is that custom team car.
     /// </summary>

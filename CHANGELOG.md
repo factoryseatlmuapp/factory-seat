@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0
+
+- **An ELMS LMP2 title reviewed before 1.5.3 gets its review back.** 1.5.3 fixed the standings (#37) but left seasons already reviewed as they were, so a championship won could still read NC or P17 with the target missed, and without the reputation and loyalty it earned. Opening the career now reviews such a season again and pays the difference. Only LMP2 seasons are checked; nothing else moves. Thanks to Aysedasi for the report.
+
 ## 1.5.3
 
 - **Fixed: an ELMS LMP2 season was reviewed on Le Mans alone.** LMU calls the ELMS LMP2 class "LMP2_ELMS" and the WEC one, Le Mans included, plain "LMP2", and Factory Seat kept them apart: the season split into two tables, and the end-of-season review read only the Le Mans one. Win the ELMS and retire at Le Mans, and the review called it P17 and took reputation for it. Now they're one class everywhere: standings, the review, sponsor objectives and your target. A season that's running corrects itself when you open it; a season already reviewed keeps its review. Thanks to Romutti for the report. (#37)

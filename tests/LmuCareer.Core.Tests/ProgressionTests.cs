@@ -136,6 +136,42 @@ public class ProgressionTests
     }
 
     [Fact]
+    public void A_title_reviewed_as_nc_before_1_5_3_is_reviewed_again_and_paid_once()
+    {
+        var elms = Enumerable.Range(1, 6).Select(n => Counted(n, 1, carClass: "LMP2_ELMS"));
+        var career = CareerWith(30, "LMP2", [.. elms, Counted(7, 10, carClass: "LMP2", weight: 2, status: "DNF")]);
+        var season = career.CurrentSeason;
+        season.Review = new SeasonReview { ChampionshipPosition = null, TargetPosition = 6, TargetMet = false, ReputationBefore = 20, ReputationAfter = 18 };
+        var key = Loyalties.Key(season, Catalog);
+        if (key is { } k) career.Loyalty.Add(new Loyalty { Kind = k.Kind, Id = k.Id, Points = 10, LastSeason = 1 });
+        var loyaltyBefore = Loyalties.SeasonGain(season);
+
+        Assert.True(CareerActions.RepairElmsReviews(career, Catalog));
+
+        Assert.Equal(1, season.Review!.ChampionshipPosition);
+        Assert.True(season.Review.TargetMet);
+        Assert.Equal(20, season.Review.ReputationBefore);
+        Assert.Equal(30 + season.Review.ReputationAfter - 18, career.Reputation);
+        if (key is { } k2)
+            Assert.Equal(10 + Loyalties.SeasonGain(season) - loyaltyBefore, Loyalties.Find(career, k2.Kind, k2.Id)!.Points);
+
+        var reputation = career.Reputation;
+        Assert.False(CareerActions.RepairElmsReviews(career, Catalog));
+        Assert.Equal(reputation, career.Reputation);
+    }
+
+    [Fact]
+    public void Only_lmp2_reviews_are_redone()
+    {
+        var career = CareerWith(30, "GT3", Season(6, _ => 1));
+        career.CurrentSeason.Review = new SeasonReview { ChampionshipPosition = null, TargetPosition = 6, ReputationBefore = 20, ReputationAfter = 18 };
+
+        Assert.False(CareerActions.RepairElmsReviews(career, Catalog));
+        Assert.Null(career.CurrentSeason.Review!.ChampionshipPosition);
+        Assert.Equal(30, career.Reputation);
+    }
+
+    [Fact]
     public void A_saved_lmp2_elms_result_loads_as_lmp2()
     {
         var entry = Counted(1, 1, carClass: "LMP2").Result!.Entries[0].Entry;
