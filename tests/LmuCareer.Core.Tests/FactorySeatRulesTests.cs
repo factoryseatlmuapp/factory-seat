@@ -77,6 +77,41 @@ public class FactorySeatRulesTests
     }
 
     [Fact]
+    public void Every_class_a_tier_up_can_call_and_the_season_keeps_its_pick()
+    {
+        var called = new HashSet<string>();
+        for (var i = 0; i < 40; i++)
+        {
+            var career = Finished("Formula Renault 3.5", 100, 1, "rf2-fr-monza");
+            career.Id = new Guid(i * 7919, 0, 0, new byte[8]);
+            career.CurrentSeason.Contract = new Contract { SeriesId = "rf2-fr35" };
+            career.Rf2Content = [.. Catalog.Tracks.Concat<object>(Catalog.Cars).Select(x => x is TrackInfo t ? t.Folder : ((CarInfo)x).Folder)];
+            string? Next() => FactorySeatRules.NextUp(career, Pace.QuickClimb, Ladder, Catalog, _ => true)?.CarClass;
+            Assert.Equal(Next(), Next());
+            if (Next() is { } next) called.Add(next);
+        }
+        Assert.Equal(["Formula E", "IndyCar"], called.Order());
+    }
+
+    [Fact]
+    public void The_advanced_single_seaters_each_race_their_own_calendar()
+    {
+        List<string> Tracks(string calendar, string[]? installed = null) =>
+            CalendarBuilder.Rf2Events(Catalog, calendar, installed).Select(e => e.Folder).ToList();
+        var calendars = Ladder.Series.Where(s => s.Sim == Sim.Rf2 && s.Tier == Tier.Advanced && s.Discipline == Discipline.OpenWheel).Select(s => s.Championship).ToList();
+        Assert.Equal(calendars.Count, calendars.Distinct().Count());
+
+        // On rFactor 2's free tracks alone too.
+        var free = Catalog.Tracks.Where(t => t.Pack == "rf2-base").Select(t => t.Folder).ToArray();
+        foreach (var installed in new[] { null, free })
+        {
+            var (renault, formula2) = (Tracks("rf2-renault", installed), Tracks("rf2-formula-two", installed));
+            Assert.True(renault.Count >= 7 && formula2.Count >= 7);
+            Assert.True(renault.Except(formula2).Count() >= 3);
+        }
+    }
+
+    [Fact]
     public void Missing_the_target_keeps_the_driver_in_their_tier()
     {
         var classes = Classes(Finished("LMP3", 0, 10, Elms), Pace.QuickClimb);
@@ -256,10 +291,17 @@ public class FactorySeatRulesTests
     [Fact]
     public void A_step_up_still_comes_when_every_team_at_its_level_moved_on_mid_season()
     {
+        // The career's id picks which class calls: enough of them to try them all.
+        for (var i = 1; i <= 24; i++) StepUpAfterEveryoneMovedOn(new Guid(i * 7919, 0, 0, new byte[8]));
+    }
+
+    private static void StepUpAfterEveryoneMovedOn(Guid id)
+    {
         // A driver new enough that only the class's smallest teams call.
         Career Ready()
         {
             var career = UsfPro(("USF Pro 2000", "rf2-rti-long-beach"));
+            career.Id = id;
             career.Reputation = 5;
             return career;
         }
@@ -277,7 +319,7 @@ public class FactorySeatRulesTests
         Progression.EndSeason(career, Catalog, install: null, seed: 1, pace: Pace.ProperCareer);
 
         var promotions = career.Offers.Where(o => o.Kind == OfferKind.Promotion && o.CarClass == step.CarClass).ToList();
-        Assert.NotEmpty(promotions);
+        Assert.True(promotions.Count > 0, $"No {step.CarClass} call (offers: {string.Join(", ", career.Offers.Select(o => $"{o.Kind} {o.CarClass}"))}; {gone.Count} gone, step tier {step.Tier})");
         Assert.DoesNotContain(promotions, o => gone.Any(t => t.Name == o.TeamName));
     }
 

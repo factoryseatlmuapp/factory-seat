@@ -2385,7 +2385,8 @@ export async function careerView(view, id, tab) {
               h("span", { class: "muted" }, standing(data.career.reputation))),
             repBar(data.career.reputation, ownRoad() ? roadBar() : data.ladder.threshold),
             data.projectedReputation != null ? h("div", { class: "muted", style: { marginTop: "8px" } },
-              t("This season so far: {change}, paid at the season review", { change: `${data.projectedReputation > 0 ? "+" : data.projectedReputation < 0 ? "−" : "±"}${number(Math.abs(data.projectedReputation))}` })) : null,
+              data.projectedReputation === 0 && data.career.reputation >= 100 ? t("Already at the maximum: a good season keeps it there.")
+              : t("This season so far: {change}, paid at the season review", { change: `${data.projectedReputation > 0 ? "+" : data.projectedReputation < 0 ? "−" : "±"}${number(Math.abs(data.projectedReputation))}` })) : null,
             ownRoad() ? roadSteps() : h("div", { class: "row", style: { margin: "14px 0 4px", gap: "6px" } },
               ladderFor(data.career).map((c, i) => [i ? h("span", { class: "faint" }, "›") : null,
                 h("span", { class: "ladder-step" + (c === season().car.carClass ? " here" : "") }, chip(c))]),

@@ -218,8 +218,12 @@ public static class FactorySeatRules
     {
         var season = career.CurrentSeason;
         if (Current(season, ladder, catalog) is not { } current) return null;
-        var up = ladder.Series.FirstOrDefault(s => s.Discipline == current.Discipline && s.Tier == current.Tier + 1
-            && Playable(s, career, ladder, catalog) && drivable(s.CarClass));
+        var above = ladder.Series.Where(s => s.Discipline == current.Discipline && s.Tier == current.Tier + 1
+            && Playable(s, career, ladder, catalog) && drivable(s.CarClass)).ToList();
+        // Any class of that tier can be the one that calls, the same one all season: IndyCar one year,
+        // Formula E another. They stay in the first one's sim, so LMU's own ladder leads on to LMU.
+        var classes = above.Where(s => s.Sim == above[0].Sim && s.Era == above[0].Era).DistinctBy(s => s.CarClass).ToList();
+        var up = classes.Count == 0 ? null : classes[new Random(Progression.Seed(career) ^ 0x57E9).Next(classes.Count)];
         if (up is null || Held(career, pace, current, ladder, catalog)) return null;
         if (up.Tier == Tier.Expert && career.Reputation < FactorySeatTuning.TopTierReputation) return null;
         return up;
