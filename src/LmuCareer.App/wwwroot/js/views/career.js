@@ -8,7 +8,7 @@ import { tierName, kindName, CLASS_NAMES, className, SIM_NAMES, target, livery, 
   PERKS, perkName, perkStory, canCounter, askedNote,
   ladderFor, pathName, stageName, STAGE_AT, departureName, teamStatusName, teamStatusHint } from "./offers.js";
 import { packChecklist, raceRoomChecklist } from "./packs.js";
-import { RACE_LENGTHS } from "./seasonBuilder.js";
+import { RACE_LENGTHS, raceLengths } from "./seasonBuilder.js";
 import { careerGuide } from "./guide.js";
 import { achievementList, achievementCount, achievementTile, popUnlocks } from "../achievements.js";
 import { openRecapCard } from "../recapCard.js";
@@ -441,7 +441,7 @@ export async function careerView(view, id, tab) {
             setting(lmu("Qualifying"), t("Optional"), { hint: t("Skip it and LMU starts you from the back of the grid."), untickable: true }),
             setting(lmu("Race length"), [formatMinutes(round.raceMinutes), isArmed ? null
               : h("button", { class: "btn ghost small", style: { marginLeft: "10px" }, onclick: () => changeLength(round) }, t("Change"))],
-              { big: true, tick: tick("length") }),
+              { big: true, tick: tick("length"), hint: RACE_LENGTHS.includes(round.raceMinutes) ? null : t("Drag the slider to it: LMU's arrows skip this length.") }),
             setting(lmu("Fuel Usage"), fuel, { big: true, hint: lmu("Event Settings › Advanced"), tick: tick("fuel") }),
             setting(lmu("Tyre Wear"), tyres, { big: true, hint: lmu("Event Settings › Advanced"), tick: tick("tyres") }),
             setting(lmu("Race start time"), round.startTime || lmu("Default"), { big: true, hint: lmu("Event Settings › Sessions"), tick: tick("start") }),
@@ -1236,7 +1236,7 @@ export async function careerView(view, id, tab) {
   function changeLength(round) {
     const length = h("select", { class: "input", style: { width: "180px" } },
       h("option", { value: "" }, t("Usual length")),
-      RACE_LENGTHS.map((m) => h("option", { value: m, selected: m === round.raceMinutes }, formatMinutes(m))));
+      raceLengths(round).map((m) => h("option", { value: m, selected: m === round.raceMinutes }, formatMinutes(m))));
     const minutes = () => (length.value ? +length.value : null);
 
     // 1.5 ("more stops"): the pit plans this length offers; the usual one sends no fuel.

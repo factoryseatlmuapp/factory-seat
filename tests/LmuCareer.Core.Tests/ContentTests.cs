@@ -129,6 +129,19 @@ public class ContentTests
         Assert.Contains(format.RaceMinutes, RaceFormats.RaceLengths);
     }
 
+    [Theory]
+    [InlineData(2.67, 160, 160, 1)]
+    [InlineData(1.67, 100, 100, 1)]
+    [InlineData(2.67, 144, 144, 1)]
+    [InlineData(2.67, 180, 180, 1)]
+    [InlineData(2.67, null, 30, 5)]
+    [InlineData(6, 160, 144, 2)]
+    public void A_race_can_run_its_real_length_between_lmus_steps(double hours, int? minutes, int length, int timeScale)
+    {
+        var format = RaceFormats.For(hours, minutes);
+        Assert.Equal((length, timeScale), (format.RaceMinutes, format.TimeScale));
+    }
+
     [Fact]
     public void A_24_hour_race_in_6_hours_has_about_fifteen_stints_of_25_minutes()
     {

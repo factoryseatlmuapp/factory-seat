@@ -16,12 +16,12 @@ public sealed record RaceFormat(
 
 /// <summary>
 /// Works out race length, Time Scale, Fuel Usage and Tyre Wear for an event. Only values LMU's
-/// menus offer come out: race lengths from <see cref="RaceLengths"/>, Time Scale X1 to X60, and
-/// Fuel Usage and Tyre Wear Real, x2 or x3.
+/// menus offer come out: race lengths from <see cref="RaceLengths"/> or the real race's own, Time
+/// Scale X1 to X60, and Fuel Usage and Tyre Wear Real, x2 or x3.
 /// </summary>
 public static class RaceFormats
 {
-    /// <summary>LMU's race length steps, in minutes.</summary>
+    /// <summary>The steps the arrows on LMU's race length take, in minutes. Its slider also stops in between.</summary>
     public static readonly IReadOnlyList<int> RaceLengths = [5, 10, 15, 20, 30, 45, 60, 72, 90, 120, 144, 180, 240, 360, 480, 600, 720, 1440];
 
     public static readonly IReadOnlyList<int> Multipliers = [1, 2, 3];
@@ -47,7 +47,12 @@ public static class RaceFormats
         _ => 1,
     };
 
-    public static int SnapLength(int minutes) => RaceLengths.MinBy(l => Math.Abs(l - minutes));
+    /// <summary>The nearest length to race: one of LMU's steps, or the real race's own (2 h 40 for IMSA's sprints).</summary>
+    public static int SnapLength(int minutes, double realHours = 0)
+    {
+        var real = (int)Math.Round(realHours * 60);
+        return (real >= RaceLengths[0] ? RaceLengths.Append(real) : RaceLengths).MinBy(l => Math.Abs(l - minutes));
+    }
 
     /// <param name="fuel">
     /// 1.5: the Fuel Usage (and Tyre Wear) the player picked for more or fewer stops, from
@@ -55,7 +60,7 @@ public static class RaceFormats
     /// </param>
     public static RaceFormat For(double realHours, int? minutes = null, double tankMinutes = DefaultTankMinutes, int? fuel = null)
     {
-        var length = SnapLength(minutes ?? DefaultMinutes(realHours));
+        var length = SnapLength(minutes ?? DefaultMinutes(realHours), realHours);
         var timeScale = (int)Math.Clamp(Math.Round(realHours * 60 / length), 1, MaxTimeScale);
         var fullPlan = realHours >= 12 && length >= 120;
 

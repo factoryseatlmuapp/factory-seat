@@ -3,6 +3,7 @@
 ## 2.0
 
 - **An ELMS LMP2 title reviewed before 1.5.3 gets its review back.** 1.5.3 fixed the standings (#37) but left seasons already reviewed as they were, so a championship won could still read NC or P17 with the target missed, and without the reputation and loyalty it earned. Opening the career now reviews such a season again and pays the difference. Only LMP2 seasons are checked; nothing else moves. Thanks to Aysedasi for the report.
+- **IMSA's sprints at their real length.** Indianapolis, Laguna Seca and COTA can run the full 2 h 40, and Long Beach its 1 h 40. Before, the choices were only the steps LMU's arrows take (2 h 24, then 3 h). LMU's slider stops in between, so the briefing says to drag it. Thanks to alejandro__________07 for the report.
 - **Factory Seat is free and always will be.** If you're enjoying it, you can buy me a coffee: the Ko-fi link from Settings › About is now at the bottom of the season's end screen too.
 
 ## 1.5.3

@@ -10,9 +10,15 @@ import { t, tn, lmu, mark, number } from "../i18n.js";
 
 export const RACE_LENGTHS = [5, 10, 15, 20, 30, 45, 60, 72, 90, 120, 144, 180, 240, 360, 480, 600, 720, 1440];
 
-/** The next race length up or down from any length, one an event set itself (rFactor 2's 25 minutes) included. */
-export const stepLength = (minutes, d) =>
-  d > 0 ? RACE_LENGTHS.find((x) => x > minutes) : RACE_LENGTHS.findLast((x) => x < minutes);
+/** The lengths a round can be raced at: LMU's steps, plus the real race's own (2 h 40 for IMSA's sprints). */
+export function raceLengths(round) {
+  const real = Math.round((round.realDurationHours ?? 0) * 60);
+  return real < RACE_LENGTHS[0] || RACE_LENGTHS.includes(real) ? RACE_LENGTHS : [...RACE_LENGTHS, real].sort((a, b) => a - b);
+}
+
+/** The next race length up or down from the round's, one an event set itself (rFactor 2's 25 minutes) included. */
+export const stepLength = (round, d) =>
+  d > 0 ? raceLengths(round).find((x) => x > round.raceMinutes) : raceLengths(round).findLast((x) => x < round.raceMinutes);
 const SHORT_SEASON = 6;
 
 /**
@@ -62,8 +68,8 @@ export async function seasonBuilder(view, options) {
 
     draft.rounds.forEach((entry, index) => {
       const r = entry.round;
-      const lengthStepper = () => stepper(formatMinutes(r.raceMinutes), (d) => setLength(entry, stepLength(r.raceMinutes, d)),
-        { canDown: stepLength(r.raceMinutes, -1) !== undefined, canUp: stepLength(r.raceMinutes, 1) !== undefined });
+      const lengthStepper = () => stepper(formatMinutes(r.raceMinutes), (d) => setLength(entry, stepLength(r, d)),
+        { canDown: stepLength(r, -1) !== undefined, canUp: stepLength(r, 1) !== undefined });
       // Old events from rFactor 2 have no layout files, and its sprint races no real-world length to show.
       const meta = r.layoutFile && r.realDurationHours > 0
         ? t("{trackCourse} · {layout} · real race {hours}", { trackCourse: r.trackCourse, layout: layoutName(r.trackFolder, r.layoutFile), hours: hoursLabel(r.realDurationHours) })
