@@ -25,8 +25,9 @@ public sealed class EarnedAchievement
 
 /// <param name="Secret">Hidden (no rule, no progress) until earned.</param>
 /// <param name="NewGamePlus">Only earned in a New Game+ career.</param>
+/// <param name="FactorySeat">Only earned in a Factory Seat career, the one that races across sims and disciplines.</param>
 /// <param name="Goal">For one with something to count: the count that earns it.</param>
-public sealed record AchievementInfo(string Id, bool Secret = false, bool NewGamePlus = false, int? Goal = null);
+public sealed record AchievementInfo(string Id, bool Secret = false, bool NewGamePlus = false, bool FactorySeat = false, int? Goal = null);
 
 /// <summary>Where a career stands on an achievement it hasn't earned.</summary>
 public sealed record AchievementProgress(string Id, int Done, int Goal);
@@ -61,12 +62,20 @@ public static class Achievements
         new("sonny-hayes", Secret: true),
         new("hard-door"),
         new("nemesis"),
+        new("top-of-the-road", FactorySeat: true),
+        new("changing-lanes", FactorySeat: true),
+        new("triple-threat", FactorySeat: true, Goal: 3),
         new("pole", NewGamePlus: true),
         new("win-from-pole", NewGamePlus: true),
         new("double-points", NewGamePlus: true),
         new("crown-jewels", NewGamePlus: true, Goal: 3),
         new("both-sides", NewGamePlus: true, Goal: 2),
     ];
+
+    /// <summary>The achievements a career of this kind shows: New Game+ is for LMU careers, the multi-sim ones for Factory Seat ones.</summary>
+    public static IReadOnlyList<AchievementInfo> For(Career career) => career.Kind == CareerKind.FactorySeat
+        ? All.Where(a => !a.NewGamePlus).ToList()
+        : All.Where(a => !a.FactorySeat).ToList();
 
     /// <summary>
     /// Checks every achievement the career hasn't earned and records the ones it now has. The
@@ -78,7 +87,7 @@ public static class Achievements
         var backfill = !career.AchievementsStarted;
         career.AchievementsStarted = true;
         var earned = new List<EarnedAchievement>();
-        foreach (var info in All.Where(a => (!a.NewGamePlus || career.NewGamePlus is not null) && !career.Achievements.Any(e => e.Id == a.Id)))
+        foreach (var info in For(career).Where(a => (!a.NewGamePlus || career.NewGamePlus is not null) && !career.Achievements.Any(e => e.Id == a.Id)))
         {
             if (Check(career, info.Id, catalog) is not { } where) continue;
             var achievement = new EarnedAchievement
@@ -109,7 +118,7 @@ public static class Achievements
     public static IReadOnlyList<AchievementProgress> Progress(Career career, ContentCatalog catalog)
     {
         var progress = new List<AchievementProgress>();
-        foreach (var info in All.Where(a => a.Goal is not null && !a.Secret && (!a.NewGamePlus || career.NewGamePlus is not null)
+        foreach (var info in For(career).Where(a => a.Goal is not null && !a.Secret && (!a.NewGamePlus || career.NewGamePlus is not null)
             && !career.Achievements.Any(e => e.Id == a.Id)))
         {
             var done = info.Id switch
@@ -119,6 +128,7 @@ public static class Achievements
                 "factory-driver" => career.Loyalty.Select(l => (int)Loyalties.Stage(l.Points)).DefaultIfEmpty().Max(),
                 "crown-jewels" => Credited(career).Where(x => Won(x.Round) && FullLength(x.Round, x.Round.RealDurationHours * 60))
                     .Select(x => Jewel(x.Round)).OfType<string>().Distinct().Count(),
+                "triple-threat" => Raced(career).Select(x => x.Round.Sim).Distinct().Count(),
                 "both-sides" => Finished(career).Select(Titles).DefaultIfEmpty().Max(),
                 _ => 0,
             };
@@ -149,6 +159,39 @@ public static class Achievements
                 return SeasonsByBrand(career, catalog).FirstOrDefault(g => g.Count() >= OneMakeSeasons) is { } make
                     ? InSeason(make.ElementAt(OneMakeSeasons - 1))
                     : null;
+            // A Factory Seat career has no LMU road or GTE Classic: its tiers and factory seats stand in.
+            case "long-way-round" when career.Kind == CareerKind.FactorySeat:
+            {
+                var climbing = false;
+                foreach (var season in RacedSeasons(career))
+                {
+                    if (FactorySeatRules.Current(season, TierLadder.Default, catalog) is not { Discipline: Discipline.Prototype } series) continue;
+                    if (climbing && series.Tier == Tier.Expert) return InSeason(season);
+                    climbing |= series.Tier <= Tier.Mid;
+                }
+                return null;
+            }
+            case "am-to-pro" when career.Kind == CareerKind.FactorySeat:
+                return InSeason(RacedSeasons(career).FirstOrDefault(s => FactorySeatRules.SeriesIn(s, TierLadder.Default, catalog).Any(x => x.Factory)));
+            case "top-of-the-road":
+                return InSeason(RacedSeasons(career).FirstOrDefault(s => FactorySeatRules.Current(s, TierLadder.Default, catalog) is { Tier: Tier.Expert }));
+            case "changing-lanes":
+            {
+                Discipline? first = null;
+                foreach (var season in RacedSeasons(career))
+                {
+                    if (FactorySeatRules.Current(season, TierLadder.Default, catalog) is not { } series) continue;
+                    if (first is not null && series.Discipline != first) return InSeason(season);
+                    first ??= series.Discipline;
+                }
+                return null;
+            }
+            case "triple-threat":
+            {
+                var sims = new HashSet<Sim>();
+                foreach (var x in Raced(career)) if (sims.Add(x.Round.Sim) && sims.Count == 3) return At(x);
+                return null;
+            }
             case "long-way-round":
                 return career.Path == CareerPath.Prototype ? InSeason(Seasons(career).FirstOrDefault(s => s.Car.CarClass == LmuLadder.Hyper)) : null;
             case "am-to-pro":
@@ -170,7 +213,9 @@ public static class Achievements
                 return AtFirst(Raced(career).Where(x =>
                     x.Round.TrackCourse.Contains("Daytona", StringComparison.OrdinalIgnoreCase)
                     && Me(x.Round) is { Classified: true, ClassRank: 1 }
-                    && x.Season.CarFor(x.Round).CarType.Contains("911 GT3 R", StringComparison.OrdinalIgnoreCase)));
+                    && (x.Season.CarFor(x.Round).CarType.Contains("911 GT3 R", StringComparison.OrdinalIgnoreCase)
+                        // The other sims' results name the car their own way: the catalog knows it.
+                        || catalog.CarOf(x.Season.CarFor(x.Round))?.Name.Contains("911 GT3 R", StringComparison.OrdinalIgnoreCase) == true)));
             case "hard-door":
                 return InSeason(Seasons(career).FirstOrDefault(s => s.Car.CarClass == LmuLadder.Hyper && s.Contract?.ReputationDoor == true));
             case "nemesis":
@@ -199,6 +244,9 @@ public static class Achievements
 
     /// <summary>Every season so far, oldest first, the current one included.</summary>
     private static IEnumerable<Season> Seasons(Career career) => career.PastSeasons.Append(career.CurrentSeason);
+
+    /// <summary>Seasons with a race counted in them, oldest first.</summary>
+    private static IEnumerable<Season> RacedSeasons(Career career) => Raced(career).Select(x => x.Season).Distinct();
 
     /// <summary>Seasons raced to the end, oldest first.</summary>
     private static IEnumerable<Season> Finished(Career career) => Seasons(career).Where(s => s.IsFinished);
@@ -238,9 +286,13 @@ public static class Achievements
     /// <summary>Finished seasons by the make of the season's car, in order.</summary>
     private static IEnumerable<IGrouping<string, Season>> SeasonsByBrand(Career career, ContentCatalog catalog) =>
         Finished(career)
-            .Select(s => (Season: s, Brand: catalog.Car(s.Car.Folder)?.Brand ?? catalog.CarByType(s.Car.CarType)?.Brand))
+            .Select(s => (Season: s, Brand: MakeOf(catalog.Car(s.Car.Folder) ?? catalog.CarByType(s.Car.CarType), catalog)))
             .Where(x => x.Brand is not null)
             .GroupBy(x => x.Brand!, x => x.Season);
+
+    /// <summary>A car's make. Most rFactor 2 and RaceRoom cars only carry it in their name.</summary>
+    private static string? MakeOf(CarInfo? car, ContentCatalog catalog) => car is null ? null
+        : car.Brand ?? catalog.Brands.FirstOrDefault(b => car.Name.StartsWith(b.Name + " ", StringComparison.OrdinalIgnoreCase))?.Id;
 
     /// <summary>Every championship round raced (none skipped), and every one finished: no DNF, DQ or quitting early.</summary>
     private static bool IronMan(Season season)

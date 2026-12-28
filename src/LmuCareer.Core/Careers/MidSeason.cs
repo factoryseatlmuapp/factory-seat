@@ -318,6 +318,14 @@ public static class MidSeason
         });
     }
 
+    /// <summary>The open offers that lapse once this round counts, for a last word on its briefing.</summary>
+    public static IReadOnlyList<TeamOffer> LastCall(Career career, Round? round)
+    {
+        if (round is null || round.Guest || round.Test is not null || round.SeriesId.Length > 0) return [];
+        var ordinal = Ordinal(career.CurrentSeason, round);
+        return career.EarlyOffers.Where(o => IsOpen(o) && o.AnswerBy <= ordinal).ToList();
+    }
+
     /// <summary>The season's over: anything still open lapses quietly (the last round already said so).</summary>
     public static void CloseSeason(Career career)
     {

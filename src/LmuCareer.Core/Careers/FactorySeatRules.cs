@@ -273,9 +273,28 @@ public static class FactorySeatRules
 
         if (Current(finished, ladder, catalog) is not { } from || Current(season, ladder, catalog) is not { } to || from.Discipline == to.Discipline) return;
         if (FactoryMove(from, to, BrandOf(finished.Car, catalog), BrandOf(season.Car, catalog))) return;
-        var reputation = new Dictionary<Discipline, decimal>(driver?.Reputation ?? []) { [from.Discipline] = career.Reputation };
-        career.Reputation = Driver.SeenBy(reputation, to.Discipline);
+        career.Reputation = SeenAcross(career, driver, from.Discipline, to.Discipline);
         career.Rating = Progression.RatingFor(career.Reputation);
+    }
+
+    private static decimal SeenAcross(Career career, Driver? driver, Discipline from, Discipline to) =>
+        Driver.SeenBy(new Dictionary<Discipline, decimal>(driver?.Reputation ?? []) { [from] = career.Reputation }, to);
+
+    /// <summary>
+    /// What signing an offer in another discipline does to the driver's reputation, as it stands now,
+    /// so its card can say so first. Null when the seat is in the same discipline, or a make's own move.
+    /// </summary>
+    public static DisciplineMove? Crossing(Career career, TeamOffer offer, Driver? driver, TierLadder ladder, ContentCatalog catalog)
+    {
+        if (career.Kind != CareerKind.FactorySeat || Current(career.CurrentSeason, ladder, catalog) is not { } from) return null;
+        var brand = catalog.Car(offer.CarFolder)?.Brand;
+        // A mid-season offer's series is only settled at the review; its class already says the discipline.
+        var to = SeatsOf(offer, ladder, catalog).FirstOrDefault()
+            ?? ladder.Series.Where(s => s.CarClass.Equals(offer.CarClass, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(s => s.Factory == ImsaGt.IsProSeat(offer.TeamName, brand))
+                .FirstOrDefault();
+        if (to is null || to.Discipline == from.Discipline || FactoryMove(from, to, BrandOf(career.CurrentSeason.Car, catalog), brand)) return null;
+        return new DisciplineMove(to.Discipline, career.Reputation, SeenAcross(career, driver, from.Discipline, to.Discipline));
     }
 
     /// <summary>A make's top GT seat and its Hypercar are the same level: its drivers move between them either way.</summary>
@@ -463,3 +482,6 @@ public static class FactorySeatRules
         return kept;
     }
 }
+
+/// <summary>An offer in another discipline: the reputation the driver has, and what teams there make of it.</summary>
+public sealed record DisciplineMove(Discipline To, decimal Before, decimal After);

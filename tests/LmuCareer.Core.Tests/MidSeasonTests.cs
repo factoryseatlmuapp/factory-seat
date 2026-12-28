@@ -302,6 +302,37 @@ public class MidSeasonTests
     }
 
     [Fact]
+    public void The_news_after_a_test_carries_the_offer_to_answer()
+    {
+        var (career, offer, test) = Invited();
+        RunTest(test, good: true);
+        TestDays.Complete(career, Now);
+        Assert.Equal(offer.Id, career.Inbox[^1].OfferId);
+
+        // Turned down before the test ran: nothing left to show.
+        var (gone, declined, late) = Invited();
+        RunTest(late, good: true);
+        declined.Early = EarlyOfferStatus.Declined;
+        TestDays.Complete(gone, Now);
+        Assert.Null(gone.Inbox[^1].OfferId);
+    }
+
+    [Fact]
+    public void An_offers_last_call_is_the_round_that_lapses_it()
+    {
+        var (career, offer, test) = Invited();
+        var own = career.CurrentSeason.ChampionshipRounds.ToList();
+        var deadline = own[offer.AnswerBy - 1];
+
+        Assert.Empty(MidSeason.LastCall(career, test));
+        Assert.Empty(MidSeason.LastCall(career, own[offer.AnswerBy - 2]));
+        Assert.Equal(offer, Assert.Single(MidSeason.LastCall(career, deadline)));
+
+        MidSeason.Decline(career, offer.Id);
+        Assert.Empty(MidSeason.LastCall(career, deadline));
+    }
+
+    [Fact]
     public void At_the_gains_ceiling_a_sway_lowers_losses_then_adds_a_perk()
     {
         var offer = new TeamOffer { Tier = 2, GainModifier = 1.3m, LossModifier = 1.1m, Perks = [], Budget = 0.3m };

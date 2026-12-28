@@ -159,10 +159,63 @@ public class AchievementsTests
         Assert.DoesNotContain(career.Achievements, e => Achievements.All.Single(a => a.Id == e.Id).NewGamePlus);
     }
 
+    /// <summary>A Factory Seat career whose seasons each raced one round, in these series.</summary>
+    private static Career FactorySeat(params string[] series)
+    {
+        var seasons = series.Select((id, i) =>
+        {
+            var info = TierLadder.Default.Get(id)!;
+            var round = ProgressionTests.Counted(1, playerRank: 4);
+            round.Sim = info.Sim;
+            return new Season
+            {
+                Number = i + 1,
+                Car = new CareerCar("Some car", info.CarClass, "69", "Sample Racing"),
+                Contract = new Contract { SeriesId = id },
+                Rounds = [round],
+            };
+        }).ToList();
+        return new Career { Kind = CareerKind.FactorySeat, PastSeasons = seasons[..^1], CurrentSeason = seasons[^1] };
+    }
+
+    [Theory]
+    [InlineData("top-of-the-road", true, "rf2-formula-pro", "rf2-indycar")]
+    [InlineData("top-of-the-road", false, "lmu-elms-lmp3", "lmu-elms-lmp2")]
+    [InlineData("long-way-round", true, "lmu-elms-lmp3", "lmu-elms-lmp2", "lmu-wec-hyper")]
+    [InlineData("long-way-round", true, "r3e-aquila-cup", "rf2-lmp3", "r3e-p2", "r3e-hypercar")]
+    [InlineData("long-way-round", false, "lmu-wec-lmgt3", "lmu-wec-hyper")]
+    [InlineData("changing-lanes", true, "rf2-f4", "r3e-gt4")]
+    [InlineData("changing-lanes", false, "rf2-f4", "r3e-fr3")]
+    [InlineData("am-to-pro", true, "lmu-wec-lmgt3", "lmu-imsa-gtdpro")]
+    [InlineData("am-to-pro", false, "lmu-wec-lmgt3", "lmu-imsa-gtd")]
+    [InlineData("triple-threat", true, "r3e-f4", "rf2-gb3", "lmu-elms-lmp3")]
+    [InlineData("triple-threat", false, "r3e-f4", "rf2-gb3")]
+    public void A_Factory_Seat_career_earns_them_across_sims_and_roads(string id, bool earned, params string[] series) =>
+        Assert.Equal(earned, Ids(Achievements.Update(FactorySeat(series), Catalog, Now)).Contains(id));
+
+    [Fact]
+    public void Each_kind_of_career_shows_only_what_it_can_earn()
+    {
+        var factorySeat = Achievements.For(new Career { Kind = CareerKind.FactorySeat });
+        Assert.DoesNotContain(factorySeat, a => a.NewGamePlus);
+        Assert.Contains(factorySeat, a => a.FactorySeat);
+        Assert.DoesNotContain(Achievements.For(new Career()), a => a.FactorySeat);
+    }
+
+    [Fact]
+    public void One_make_counts_the_other_sims_cars_by_their_name()
+    {
+        var career = FactorySeat("r3e-carrera-cup", "rf2-carrera-cup", "r3e-adac-gt-masters");
+        string[] cars = ["12163", "Porsche_992_GT3_Cup_2022", "11597"];
+        var seasons = career.PastSeasons.Append(career.CurrentSeason).ToList();
+        for (var i = 0; i < 3; i++) seasons[i].Car = seasons[i].Car with { Folder = cars[i] };
+        Assert.Contains("one-make", Ids(Achievements.Update(career, Catalog, Now)));
+    }
+
     [Fact]
     public void Every_achievement_has_a_unique_id()
     {
-        Assert.Equal(20, Achievements.All.Count);
+        Assert.Equal(23, Achievements.All.Count);
         Assert.Equal(Achievements.All.Count, Achievements.All.Select(a => a.Id).Distinct().Count());
     }
 }

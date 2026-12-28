@@ -77,35 +77,45 @@
       path.style.strokeDasharray = len;
       path.style.strokeDashoffset = len;
       const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-      const start = performance.now();
+      let start = 0;
       // Sound follows the Settings volume and mute, remembered by sound.js (the settings themselves
-      // load after this runs). Started late if decoding took a moment, so it stays in step with the lap.
+      // load after this runs). The lap waits for it, but not for long: on a first launch the clip can
+      // take a second to load, and the fly-by used to be over before it played.
+      const WAIT = 1500;
+      let ready = Promise.resolve();
       let pref = { volume: 0.6, muted: false };
       try { pref = { ...pref, ...JSON.parse(localStorage.getItem("fs.sound") || "{}") }; } catch {}
       if (!pref.muted && pref.volume > 0) {
-        fetch("sounds/intro.mp3").then((r) => r.arrayBuffer()).then((data) => {
+        ready = fetch("sounds/intro.mp3").then((r) => r.arrayBuffer()).then((data) => {
           const ctx = new AudioContext();
-          return ctx.decodeAudioData(data).then((buffer) => {
+          return Promise.all([ctx.decodeAudioData(data), ctx.resume()]).then(([buffer]) => {
             if (done) return;
+            // Still in step with the lap if that started without it.
+            const late = start ? (performance.now() - start) / 1000 : 0;
             const src = ctx.createBufferSource(), gain = ctx.createGain();
             gain.gain.value = pref.volume;
             src.buffer = buffer;
             src.connect(gain).connect(ctx.destination);
-            src.start(0, Math.min((performance.now() - start) / 1000, buffer.duration));
+            src.start(0, Math.min(late, buffer.duration));
             fly = window.introSound = { ctx, gain };
           });
         }).catch(() => {});
       }
-      (function step(now) {
+      const step = (now) => {
         if (done) return;
-        const t = Math.min(1, (now - start) / LAP), at = len * ease(t), p = path.getPointAtLength(at);
+        const t = Math.min(1, Math.max(0, now - start) / LAP), at = len * ease(t), p = path.getPointAtLength(at);
         path.style.strokeDashoffset = len - at;
         car.setAttribute("cx", p.x);
         car.setAttribute("cy", p.y);
         if (t < 1) requestAnimationFrame(step);
-      })(start);
-      requestAnimationFrame(() => requestAnimationFrame(() => intro.classList.add("play")));
-      setTimeout(finish, HOLD);
+      };
+      Promise.race([ready, new Promise((go) => setTimeout(go, WAIT))]).then(() => {
+        if (done) return;
+        start = performance.now();
+        step(start);
+        requestAnimationFrame(() => requestAnimationFrame(() => intro.classList.add("play")));
+        setTimeout(finish, HOLD);
+      });
     })();
   </script>
 

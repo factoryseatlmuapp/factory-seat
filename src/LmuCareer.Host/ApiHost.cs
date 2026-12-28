@@ -966,117 +966,126 @@ public sealed class ApiHost
         }
     }
 
-    private object CareerViewData(Career career) => new
+    private object CareerViewData(Career career)
     {
-        career,
-        // Every achievement and progress on the ones still to earn; what's earned is in the career (unseen ones pop up).
-        canRetire = Retirement.CanRetire(career),
-        // 1.5.1: the briefing's temperatures in LMU's own units.
-        fahrenheit = _install is not null && WeatherProof.Fahrenheit(_install.SettingsFile) == true,
-        atLastResort = Retirement.AtLastResort(career),
-        // Guest drives are raced in LMU, so without it there's no guest-drive perk to ask for.
-        guestDrives = _install is not null,
-        // 2.0: which LMP2 calendar the next season's builder starts on.
-        suggestFullWec = FactorySeatRules.SuggestFullWec(career, LmuLadder.Lmp2, TierLadder.Default, _catalog),
-        // 2.0: the series each offer's seat is in, highest first, and the championship its calendar comes from.
-        seats = career.Kind != CareerKind.FactorySeat ? null : career.Offers.Concat(career.EarlyOffers).DistinctBy(o => o.Id).ToDictionary(o => o.Id, o => new
+        var driver = career.DriverId is { } driverId ? Drivers.Load(driverId) : null;
+        return new
         {
-            names = FactorySeatRules.SeatsOf(o, TierLadder.Default, _catalog).Select(s => s.Name).ToList(),
-            championship = o.SeriesId is { Length: > 0 } id ? TierLadder.Default.Get(id)?.Championship : null,
-        }),
-        // 2.0: each season's championship, so the seasons table can tell ELMS, WEC and IMSA GT3 apart.
-        seasonSeries = career.Kind != CareerKind.FactorySeat ? null
-            : career.PastSeasons.Append(career.CurrentSeason)
-                .Select(s => (s.Number, Series: s.Contract?.SeriesId is { Length: > 0 } id ? TierLadder.Default.Get(id) : null))
-                .Where(x => x.Series is not null)
-                .ToDictionary(x => x.Number.ToString(), x => new { name = x.Series!.Name, championship = x.Series.Championship }),
-        // 2.0: the series the season is raced in, highest first.
-        series = career.Kind != CareerKind.FactorySeat ? null
-            : FactorySeatRules.SeriesIn(career.CurrentSeason, TierLadder.Default, _catalog).OrderByDescending(s => s.Tier).Select(s => s.Name).ToList(),
-        achievements = new
-        {
-            all = Achievements.All,
-            progress = Achievements.Progress(career, _catalog),
-        },
-        sponsors = career.CurrentSeason.Sponsors.Select(d => new
-        {
-            deal = d,
-            text = Sponsorship.Describe(d),
-            progress = Sponsorship.Progress(career.CurrentSeason, d),
-        }),
-        sponsorOffers = (career.CurrentSeason.SponsorOffers ?? []).Select(d => new { deal = d, text = Sponsorship.Describe(d) }),
-        canSignSponsors = !career.ChampionshipOnly && Sponsorship.CanSign(career.CurrentSeason),
-        maxSponsors = Sponsorship.MaxDealsFor(career.CurrentSeason),
-        // 1.5: Preferred garage space's premium look, in the make's colour; null without the perk.
-        garage = Garage.For(career, _catalog),
-        pace = PaceCheck.Summarize(career.CurrentSeason),
-        roundPace = career.CurrentSeason.Rounds.Select(PaceCheck.For).OfType<RoundPace>(),
-        liveryRounds = Sponsorship.LiveryRounds(career.CurrentSeason) is var (custom, counted) ? new { custom, counted } : null,
-        standings = career.CurrentSeason.Standings(),
-        // Standings of each championship raced beside the season's own (IMSA), by id.
-        seriesStandings = career.CurrentSeason.Series.ToDictionary(s => s.Id, s => career.CurrentSeason.Standings(s.Id)),
-        // Loyalty with each make and team, strongest first; how the current team is doing.
-        loyalty = career.Loyalty
-            .Select(l => new
+            career,
+            // Every achievement and progress on the ones still to earn; what's earned is in the career (unseen ones pop up).
+            canRetire = Retirement.CanRetire(career),
+            // 1.5.1: the briefing's temperatures in LMU's own units.
+            fahrenheit = _install is not null && WeatherProof.Fahrenheit(_install.SettingsFile) == true,
+            atLastResort = Retirement.AtLastResort(career),
+            // Guest drives are raced in LMU, so without it there's no guest-drive perk to ask for.
+            guestDrives = _install is not null,
+            // 2.0: which LMP2 calendar the next season's builder starts on.
+            suggestFullWec = FactorySeatRules.SuggestFullWec(career, LmuLadder.Lmp2, TierLadder.Default, _catalog),
+            // 2.0: the series each offer's seat is in, highest first, and the championship its calendar comes from.
+            seats = career.Kind != CareerKind.FactorySeat ? null : career.Offers.Concat(career.EarlyOffers).DistinctBy(o => o.Id).ToDictionary(o => o.Id, o => new
             {
-                l.Kind, l.Id, l.Points, l.Burned, l.Left, l.LastSeason,
-                name = Loyalties.Name(career, l, _catalog),
-                stage = Loyalties.Stage(l.Points),
-                hypercar = Loyalties.HasHypercar(l, _catalog),
-            })
-            .OrderByDescending(l => l.Points),
-        // For each offer on the table: what signing it does to the loyalty left behind, and the
-        // standing the player already has with the make or team it's with.
-        // 1.5: where the player stands now, for mid-season talks (the review has it after the season).
-        championshipPosition = MidSeason.Position(career.CurrentSeason),
-        offerNotes = career.Offers.Concat(career.EarlyOffers.Where(MidSeason.IsOpen)).Select(o => new
-        {
-            o.Id,
-            leaving = career.CurrentSeason.Review is null ? null
-                : Loyalties.Preview(career, career.CurrentSeason, o, _catalog, o.Kind == OfferKind.Promotion) is { } p
-                    ? new { name = Loyalties.Name(career, p.From, _catalog), p.Departure, before = p.From.Points, after = p.PointsAfter, burns = p.Burns }
+                names = FactorySeatRules.SeatsOf(o, TierLadder.Default, _catalog).Select(s => s.Name).ToList(),
+                championship = o.SeriesId is { Length: > 0 } id ? TierLadder.Default.Get(id)?.Championship : null,
+            }),
+            // 2.0: each season's championship, so the seasons table can tell ELMS, WEC and IMSA GT3 apart.
+            seasonSeries = career.Kind != CareerKind.FactorySeat ? null
+                : career.PastSeasons.Append(career.CurrentSeason)
+                    .Select(s => (s.Number, Series: s.Contract?.SeriesId is { Length: > 0 } id ? TierLadder.Default.Get(id) : null))
+                    .Where(x => x.Series is not null)
+                    .ToDictionary(x => x.Number.ToString(), x => new { name = x.Series!.Name, championship = x.Series.Championship }),
+            // 2.0: the series the season is raced in, highest first.
+            series = career.Kind != CareerKind.FactorySeat ? null
+                : FactorySeatRules.SeriesIn(career.CurrentSeason, TierLadder.Default, _catalog).OrderByDescending(s => s.Tier).Select(s => s.Name).ToList(),
+            achievements = new
+            {
+                all = Achievements.For(career),
+                progress = Achievements.Progress(career, _catalog),
+            },
+            sponsors = career.CurrentSeason.Sponsors.Select(d => new
+            {
+                deal = d,
+                text = Sponsorship.Describe(d),
+                progress = Sponsorship.Progress(career.CurrentSeason, d),
+            }),
+            sponsorOffers = (career.CurrentSeason.SponsorOffers ?? []).Select(d => new { deal = d, text = Sponsorship.Describe(d) }),
+            canSignSponsors = !career.ChampionshipOnly && Sponsorship.CanSign(career.CurrentSeason),
+            maxSponsors = Sponsorship.MaxDealsFor(career.CurrentSeason),
+            // 1.5: Preferred garage space's premium look, in the make's colour; null without the perk.
+            garage = Garage.For(career, _catalog),
+            pace = PaceCheck.Summarize(career.CurrentSeason),
+            roundPace = career.CurrentSeason.Rounds.Select(PaceCheck.For).OfType<RoundPace>(),
+            liveryRounds = Sponsorship.LiveryRounds(career.CurrentSeason) is var (custom, counted) ? new { custom, counted } : null,
+            standings = career.CurrentSeason.Standings(),
+            // Standings of each championship raced beside the season's own (IMSA), by id.
+            seriesStandings = career.CurrentSeason.Series.ToDictionary(s => s.Id, s => career.CurrentSeason.Standings(s.Id)),
+            // Loyalty with each make and team, strongest first; how the current team is doing.
+            loyalty = career.Loyalty
+                .Select(l => new
+                {
+                    l.Kind, l.Id, l.Points, l.Burned, l.Left, l.LastSeason,
+                    name = Loyalties.Name(career, l, _catalog),
+                    stage = Loyalties.Stage(l.Points),
+                    hypercar = Loyalties.HasHypercar(l, _catalog),
+                })
+                .OrderByDescending(l => l.Points),
+            // For each offer on the table: what signing it does to the loyalty left behind, and the
+            // standing the player already has with the make or team it's with.
+            // 1.5: where the player stands now, for mid-season talks (the review has it after the season).
+            championshipPosition = MidSeason.Position(career.CurrentSeason),
+            offerNotes = career.Offers.Concat(career.EarlyOffers.Where(MidSeason.IsOpen)).Select(o => new
+            {
+                o.Id,
+                leaving = career.CurrentSeason.Review is null ? null
+                    : Loyalties.Preview(career, career.CurrentSeason, o, _catalog, o.Kind == OfferKind.Promotion) is { } p
+                        ? new { name = Loyalties.Name(career, p.From, _catalog), p.Departure, before = p.From.Points, after = p.PointsAfter, burns = p.Burns }
+                        : null,
+                joining = Loyalties.Key(o.CarClass, o.CarFolder, o.TeamName, _catalog) is { } key && Loyalties.Find(career, key.Kind, key.Id) is { } with
+                    && (Loyalties.Key(career.CurrentSeason, _catalog) != key)
+                    ? new { name = Loyalties.Name(career, with, _catalog), stage = Loyalties.Stage(with.Points), with.Kind, with.Burned }
                     : null,
-            joining = Loyalties.Key(o.CarClass, o.CarFolder, o.TeamName, _catalog) is { } key && Loyalties.Find(career, key.Kind, key.Id) is { } with
-                && (Loyalties.Key(career.CurrentSeason, _catalog) != key)
-                ? new { name = Loyalties.Name(career, with, _catalog), stage = Loyalties.Stage(with.Points), with.Kind, with.Burned }
+                rival = Rivals.IsRivalTeam(career, o.TeamName),
+                // 2.0: a seat in another discipline, where the driver's reputation counts for less.
+                crossing = FactorySeatRules.Crossing(career, o, driver, TierLadder.Default, _catalog),
+            }).ToList(),
+            // Mid-season offers that lapse once the next round counts.
+            lastCall = MidSeason.LastCall(career, career.CurrentSeason.Rounds.FirstOrDefault(r => r.State == RoundState.Armed)
+                ?? career.CurrentSeason.Rounds.FirstOrDefault(r => r.State == RoundState.Upcoming)).Select(o => o.Id).ToList(),
+            teamStatus = career.ChampionshipOnly ? (TeamStatus?)null
+                : Teams.Status(career.CurrentSeason, career.CurrentSeason.Contract?.TeamName is { Length: > 0 } team ? team : career.CurrentSeason.Car.TeamName,
+                    career.CurrentSeason.Car.CarClass, career.CurrentSeason.Contract?.Tier ?? 2),
+            carName = _catalog.CarOf(career.CurrentSeason.Car)?.Name ?? career.CurrentSeason.Car.CarType,
+            // 1.5.1: each round's championship (WEC, ELMS or null) for LMU's season to pick, and whether
+            // the car's number is from the other one's grid, so any livery counts there.
+            roundChampionships = career.CurrentSeason.Rounds.Select(r => new
+            {
+                r.Number,
+                championship = Championships.Of(r, _catalog),
+                anyLivery = Championships.AnyLivery(career.CurrentSeason, r, _catalog),
+            }),
+            resultsFolder = _install?.ResultsFolder,
+            ladder = LadderView(career),
+            // 2.0: the sim the season is raced in, so LMU's own words (makes, IMSA, the roads) show only there.
+            seasonSim = _catalog.CarOf(career.CurrentSeason.Car)?.Sim ?? Sim.Lmu,
+            road = career.Kind == CareerKind.FactorySeat ? RoadView(career) : null,
+            // 2.0: each class's sim and discipline, for offer cards and crossover labels.
+            classes = TierLadder.Default.Series.GroupBy(s => s.CarClass, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => new { sim = g.First().Sim, discipline = g.First().Discipline }),
+            unread = Inbox.Unread(career),
+            // The next race's stakes, history here, practice and AI Strength advice.
+            preparation = career.CurrentSeason.NextRound is { } next ? Preparation.For(career, next, AiStrengthNow()) : null,
+            // The season review worked out now, until the real one is written.
+            projectedReputation = !career.ChampionshipOnly && career.CurrentSeason.Review is null && career.CurrentSeason.ChampionshipRounds.Any(r => r.State == RoundState.Completed)
+                ? Progression.Review(career.CurrentSeason, career.Reputation) is var review ? review.ReputationAfter - review.ReputationBefore : (decimal?)null
                 : null,
-            rival = Rivals.IsRivalTeam(career, o.TeamName),
-        }),
-        teamStatus = career.ChampionshipOnly ? (TeamStatus?)null
-            : Teams.Status(career.CurrentSeason, career.CurrentSeason.Contract?.TeamName is { Length: > 0 } team ? team : career.CurrentSeason.Car.TeamName,
-                career.CurrentSeason.Car.CarClass, career.CurrentSeason.Contract?.Tier ?? 2),
-        carName = _catalog.CarOf(career.CurrentSeason.Car)?.Name ?? career.CurrentSeason.Car.CarType,
-        // 1.5.1: each round's championship (WEC, ELMS or null) for LMU's season to pick, and whether
-        // the car's number is from the other one's grid, so any livery counts there.
-        roundChampionships = career.CurrentSeason.Rounds.Select(r => new
-        {
-            r.Number,
-            championship = Championships.Of(r, _catalog),
-            anyLivery = Championships.AnyLivery(career.CurrentSeason, r, _catalog),
-        }),
-        resultsFolder = _install?.ResultsFolder,
-        ladder = LadderView(career),
-        // 2.0: the sim the season is raced in, so LMU's own words (makes, IMSA, the roads) show only there.
-        seasonSim = _catalog.CarOf(career.CurrentSeason.Car)?.Sim ?? Sim.Lmu,
-        road = career.Kind == CareerKind.FactorySeat ? RoadView(career) : null,
-        // 2.0: each class's sim and discipline, for offer cards and crossover labels.
-        classes = TierLadder.Default.Series.GroupBy(s => s.CarClass, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(g => g.Key, g => new { sim = g.First().Sim, discipline = g.First().Discipline }),
-        unread = Inbox.Unread(career),
-        // The next race's stakes, history here, practice and AI Strength advice.
-        preparation = career.CurrentSeason.NextRound is { } next ? Preparation.For(career, next, AiStrengthNow()) : null,
-        // The season review worked out now, until the real one is written.
-        projectedReputation = !career.ChampionshipOnly && career.CurrentSeason.Review is null && career.CurrentSeason.ChampionshipRounds.Any(r => r.State == RoundState.Completed)
-            ? Progression.Review(career.CurrentSeason, career.Reputation) is var review ? review.ReputationAfter - review.ReputationBefore : (decimal?)null
-            : null,
-        // The numbers behind each debrief in the inbox, by "season-round".
-        debriefs = career.PastSeasons.Append(career.CurrentSeason)
-            .SelectMany(s => s.Rounds.Select(r => (Season: s, Round: r)))
-            .Where(x => career.Inbox.Any(m => m.Kind == MessageKind.Debrief && m.Season == x.Season.Number && m.Round == x.Round.Number))
-            .Select(x => (Key: $"{x.Season.Number}-{x.Round.Number}", Report: DebriefReport.For(x.Round)))
-            .Where(x => x.Report is not null)
-            .ToDictionary(x => x.Key, x => x.Report),
-    };
+            // The numbers behind each debrief in the inbox, by "season-round".
+            debriefs = career.PastSeasons.Append(career.CurrentSeason)
+                .SelectMany(s => s.Rounds.Select(r => (Season: s, Round: r)))
+                .Where(x => career.Inbox.Any(m => m.Kind == MessageKind.Debrief && m.Season == x.Season.Number && m.Round == x.Round.Number))
+                .Select(x => (Key: $"{x.Season.Number}-{x.Round.Number}", Report: DebriefReport.For(x.Round)))
+                .Where(x => x.Report is not null)
+                .ToDictionary(x => x.Key, x => x.Report),
+        };
+    }
 
     /// <summary>What the next step up the ladder asks for, for the off-season and career screens.</summary>
     private object LadderView(Career career)

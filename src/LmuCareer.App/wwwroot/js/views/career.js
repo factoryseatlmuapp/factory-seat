@@ -423,6 +423,7 @@ export async function careerView(view, id, tab) {
         map ? h("div", { class: "spacer" }) : null,
         map ? h("figure", { class: "hero-map" }, trackSvg(map), h("figcaption", {}, map.lap ? null : maps.attribution)) : null),
       inboxStrip(),
+      lastCallStrip(),
       round.guest ? guestNotice(round) : firstRace(isArmed, round.sim),
       raceAhead(isArmed),
       h("div", { class: "grid-2", style: { gridTemplateColumns: "1.25fr 1fr", alignItems: "start" } },
@@ -1738,7 +1739,7 @@ export async function careerView(view, id, tab) {
       data = result;
       // A mid-season offer is talked over in the inbox; an off-season one on the off-season page.
       const early = offer.early != null;
-      const message = early ? data.career.inbox.find((m) => m.offerId === offer.id) : null;
+      const message = early ? data.career.inbox.findLast((m) => m.offerId === offer.id) : null;
       if (message) openMessage = message.id;
       show(early ? "inbox" : "briefing");
       const updated = (early ? data.career.earlyOffers : data.career.offers).find((o) => o.id === offer.id);
@@ -1789,6 +1790,13 @@ export async function careerView(view, id, tab) {
     if (!note) return null;
     const lines = [];
     const leaving = note.leaving;
+    if (note.crossing) {
+      const { to, before, after } = note.crossing;
+      const road = t(ROADS[to]);
+      lines.push(after < before
+        ? h("div", { class: "warn-text" }, t("{road}: teams there see your reputation as {after}, not {before}.", { road, before: Math.round(before), after: Math.round(after) }))
+        : h("div", { class: "faint" }, t("{road}: your reputation there is {after}.", { road, after: Math.round(after) })));
+    }
     if (leaving?.burns) {
       // Loud on purpose: a burned bridge is for good, and it's easy to miss among the offer's facts.
       lines.push(h("div", { class: "notice bad", style: { margin: "6px 0" } }, h("b", {}, leaving.departure === "JoinedRival"
@@ -1985,6 +1993,19 @@ export async function careerView(view, id, tab) {
       h("div", { class: "spacer" }),
       data.unread > 1 ? h("span", { class: "faint" }, tn(data.unread, "{n} unread", "{n} unread")) : null,
       h("span", { class: "inbox-strip-open" }, waiting ? t("Answer") : t("Read")));
+  }
+
+  /** Mid-season offers that lapse once this race counts: the last chance to answer them. */
+  function lastCallStrip() {
+    const offers = (data.lastCall ?? []).map((offerId) => data.career.earlyOffers.find((o) => o.id === offerId)).filter(Boolean);
+    return offers.map((offer) => {
+      const message = data.career.inbox.findLast((m) => m.offerId === offer.id);
+      return message ? h("button", { class: "inbox-strip", onclick: () => { openMessage = message.id; show("inbox"); } },
+        h("span", { class: "inbox-strip-label" }, t("Last call")),
+        h("span", {}, t("{team} wants an answer before this race counts.", { team: offer.teamName })),
+        h("div", { class: "spacer" }),
+        h("span", { class: "inbox-strip-open" }, t("Answer"))) : null;
+    });
   }
 
   function inbox() {
@@ -2238,7 +2259,7 @@ export async function careerView(view, id, tab) {
       toast(tn(backfilled, "Achievements are here, and this career has already earned one. See it on the Career tab.",
         "Achievements are here, and this career has already earned {n}. See them on the Career tab."));
     }
-    popUnlocks(unseen.filter((a) => !a.backfilled), data.achievements.all, { onOpen: openAchievements });
+    popUnlocks(unseen.filter((a) => !a.backfilled), data.achievements.all, { onOpen: openAchievements, factorySeat: data.career.kind === "FactorySeat" });
   }
 
   function openAchievements() {

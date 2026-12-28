@@ -251,6 +251,8 @@ public static class TestDays
             At = now,
             From = Phrase.Of("Team principal, {team}", ("team", test.TeamName)),
             Subject = Phrase.Of("After the test at {track}", ("track", round.TrackCourse)),
+            // The offer itself comes with the news, to sign or talk over right there.
+            OfferId = swayed?.Id,
             Body =
             [
                 result.Gap <= 0

@@ -59,6 +59,24 @@ public class FactorySeatRulesTests
     }
 
     [Fact]
+    public void An_offer_in_another_discipline_says_what_reputation_is_worth_there()
+    {
+        var career = Finished("LMP2", 80, 1, Elms);
+        TeamOffer Seat(string carClass) => new() { CarClass = carClass, TeamName = "Another Team" };
+
+        Assert.Equal(new DisciplineMove(Discipline.SportsGt, 80, 40), FactorySeatRules.Crossing(career, Seat("GT3"), null, Ladder, Catalog));
+        Assert.Null(FactorySeatRules.Crossing(career, Seat("Hyper"), null, Ladder, Catalog));
+
+        // Going back to where they made their name: their own reputation there stands.
+        var driver = new Driver { Reputation = new() { [Discipline.SportsGt] = 65 } };
+        Assert.Equal(65, FactorySeatRules.Crossing(career, Seat("GT3"), driver, Ladder, Catalog)!.After);
+
+        // An LMU career has no disciplines to cross.
+        career.Kind = default;
+        Assert.Null(FactorySeatRules.Crossing(career, Seat("GT3"), null, Ladder, Catalog));
+    }
+
+    [Fact]
     public void Missing_the_target_keeps_the_driver_in_their_tier()
     {
         var classes = Classes(Finished("LMP3", 0, 10, Elms), Pace.QuickClimb);

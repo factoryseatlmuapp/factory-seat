@@ -116,6 +116,21 @@ const SPRITE = `<g id="p-trophy">
 <use href="#p-helmet" transform="translate(69 11) scale(-0.6 0.6)"/>
 <polygon fill="#fff" points="35,8 28,26 32.5,26 29,44 37,22 32.5,22 36.5,8"/>
 </symbol>
+<symbol id="i-summit" viewBox="0 0 64 64">
+<path fill="#fff" d="M3 58 L24 26 L31 35 L38 22 L61 58 Z"/>
+<path fill="var(--tile)" d="M38 22 L46 34.5 L41 38 L37 34 L33 38 L31 35 Z" opacity="0.55"/>
+<rect x="36.8" y="5" width="2.5" height="18" fill="#fff"/><path fill="#fff" d="M39.3 5 L54 9.5 L39.3 14 Z"/>
+</symbol>
+<symbol id="i-lanes" viewBox="0 0 64 64">
+<path d="M18 58 V46 C18 34 46 34 46 20 V16" fill="none" stroke="#fff" stroke-width="7"/>
+<path fill="#fff" d="M46 4 L57 20 H35 Z"/>
+<path d="M18 6 V24 M46 40 V58" stroke="#fff" stroke-width="4" stroke-dasharray="7 5" opacity="0.55"/>
+</symbol>
+<symbol id="i-three" viewBox="0 0 64 64">
+<use href="#p-helmet" transform="translate(15 0) scale(0.52)"/>
+<use href="#p-helmet" transform="translate(-2 27) scale(0.52)"/>
+<use href="#p-helmet" transform="translate(32 27) scale(0.52)"/>
+</symbol>
 <symbol id="i-pole" viewBox="0 0 64 64">
 <rect x="27" y="3" width="10" height="5" fill="#fff"/><rect x="30" y="7" width="4" height="6" fill="#fff"/>
 <rect x="48" y="12" width="6" height="4" fill="#fff" transform="rotate(45 51 14)"/>
@@ -154,8 +169,8 @@ const INFO = {
   "on-their-radar": { icon: "radar", name: () => t("On Their Radar"), rule: () => t("Reach \"On their radar\" with any make or team.") },
   "factory-driver": { icon: "factory", name: () => t("Factory Driver"), rule: () => t("Reach the top loyalty stage with a make or team.") },
   "one-make": { icon: "onemake", name: () => t("One-Make Man"), rule: () => t("Race 3 seasons with the same make.") },
-  "long-way-round": { icon: "longway", name: () => t("Long Way Round"), rule: () => t("Reach Hypercar on the prototype road.") },
-  "am-to-pro": { icon: "amtopro", name: () => t("Am to Pro"), rule: () => t("Earn a factory Pro seat in GTE Classic.") },
+  "long-way-round": { icon: "longway", name: () => t("Long Way Round"), rule: (fs) => fs ? t("Climb the prototype road to the top tier.") : t("Reach Hypercar on the prototype road.") },
+  "am-to-pro": { icon: "amtopro", name: () => t("Am to Pro"), rule: (fs) => fs ? t("Race a season in a factory GT seat.") : t("Earn a factory Pro seat in GTE Classic.") },
   "called-up": { icon: "calledup", name: () => t("Called Up"), rule: () => t("Impress a team at its test day.") },
   "burned-bridge": { icon: "bridge", name: () => t("Burned Bridge"), rule: () => t("Burn a bridge with a make or team.") },
   "iron-man": { icon: "ironman", name: () => t("Iron Man"), rule: () => t("Finish every race of a season: no DNFs, no skipped rounds.") },
@@ -165,6 +180,9 @@ const INFO = {
   "sonny-hayes": { icon: "sonny", name: () => t("The Sonny Hayes Experience"), rule: () => t("Win at Daytona in a Porsche 911 GT3 R.") },
   "hard-door": { icon: "harddoor", name: () => t("The Hard Door"), rule: () => t("Reach Hypercar on reputation alone.") },
   "nemesis": { icon: "nemesis", name: () => t("Nemesis"), rule: () => t("Beat a rival in the championship.") },
+  "top-of-the-road": { icon: "summit", name: () => t("Top of the Road"), rule: () => t("Race a season in the top tier, on any road.") },
+  "changing-lanes": { icon: "lanes", name: () => t("Changing Lanes"), rule: () => t("Race in a second discipline.") },
+  "triple-threat": { icon: "three", name: () => t("Triple Threat"), rule: () => t("Finish a counted race in LMU, rFactor 2 and RaceRoom.") },
   "pole": { icon: "pole", name: () => t("The Oliver Gavin Special"), rule: () => t("Take pole position.") },
   "win-from-pole": { icon: "ickx", name: () => t("Doing It Like Jacky Ickx"), rule: () => t("Win from pole.") },
   "double-points": { icon: "double", name: () => t("Double Points, Double Trouble"), rule: () => t("Win a full 24-hour race.") },
@@ -224,6 +242,7 @@ function earnedLine(earned, carName) {
 export function achievementList(career, achievements, carName) {
   const earned = new Map(career.achievements.map((a) => [a.id, a]));
   const progress = new Map(achievements.progress.map((p) => [p.id, p]));
+  const factorySeat = career.kind === "FactorySeat";
   const row = (def) => {
     const info = INFO[def.id];
     const got = earned.get(def.id);
@@ -239,7 +258,7 @@ export function achievementList(career, achievements, carName) {
         h("div", { class: "ach-name" }, info.name(),
           def.newGamePlus ? h("span", { class: "ach-tag ng" }, t("NG+")) : null,
           def.secret ? h("span", { class: "ach-tag sec" }, t("Secret")) : null),
-        h("div", { class: "ach-rule" }, info.rule()),
+        h("div", { class: "ach-rule" }, info.rule(factorySeat)),
         got ? h("div", { class: "ach-meta" }, earnedLine(got, carName))
           : def.newGamePlus && !career.newGamePlus ? h("div", { class: "ach-meta" }, t("Comes with New Game+"))
           : def.newGamePlus && career.newGamePlus.endedAt ? h("div", { class: "ach-meta" }, t("New Game+ ended for this career."))
@@ -252,7 +271,7 @@ export function achievementList(career, achievements, carName) {
   const ng = achievements.all.filter((a) => a.newGamePlus);
   return h("div", { class: "ach-list" },
     normal.map(row),
-    h("div", { class: "section-title", style: { marginTop: "18px" } }, t("New Game+")),
+    ng.length ? h("div", { class: "section-title", style: { marginTop: "18px" } }, t("New Game+")) : null,
     ng.map(row));
 }
 
@@ -269,8 +288,8 @@ let showing = false;
  * Pops up achievements as they're earned, one at a time in the bottom corner: a slide-in card for
  * normal ones, a "secret unlocked" reveal for secret ones. Clicking one calls onOpen.
  */
-export function popUnlocks(list, all, { onOpen } = {}) {
-  queue.push(...list.map((earned) => ({ earned, def: all.find((d) => d.id === earned.id) })).filter((x) => x.def));
+export function popUnlocks(list, all, { onOpen, factorySeat = false } = {}) {
+  queue.push(...list.map((earned) => ({ earned, factorySeat, def: all.find((d) => d.id === earned.id) })).filter((x) => x.def));
   if (!showing) next(onOpen);
 }
 
@@ -278,7 +297,7 @@ function next(onOpen) {
   const item = queue.shift();
   if (!item) { showing = false; return; }
   showing = true;
-  const { earned, def } = item;
+  const { earned, def, factorySeat } = item;
   const info = INFO[def.id];
   const tier = tierOf(def);
   const kicker = { normal: t("Achievement unlocked"), secret: t("Secret unlocked"), ngplus: t("NG+ achievement") }[tier];
@@ -287,7 +306,7 @@ function next(onOpen) {
     h("div", { class: "ach-info" },
       h("div", { class: "ach-kicker" }, kicker),
       h("div", { class: "ach-name" }, info.name()),
-      h("div", { class: "ach-rule" }, earned.eventName || info.rule())));
+      h("div", { class: "ach-rule" }, earned.eventName || info.rule(factorySeat))));
   document.body.append(card);
   sound.confirm();
   setTimeout(() => card.classList.add("leaving"), 4600);
