@@ -6,8 +6,8 @@ Start it, then run a session in RaceRoom on the layout: a single race against th
 nobody has to drive. It watches every car through the game's shared memory and keeps the first
 clean lap any of them completes (line to line, never in the pit lane), then writes
 tools/laps/<track id>-<layout id>.json. It keeps running, so one sitting can cover every layout:
-quit the session, start the next layout, and it picks that one up. Layouts already saved are skipped. Add "<track id>/<layout id>": "lap" to
-trackmaps.sources.json and `trackmaps.py build` draws the outline from it.
+quit the session, start the next layout, and it picks that one up. Layouts already saved
+are skipped, and it lists the ones still to do. `trackmaps.py laps` then draws the outlines.
 
 The points are where the cars drove, read while the game runs; nothing comes from its files.
 Windows only, like RaceRoom. Field offsets are from r3e.h in sector3studios/r3e-api, version 3.x.
@@ -20,6 +20,8 @@ import time
 from pathlib import Path
 
 LAPS = Path(__file__).with_name("laps")
+SOURCES = Path(__file__).with_name("trackmaps.sources.json")
+CATALOG = Path(__file__).resolve().parent.parent / "src/LmuCareer.Core/Content/catalog.r3e.json"
 MEMORY = "$R3E"
 SIZE = 44024
 MAJOR = 3
@@ -126,18 +128,38 @@ def record() -> None:
                 car.points.setdefault(int(distance // STEP_M), (round(x, 2), round(z, 2)))
 
 
+def remaining() -> list[str]:
+    """The layouts with no outline and no saved lap, the ones on a calendar first."""
+    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    mapped = json.loads(SOURCES.read_text(encoding="utf-8"))["layouts"]
+    raced = {(e["folder"], e.get("layout")) for e in catalog["events"]}
+    left = [((track["folder"], layout) not in raced, f"{track['name']}: {name}")
+            for track in catalog["tracks"] for layout, name in track["layouts"].items()
+            if f"{track['folder']}/{layout}" not in mapped and not (LAPS / f"{track['folder']}-{layout}.json").exists()]
+    return [name + ("" if library else "  (on a calendar)") for library, name in sorted(left, key=lambda x: x[0])]
+
+
+def show_remaining() -> None:
+    left = remaining()
+    print(f"\n{len(left)} layouts to go:" if left else "\nEvery layout is done. Ctrl+C to finish.")
+    for name in left:
+        print("  " + name)
+
+
 def save(layout: tuple[int, int], length: float, points: dict[int, tuple[float, float]]) -> None:
     LAPS.mkdir(exist_ok=True)
     out = LAPS / f"{layout[0]}-{layout[1]}.json"
     line = [points[k] for k in sorted(points)]
     out.write_text(json.dumps({"track": layout[0], "layout": layout[1], "lengthM": round(length, 1),
                                "stepM": STEP_M, "points": line}), encoding="utf-8")
-    print(f"Saved {len(line)} points to {out}. Start the next layout, or Ctrl+C when finished.")
+    print(f"Saved {len(line)} points to {out}.")
+    show_remaining()
 
 
 if __name__ == "__main__":
+    show_remaining()
     try:
         record()
     except KeyboardInterrupt:
-        print("\nStopped. Saved laps are in tools/laps; add each as \"<track>/<layout>\": \"lap\" "
-              "to trackmaps.sources.json and run trackmaps.py build.")
+        print("\nStopped. Saved laps are in tools/laps; "
+              "run trackmaps.py laps to draw them.")

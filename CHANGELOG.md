@@ -7,6 +7,7 @@
 - **Achievements for all three sims.** One-Make Man, Long Way Round, Am to Pro and The Sonny Hayes Experience can now be earned in any sim that has the cars for them, and there are three new ones for Factory Seat careers.
 - **An offer on another road says what it costs.** Teams in another discipline see less of your reputation: the offer's card now shows how much before you sign.
 - **Offers are harder to miss.** After a test day, the improved offer is right there in the message, and the Next race page gives a last call when an offer runs out with this race.
+- **Closing Factory Seat and opening it again right away no longer crashes it** with "The requested resource is in use".
 - **The intro waits for its sound,** so the fly-by plays on a first launch too.
 - **Factory Seat is free and always will be.** If you're enjoying it, you can buy me a coffee: the Ko-fi link from Settings › About is now at the bottom of the season's end screen too.
 

@@ -6,7 +6,7 @@
         Width="1440" Height="900" MinWidth="800" MinHeight="520"
         WindowStartupLocation="CenterScreen"
         Background="#0B0F1A">
-    <Grid>
+    <Grid x:Name="Root">
         <wv2:WebView2 x:Name="Web" DefaultBackgroundColor="#0B0F1A" />
         <TextBlock x:Name="StartupMessage"
                    HorizontalAlignment="Center" VerticalAlignment="Center"

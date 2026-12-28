@@ -189,15 +189,19 @@ def to_svg(points: list[tuple[float, float]], size: float = 1000, planar: bool =
     return {"viewBox": f"0 0 {width:.0f} {height:.0f}", "d": d + (" Z" if closed else "")}
 
 
+def draw_lap(key: str) -> dict:
+    lap = json.loads((LAPS / f"{key.replace('/', '-')}.json").read_text(encoding="utf-8"))
+    print(f"drawing {key} from its recorded lap")
+    # A recorded lap ends just short of the line; closing it is the last few metres.
+    return {**to_svg(lap["points"] + lap["points"][:1], planar=True), "lap": True}
+
+
 def build() -> None:
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))
     maps, traced = {}, {}
     for key, source in sources["layouts"].items():
         if source == "lap":
-            lap = json.loads((LAPS / f"{key.replace('/', '-')}.json").read_text(encoding="utf-8"))
-            print(f"drawing {key} from its recorded lap")
-            # A recorded lap ends just short of the line; closing it is the last few metres.
-            maps[key] = {**to_svg(lap["points"] + lap["points"][:1], planar=True), "lap": True}
+            maps[key] = draw_lap(key)
             continue
         id_ = json.dumps(source)
         if id_ not in traced:
@@ -209,5 +213,22 @@ def build() -> None:
     print(f"wrote {len(maps)} layouts to {OUT}")
 
 
+def laps() -> None:
+    """Draws the recorded laps into the built file, leaving the outlines from OpenStreetMap as they are."""
+    sources = json.loads(SOURCES.read_text(encoding="utf-8"))
+    built = json.loads(OUT.read_text(encoding="utf-8"))
+    text = SOURCES.read_text(encoding="utf-8")
+    for path in sorted(LAPS.glob("*.json")):
+        key = path.stem.replace("-", "/")
+        if sources["layouts"].get(key, "lap") != "lap":
+            continue
+        if key not in sources["layouts"]:
+            text = text.replace('"layouts": {\n', f'"layouts": {{\n    "{key}": "lap",\n', 1)
+        built["layouts"][key] = draw_lap(key)
+    SOURCES.write_text(text, encoding="utf-8")
+    OUT.write_text(json.dumps(built, indent=1), encoding="utf-8")
+    print(f"{len(built['layouts'])} layouts in {OUT}")
+
+
 if __name__ == "__main__":
-    {"discover": discover, "build": build}[sys.argv[1] if len(sys.argv) > 1 else "build"]()
+    {"discover": discover, "build": build, "laps": laps}[sys.argv[1] if len(sys.argv) > 1 else "build"]()

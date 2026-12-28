@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Interop;
 using LmuCareer.Host;
 using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
 using Microsoft.Win32;
 
 namespace LmuCareer.App;
@@ -47,8 +48,24 @@ public partial class MainWindow : Window, IAppWindow
         var dataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LmuCareer", "WebView2");
         // The opening fly-by plays before the player has clicked anything.
         var options = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required");
-        var environment = await CoreWebView2Environment.CreateAsync(null, dataFolder, options);
-        await Web.EnsureCoreWebView2Async(environment);
+        // Reopened right after closing, the last window's browser can still be shutting down with the
+        // data folder in hand, and the new one fails to start. It lets go within a few seconds.
+        var giveUp = DateTime.UtcNow.AddSeconds(15);
+        while (true)
+        {
+            try
+            {
+                var environment = await CoreWebView2Environment.CreateAsync(null, dataFolder, options);
+                await Web.EnsureCoreWebView2Async(environment);
+                break;
+            }
+            catch (COMException ex) when (DateTime.UtcNow < giveUp)
+            {
+                App.Write(ex, fatal: false);
+                await Task.Delay(500);
+                ReplaceWebView();
+            }
+        }
 
         var core = Web.CoreWebView2;
         core.Settings.IsStatusBarEnabled = false;
@@ -79,6 +96,16 @@ public partial class MainWindow : Window, IAppWindow
         };
 
         core.Navigate(StartPage);
+    }
+
+    /// <summary>A WebView2 that failed to start can't be started again: a new one takes its place.</summary>
+    private void ReplaceWebView()
+    {
+        var failed = Web;
+        Web = new WebView2 { DefaultBackgroundColor = failed.DefaultBackgroundColor };
+        Root.Children.Remove(failed);
+        Root.Children.Insert(0, Web);
+        try { failed.Dispose(); } catch (Exception ex) when (ex is COMException or InvalidOperationException) { }
     }
 
     private void ServeEmbeddedFile(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
