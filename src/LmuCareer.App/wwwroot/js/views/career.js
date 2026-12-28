@@ -1531,7 +1531,16 @@ export async function careerView(view, id, tab) {
           lastResortNotice(),
           data.career.offers.length
             ? h("div", { class: "stack" }, data.career.offers.map(offerCard))
-            : h("div", { class: "empty" }, t("No offers.")))));
+            : h("div", { class: "empty" }, t("No offers.")))),
+      supportLine());
+  }
+
+  /** One quiet line under the season's end, and nowhere else in a career. */
+  function supportLine() {
+    return h("div", { class: "row faint", style: { justifyContent: "center", gap: "10px", marginTop: "24px", fontSize: "12px" } },
+      h("span", {}, t("Factory Seat is free and always will be.")),
+      h("button", { class: "btn ghost small", title: t("Opens Ko-fi in your browser"), onclick: () => window.open("https://ko-fi.com/factoryseatlmuapp") },
+        t("Buy me a coffee ☕")));
   }
 
   /**
@@ -1596,7 +1605,8 @@ export async function careerView(view, id, tab) {
           h("div", { class: "card clickable offer", onclick: () => go(`#/next/${id}/free`) },
             h("h3", {}, t("Build the next season")),
             h("div", { class: "muted" }, t("Any class, any car, your calendar.")),
-            h("div", { class: "row", style: { marginTop: "10px" } }, h("div", { class: "spacer" }), h("span", { class: "btn small" }, t("Start")))))));
+            h("div", { class: "row", style: { marginTop: "10px" } }, h("div", { class: "spacer" }), h("span", { class: "btn small" }, t("Start")))))),
+      supportLine());
   }
 
   /** The season card: the season as a picture to save or share. */
