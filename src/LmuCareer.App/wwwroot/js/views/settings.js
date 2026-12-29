@@ -148,7 +148,8 @@ export async function openSettings() {
         h("p", {}, t("Factory Seat is a free, unofficial career mode for Le Mans Ultimate. It isn't affiliated with or endorsed by Studio 397 or Motorsport Games. It only reads the results files LMU writes; it never changes the game.")),
         h("p", {}, t("Headings use Barlow Condensed by The Barlow Project Authors, under the SIL Open Font License 1.1.")),
         h("p", {}, t("Seasons in other sims use Montserrat by The Montserrat Project Authors (SIL Open Font License 1.1) and Ubuntu by Canonical Ltd. (Ubuntu Font Licence 1.0).")),
-        h("p", {}, t("Track outlines are traced from OpenStreetMap. Map data © OpenStreetMap contributors, available under the Open Database License."))));
+        h("p", {}, t("Track outlines are traced from OpenStreetMap. Map data © OpenStreetMap contributors, available under the Open Database License.")),
+        h("p", {}, t("A few RaceRoom outlines are drawn from laps recorded in the game instead."))));
   }
 
   function own() {

@@ -192,8 +192,10 @@ def to_svg(points: list[tuple[float, float]], size: float = 1000, planar: bool =
 def draw_lap(key: str) -> dict:
     lap = json.loads((LAPS / f"{key.replace('/', '-')}.json").read_text(encoding="utf-8"))
     print(f"drawing {key} from its recorded lap")
-    # A recorded lap ends just short of the line; closing it is the last few metres.
-    return {**to_svg(lap["points"] + lap["points"][:1], planar=True), "lap": True}
+    # The car crosses the line at a different spot each time, which shows as a notch where the ends
+    # meet. Start lines are on straights, so leave out the last few metres each side and join across.
+    points = lap["points"][5:-5]
+    return {**to_svg(points + points[:1], planar=True), "lap": True}
 
 
 def build() -> None:
