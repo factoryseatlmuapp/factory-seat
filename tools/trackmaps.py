@@ -2,6 +2,7 @@
 
     python tools/trackmaps.py discover   # list OSM circuit relations near each track
     python tools/trackmaps.py build      # trace the relations in trackmaps.sources.json
+    python tools/trackmaps.py add        # trace only the layouts that have no outline yet
 
 `build` writes src/LmuCareer.App/wwwroot/data/trackmaps.json: one SVG path per track layout,
 traced from the OSM circuit relation (type=circuit) that maps it. Map data (c) OpenStreetMap
@@ -77,14 +78,21 @@ def discover() -> None:
 
 
 def trace(source) -> list[tuple[float, float]]:
-    """The circuit as one polyline of (lon, lat): a relation's ways in member order, or a list of ways."""
-    if isinstance(source, list):
-        nodes, ways = {}, {}
-        for way_id in source:
-            osm = fetch(f"{API}/way/{way_id}/full")
+    """
+    The circuit as one polyline of (lon, lat): a relation's ways in member order, a list of ways, or
+    {"ways": [...], "metres": n} for the lap around those ways whose length comes closest to n.
+    """
+    if isinstance(source, (list, dict)):
+        members = [str(w) for w in (source["ways"] if isinstance(source, dict) else source)]
+        osm = fetch(f"{API}/ways?ways={','.join(members)}")
+        ways = {w.get("id"): [nd.get("ref") for nd in w.findall("nd")] for w in osm.findall("way")}
+        refs = sorted({n for way in ways.values() for n in way})
+        nodes = {}
+        for i in range(0, len(refs), 400):  # the ids go in the address, which has a length limit
+            osm = fetch(f"{API}/nodes?nodes={','.join(refs[i:i + 400])}")
             nodes.update({n.get("id"): (float(n.get("lon")), float(n.get("lat"))) for n in osm.findall("node")})
-            ways.update({w.get("id"): [nd.get("ref") for nd in w.findall("nd")] for w in osm.findall("way")})
-        members = [str(w) for w in source]
+        if isinstance(source, dict):
+            return [nodes[n] for n in lap_of(ways, nodes, source["metres"])]
     else:
         osm = fetch(f"{API}/relation/{source}/full")
         nodes = {n.get("id"): (float(n.get("lon")), float(n.get("lat"))) for n in osm.findall("node")}
@@ -147,6 +155,57 @@ def walk(members: list[str], ways: dict, nodes: dict) -> list[str]:
         ref, path = min(options, key=turn)
         used.add(ref)
         line += path[1:]
+
+
+def lap_of(ways: dict, nodes: dict, metres: float) -> list[str]:
+    """
+    Every lap that can be driven round these ways without a hairpin at a junction; returns the one
+    nearest in length. For short layouts cut out of a longer circuit, where a way is only partly used.
+    """
+    def step(a: str, b: str) -> tuple[float, float]:
+        (x1, y1), (x2, y2) = nodes[a], nodes[b]
+        return (x2 - x1) * math.cos(math.radians(y1)) * 111320, (y2 - y1) * 110574
+
+    def turn(a: str, b: str, c: str) -> float:
+        (x1, y1), (x2, y2) = step(a, b), step(b, c)
+        return abs((math.atan2(y2, x2) - math.atan2(y1, x1) + math.pi) % (2 * math.pi) - math.pi)
+
+    visits: dict[str, int] = {}
+    for way in ways.values():
+        for n in set(way) | {way[0]}:
+            visits[n] = visits.get(n, 0) + 1
+    ends = {n for way in ways.values() for n in (way[0], way[-1])}
+    pieces: dict[str, list[tuple[int, list[str], float]]] = {}
+    count = 0
+    for way in ways.values():
+        start = 0
+        for i in range(1, len(way)):
+            if way[i] in ends or visits[way[i]] > 1:
+                piece = way[start:i + 1]
+                length = sum(math.hypot(*step(a, b)) for a, b in zip(piece, piece[1:]))
+                pieces.setdefault(piece[0], []).append((count, piece, length))
+                pieces.setdefault(piece[-1], []).append((count, piece[::-1], length))
+                count, start = count + 1, i
+
+    best: tuple[float, list[str]] = (math.inf, [])
+
+    def drive(line: list[str], used: set[int], length: float) -> None:
+        nonlocal best
+        for id_, piece, more in pieces.get(line[-1], []):
+            if id_ in used or (len(line) > 1 and turn(line[-2], line[-1], piece[1]) > 2):
+                continue
+            lap = line + piece[1:]
+            if piece[-1] == line[0]:
+                if turn(lap[-2], lap[0], lap[1]) <= 2 and abs(length + more - metres) < best[0]:
+                    best = (abs(length + more - metres), lap)
+            elif piece[-1] not in line:
+                drive(lap, used | {id_}, length + more)
+
+    for start in list(pieces):
+        drive([start], set(), 0)
+    if not best[1]:
+        raise ValueError("these ways don't make a lap")
+    return best[1]
 
 
 def simplify(points: list[tuple[float, float]], tolerance: float) -> list[tuple[float, float]]:
@@ -215,6 +274,18 @@ def build() -> None:
     print(f"wrote {len(maps)} layouts to {OUT}")
 
 
+def add() -> None:
+    """Traces the layouts in the sources that the built file doesn't have, leaving the others as they are."""
+    sources = json.loads(SOURCES.read_text(encoding="utf-8"))
+    built = json.loads(OUT.read_text(encoding="utf-8"))
+    for key, source in sources["layouts"].items():
+        if key not in built["layouts"]:
+            print(f"tracing {key}")
+            built["layouts"][key] = draw_lap(key) if source == "lap" else to_svg(trace(source))
+    OUT.write_text(json.dumps(built, indent=1), encoding="utf-8")
+    print(f"{len(built['layouts'])} layouts in {OUT}")
+
+
 def laps() -> None:
     """Draws the recorded laps into the built file, leaving the outlines from OpenStreetMap as they are."""
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))
@@ -233,4 +304,4 @@ def laps() -> None:
 
 
 if __name__ == "__main__":
-    {"discover": discover, "build": build, "laps": laps}[sys.argv[1] if len(sys.argv) > 1 else "build"]()
+    {"discover": discover, "build": build, "add": add, "laps": laps}[sys.argv[1] if len(sys.argv) > 1 else "build"]()
