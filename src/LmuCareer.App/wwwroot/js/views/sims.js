@@ -7,7 +7,7 @@ import { t, tn } from "../i18n.js";
 // Which sims the app found on this PC and where, with a way to point it at each one by hand.
 // Shown in Settings and on a Factory Seat career's Content tab.
 
-const SIMS = [
+export const SIMS = [
   {
     id: "lmu", name: "Le Mans Ultimate", browse: "browseLmu", set: "setLmuRoot",
     found: () => (state.lmu?.valid ? state.lmu.root : null),

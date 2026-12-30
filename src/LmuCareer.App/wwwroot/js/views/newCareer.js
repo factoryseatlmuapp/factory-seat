@@ -198,13 +198,13 @@ export async function newCareerView(view) {
             class: "card quiet clickable" + (draft.weather === value ? " selected" : ""),
             onclick: () => { draft.weather = value; redraw(); },
           }, h("h3", {}, t(title)), h("div", { class: "faint", style: { marginTop: "6px" } }, t(text))))),
-          h("small", { class: "faint" }, t("You can change it later on the Career tab."))),
+          h("small", { class: "faint" }, t("You can change it later on the Career tab.")), factorySeat() ? h("small", { class: "faint" }, t("For LMU rounds only: RaceRoom and rFactor 2 run their own weather.")) : null),
         draft.mode !== "career" ? null : h("div", { class: "field" }, h("label", {}, t("Teams and cars")),
           h("div", { class: "grid-2" }, LINEUPS.map(([value, title, text]) => h("div", {
             class: "card quiet clickable" + (draft.lineups === value ? " selected" : ""),
             onclick: () => { draft.lineups = value; redraw(); },
           }, h("h3", {}, t(title)), h("div", { class: "faint", style: { marginTop: "6px" } }, t(text))))),
-          h("small", { class: "faint" }, t("You can change it later on the Career tab."))),
+          h("small", { class: "faint" }, t("You can change it later on the Career tab.")), factorySeat() ? h("small", { class: "faint" }, t("For LMU teams only.")) : null),
         draft.mode === "championship" || factorySeat() || !hall.entries.length ? null : newGamePlusField(),
         // Nationality only picks local sponsors, which a championship-only career doesn't have.
         draft.mode === "championship" ? null : h("div", { class: "field" }, h("label", {}, t("Nationality")),

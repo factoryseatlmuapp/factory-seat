@@ -2,7 +2,7 @@
 
 **A career mode for Le Mans Ultimate, RaceRoom and rFactor 2.** Free and unofficial.
 
-Race your way to a Hypercar seat, one season at a time: up the GT road from LMGT3, or the prototype road through LMP3 and LMP2. Or start a Factory Seat career: one driver and one record, climbing a four-tier ladder across the sims you have. Le Mans Ultimate alone is enough for both. You race in the sim as usual. Factory Seat gives you each race weekend's briefing, picks up your results when you finish, and runs the championship, your reputation, loyalty, sponsors and the team offers between seasons.
+Race your way to a Hypercar seat, one season at a time: up the GT road from LMGT3, or the prototype road through LMP3 and LMP2. Or start a Factory Seat career: one driver and one record, climbing a four-tier ladder across the sims you have. You need Le Mans Ultimate for either one; RaceRoom and rFactor 2 are optional. You race in the sim as usual. Factory Seat gives you each race weekend's briefing, picks up your results when you finish, and runs the championship, your reputation, loyalty, sponsors and the team offers between seasons.
 
 > Factory Seat is a fan project. It is not affiliated with, endorsed by or connected to Studio 397, Motorsport Games, KW Studios, the ACO, the FIA WEC or IMSA.
 
@@ -48,7 +48,7 @@ Prefer to watch? The [setup video](https://youtu.be/5sPuL5LckAg) walks through a
    - **Windows SmartScreen** may warn about an unrecognised app when you run it. Choose **More info → Run anyway**.
 3. On first start, point the app at your Le Mans Ultimate folder. It finds it through Steam if it can.
 
-It needs Windows 10 or 11 (64-bit) and the Microsoft Edge WebView2 Runtime, which Windows 11 and most Windows 10 PCs already have.
+It needs Le Mans Ultimate, Windows 10 or 11 (64-bit) and the Microsoft Edge WebView2 Runtime, which Windows 11 and most Windows 10 PCs already have.
 
 Every release lists the installer's SHA-256 checksum and a link to its VirusTotal scan, so you can check the download before running it. The full source is in this repo too.
 

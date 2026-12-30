@@ -2,7 +2,7 @@
 
 ## 2.0
 
-- **Factory Seat careers: one driver, three sims.** A new kind of career climbs a four-tier ladder across Le Mans Ultimate, RaceRoom and rFactor 2, with one record, one reputation and one trophy room. Factory Seat finds the sims you have and only offers seats in those; with only LMU, you start in the ELMS. Briefings use each game's own menu names, and a season wears its sim's colors.
+- **Factory Seat careers: one driver, three sims.** A new kind of career climbs a four-tier ladder across Le Mans Ultimate, RaceRoom and rFactor 2, with one record, one reputation and one trophy room. Factory Seat finds the sims you have and only offers seats in those; with only LMU, you start in the ELMS. Le Mans Ultimate is still required; RaceRoom and rFactor 2 are optional. Briefings use each game's own menu names, and a season wears its sim's colors.
 - **Your LMU careers carry over unchanged.** They stay LMU careers and open where you left them.
 - **It asks before you switch sims.** The season builder, the first race in another sim and signing early for one all say so in a big box, and ask you to confirm.
 - **Test days look like test days.** The page says it isn't a race and which race comes next, with tick boxes and the practice weather. Test days no longer take a race number, so round 4 is the fourth race.
