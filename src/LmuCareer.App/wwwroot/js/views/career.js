@@ -480,7 +480,7 @@ export async function careerView(view, id, tab) {
       h("div", { class: "rows", style: { marginBottom: "16px" } },
         setting(t("Practice"), t("Optional"), { hint: t("Run as much or as little as you like. After you start the weekend, your engineer reads it for pace."), untickable: true }),
         setting(t("Qualifying"), t("Optional"), { hint: t("Turn it off and you start from the Grid Position set on the Race page, which is Random unless you change it."), untickable: true }),
-        setting(t("Fuel Usage and Tire Wear"), t("Normal"), { big: true, hint: t("Leave both on Normal: real fuel use, real wear."), tick: tick("rates") }),
+        setting(t("Fuel Usage and Tire Wear"), "Normal", { big: true, hint: t("Leave both on Normal: real fuel use, real wear."), tick: tick("rates") }),
         setting(t("Opponent Filter"), t("Same class as you"), { big: true, hint: t("rFactor 2 usually sets this when you pick your car. Check that the Opponents list shows the cars you should be racing."), tick: tick("opponents") }),
         setting(t("AI Drivers"), t("Your choice"), { hint: t("As many as you like. AI Strength is on the same page."), untickable: true })),
       h("div", { class: "lmu-path" }, t("Edit Settings › Race")),
@@ -998,7 +998,7 @@ export async function careerView(view, id, tab) {
           : round.sim === "RaceRoom"
           ? t("Start the weekend here first, then set it up in RaceRoom. Only races after this point count, so a test drive or an online race never does.")
           : t("Start the weekend here first, then set it up in LMU. Only races after this point count, so a test drive or an online race never does.")),
-        h("div", { class: "row" },
+        h("div", { class: "row", style: { flexWrap: "wrap" } },
           h("button", { class: "btn", "data-sound": "confirm", onclick: arm }, round.test ? t("Start the test day") : t("Start race weekend")),
           h("div", { class: "spacer" }),
           h("button", { class: "btn ghost small", onclick: skip }, round.test ? t("Skip the test") : t("Skip round"))));
