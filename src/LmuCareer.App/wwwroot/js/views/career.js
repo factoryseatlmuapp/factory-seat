@@ -392,7 +392,7 @@ export async function careerView(view, id, tab) {
     // Another sim's sprint: no pit plan, no LMU-only settings.
     const otherSim = round.sim === "Rf2" || round.sim === "RaceRoom";
     const opponents = round.sim === "RaceRoom" ? raceRoomOpponents(round, track, car) : null;
-    const items = otherSim ? ["circuit", ...(round.layoutFile ? ["layout"] : []), "car", ...(opponents ? ["opponents"] : []), "length", "rates"]
+    const items = otherSim ? ["circuit", ...(round.layoutFile ? ["layout"] : []), "car", ...(rf2 || opponents ? ["opponents"] : []), "length", "rates"]
       : ["circuit", "layout", "car", "length", "fuel", "tyres", "start", "timeScale",
         ...(weather ? ["weather"] : []),
         ...(floor ? ["aiStrength", "aggression", ...(weather ? [] : ["weather"]), "damage", "failures", "rules"] : [])];
@@ -470,20 +470,24 @@ export async function careerView(view, id, tab) {
     return h("div", {},
       h("div", { class: "row", style: { alignItems: "baseline", marginBottom: "14px" } },
         h("div", { class: "section-title", style: { margin: 0 } }, t("Set up in rFactor 2")), h("div", { class: "spacer" }), counter),
-      h("div", { class: "lmu-path" }, t("Track")),
+      h("div", { class: "lmu-path" }, t("Select Track")),
       h("div", { class: "rows", style: { marginBottom: "16px" } },
         setting(t("Track"), track?.name ?? round.trackCourse, { big: true, tick: tick("circuit") }),
         round.layoutFile ? setting(t("Layout"), layoutName(round), { big: true, tick: tick("layout") }) : null),
-      h("div", { class: "lmu-path" }, t("Vehicle")),
+      h("div", { class: "lmu-path" }, t("Select Car")),
       h("div", { class: "rows", style: { marginBottom: "16px" } }, carRow(car, tick("car"), round)),
-      h("div", { class: "lmu-path" }, t("Race settings")),
-      h("div", { class: "rows" },
+      h("div", { class: "lmu-path" }, t("Edit Settings › Settings")),
+      h("div", { class: "rows", style: { marginBottom: "16px" } },
         setting(t("Practice"), t("Optional"), { hint: t("Run as much or as little as you like. After you start the weekend, your engineer reads it for pace."), untickable: true }),
-        setting(t("Qualifying"), t("Optional"), { hint: t("Skip it and you start from the back of the grid."), untickable: true }),
+        setting(t("Qualifying"), t("Optional"), { hint: t("Turn it off and you start from the Grid Position set on the Race page, which is Random unless you change it."), untickable: true }),
+        setting(t("Fuel Usage and Tire Wear"), t("Normal"), { big: true, hint: t("Leave both on Normal: real fuel use, real wear."), tick: tick("rates") }),
+        setting(t("Opponent Filter"), t("Same class as you"), { big: true, hint: t("rFactor 2 usually sets this when you pick your car. Check that the Opponents list shows the cars you should be racing."), tick: tick("opponents") }),
+        setting(t("AI Drivers"), t("Your choice"), { hint: t("As many as you like. AI Strength is on the same page."), untickable: true })),
+      h("div", { class: "lmu-path" }, t("Edit Settings › Race")),
+      h("div", { class: "rows" },
         round.raceLaps
-          ? setting(t("Race length"), tn(round.raceLaps, "{n} lap", "{n} laps"), { big: true, hint: t("Set the race to laps, not time."), tick: tick("length") })
-          : setting(t("Race length"), formatMinutes(round.raceMinutes), { big: true, hint: t("Set it to time, or to the laps that come closest to it: your race time is what counts."), tick: tick("length") }),
-        setting(t("Fuel use and tire wear"), t("Normal"), { big: true, hint: t("Leave both at 1x: real fuel use, real wear."), tick: tick("rates") })));
+          ? setting(t("Race Laps"), tn(round.raceLaps, "{n} lap", "{n} laps"), { big: true, hint: t("Set Finish Criteria to Laps first."), tick: tick("length") })
+          : setting(t("Race Time"), formatMinutes(round.raceMinutes), { big: true, hint: t("Set Finish Criteria to Time first, or to the laps that come closest: your race time is what counts."), tick: tick("length") })));
   }
 
   /**
@@ -508,15 +512,20 @@ export async function careerView(view, id, tab) {
         setting(t("Layout"), layoutName(round), { big: true, tick: tick("layout") })),
       h("div", { class: "lmu-path" }, t("Car")),
       h("div", { class: "rows", style: { marginBottom: "16px" } }, carRow(car, tick("car"), round)),
-      h("div", { class: "lmu-path" }, t("Race settings")),
+      h("div", { class: "lmu-path" }, t("Race Format › Sessions")),
+      h("div", { class: "rows", style: { marginBottom: "16px" } },
+        setting(t("Practice"), t("Optional"), { hint: t("Run as much or as little as you like. After you start the weekend, your engineer reads it for pace."), untickable: true }),
+        setting(t("Qualifying"), t("Optional"), { hint: t("Skip it and you start from the Grid Position set on the same page, with no places gained to show."), untickable: true }),
+        setting(t("Race 1"), formatMinutes(round.raceMinutes), { big: true, hint: t("Set Race Length Type to Minutes, or to the laps that come closest: your race time is what counts. Leave Race 2 off."), tick: tick("length") })),
+      h("div", { class: "lmu-path" }, t("Race Format › Car")),
+      h("div", { class: "rows", style: { marginBottom: "16px" } },
+        setting(t("Tyre Wear and Fuel Use"), t("Off"), { big: true, hint: t("RaceRoom's usual setting. Leave both off."), tick: tick("rates") })),
+      h("div", { class: "lmu-path" }, t("AI Opponents › Your Car Class")),
       h("div", { class: "rows" },
         opponents
           ? setting(t("Opponents"), t("Up to {n}", { n: opponents }), { big: true, hint: t("Same class as you. More than this and RaceRoom repeats drivers, and their results can't be told apart."), tick: tick("opponents") })
           : setting(t("Opponents"), t("Same class as you"), { hint: t("As many as you like."), untickable: true }),
-        setting(t("Practice"), t("Optional"), { hint: t("Run as much or as little as you like. After you start the weekend, your engineer reads it for pace."), untickable: true }),
-        setting(t("Qualifying"), t("Optional"), { hint: t("Skip it and you start from the back of the grid, with no places gained to show."), untickable: true }),
-        setting(t("Race length"), formatMinutes(round.raceMinutes), { big: true, hint: t("Set it to time, or to the laps that come closest to it: your race time is what counts."), tick: tick("length") }),
-        setting(t("Fuel usage and tire wear"), t("Off"), { big: true, hint: t("RaceRoom's usual setting. Leave both off."), tick: tick("rates") })),
+        setting(t("AI Difficulty"), t("Your choice"), { hint: t("Adaptive matches the AI's pace to yours as you race. Fixed keeps it at the level you pick."), untickable: true })),
       h("div", { class: "notice", style: { marginTop: "16px" } },
         h("div", {}, t("RaceRoom only saves a result when the race finishes. Quit early and the round stays to be raced: run it again, or skip it."))));
   }
@@ -758,9 +767,9 @@ export async function careerView(view, id, tab) {
         [
           [isArmed ? "✓" : 1, t("Start the race weekend"), t("Press {button} on the right. Only races that finish after that count.", { button: t("Start race weekend") })],
           sim === "Rf2"
-            ? [2, t("Set it up in rFactor 2 yourself"), t("Factory Seat doesn't change the game. In rFactor 2's single-player race weekend, pick the track, car and settings listed below, and tick each one off.")]
+            ? [2, t("Set it up in rFactor 2 yourself"), t("Factory Seat doesn't change the game. In rFactor 2, go to Race, then Singleplayer, and pick the track, car and settings listed below, and tick each one off.")]
             : sim === "RaceRoom"
-            ? [2, t("Set it up in RaceRoom yourself"), t("Factory Seat doesn't change the game. In RaceRoom's single-player race, pick the track, car and settings listed below, and tick each one off.")]
+            ? [2, t("Set it up in RaceRoom yourself"), t("Factory Seat doesn't change the game. In RaceRoom, go to Drive, then Single Race, and pick the track, car and settings listed below, and tick each one off.")]
             : [2, t("Set it up in LMU yourself"), t("Factory Seat doesn't change the game. In LMU's {mode}, pick the circuit, car and settings listed below, and tick each one off.", { mode: lmu("Race Weekend") })],
           sim !== "Lmu"
             ? [3, t("Race, and leave this app open"), t("When the race ends, the result pops up here.")]
@@ -823,14 +832,14 @@ export async function careerView(view, id, tab) {
     const here = data.preparation?.pace;
     if (!here && !pace?.last) return null;
     const s = (gap) => number(Math.abs(gap), 1);
-    // RaceRoom calls it AI difficulty; LMU and rFactor 2 call it AI Strength.
+    // RaceRoom calls it AI Difficulty; LMU and rFactor 2 call it AI Strength.
     const sim = nextRound()?.sim ?? "Lmu";
     const advice = (sim === "RaceRoom" ? {
-      TooEasy: [t("The AI is too easy"), t("Raise the AI difficulty a few points in RaceRoom before the next race."), ""],
-      BitEasy: [t("The AI is a bit easy"), t("A notch more AI difficulty would make it a fight."), ""],
-      Matched: [t("About right"), t("You and the AI are well matched. Leave the AI difficulty where it is."), "good"],
-      TooHard: [t("The AI is too quick"), t("Lower the AI difficulty a few points, or get some practice laps in."), ""],
-      BitHard: [t("The AI is a bit quick"), t("A notch less AI difficulty, or run a practice to learn the track."), ""],
+      TooEasy: [t("The AI is too easy"), t("Raise AI Difficulty a few points in RaceRoom before the next race. On Adaptive, it catches up to you by itself."), ""],
+      BitEasy: [t("The AI is a bit easy"), t("A notch more AI Difficulty would make it a fight."), ""],
+      Matched: [t("About right"), t("You and the AI are well matched. Leave AI Difficulty where it is."), "good"],
+      TooHard: [t("The AI is too quick"), t("Lower AI Difficulty a few points, or get some practice laps in."), ""],
+      BitHard: [t("The AI is a bit quick"), t("A notch less AI Difficulty, or run a practice to learn the track."), ""],
     } : {
       TooEasy: [t("The AI is too easy"), sim === "Rf2"
         ? t("Raise AI Strength a few points in rFactor 2 before the next race.")
