@@ -869,6 +869,16 @@ export async function careerView(view, id, tab) {
         t("It doesn't count for the championship or your sponsors' deals, but a good result builds your reputation.")));
   }
 
+  /** "LMP3 · Le Mans Ultimate / rFactor 2": each class once, with every sim that has it. */
+  function classesBySim(classes) {
+    const sims = new Map();
+    for (const c of classes) {
+      const name = className(c).replace(/^rF2 /, "");
+      sims.set(name, [...(sims.get(name) ?? []), SIM_NAMES[simOf(c)] ?? SIM_NAMES.Lmu]);
+    }
+    return [...sims].map(([name, where]) => `${name} · ${[...new Set(where)].join(" / ")}`).join(", ");
+  }
+
   /**
    * How the player's pace compares with the AI's here, and what to do about AI Strength: from
    * practice this weekend, else earlier races at this track, else the season's recent rounds.
@@ -1941,7 +1951,7 @@ export async function careerView(view, id, tab) {
     if (!next) return note(road.tier === "Expert" ? t("You're at the top of the ladder.") : t("Nothing above your series is installed in your sims."));
     // LMU's classes span tiers (GT3 is ELMS, WEC and GTD Pro), so there the series say where the step goes.
     const lines = [t("Next: {tier} ({classes}). Meet your team's target and teams there call at the season's end.",
-      { tier: t(LADDER_TIERS[next.tier]), classes: inLmu() ? next.series.join(", ") : next.classes.map((c) => `${className(c)} (${SIM_NAMES[simOf(c)] ?? SIM_NAMES.Lmu})`).join(", ") })];
+      { tier: t(LADDER_TIERS[next.tier]), classes: inLmu() ? next.series.join(", ") : classesBySim(next.classes) })];
     if (road.seriesRaced < road.seriesNeeded && road.seasonsAt < road.seriesNeeded) {
       lines.push(t("Your pace asks for {n} {tier} seasons first, ideally in different series. This is number {m}.",
         { n: road.seriesNeeded, tier: t(LADDER_TIERS[road.tier]), m: road.seasonsAt }));
