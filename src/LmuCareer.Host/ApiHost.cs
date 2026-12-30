@@ -1006,6 +1006,7 @@ public sealed class ApiHost
                 deal = d,
                 text = Sponsorship.Describe(d),
                 progress = Sponsorship.Progress(career.CurrentSeason, d),
+                liveryRounds = Sponsorship.LiveryRounds(career.CurrentSeason, d) is var (custom, counted) ? new { custom, counted } : null,
             }),
             sponsorOffers = (career.CurrentSeason.SponsorOffers ?? []).Select(d => new { deal = d, text = Sponsorship.Describe(d) }),
             canSignSponsors = !career.ChampionshipOnly && Sponsorship.CanSign(career.CurrentSeason),
@@ -1014,7 +1015,6 @@ public sealed class ApiHost
             garage = Garage.For(career, _catalog),
             pace = PaceCheck.Summarize(career.CurrentSeason),
             roundPace = career.CurrentSeason.Rounds.Select(PaceCheck.For).OfType<RoundPace>(),
-            liveryRounds = Sponsorship.LiveryRounds(career.CurrentSeason) is var (custom, counted) ? new { custom, counted } : null,
             standings = career.CurrentSeason.Standings(),
             // Standings of each championship raced beside the season's own (IMSA), by id.
             seriesStandings = career.CurrentSeason.Series.ToDictionary(s => s.Id, s => career.CurrentSeason.Standings(s.Id)),

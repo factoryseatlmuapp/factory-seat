@@ -286,23 +286,23 @@ public static class Sponsorship
     }
 
     /// <summary>
-    /// Championship rounds counted so far, and how many of them the player raced in their custom
+    /// Championship rounds counted since the deal was signed, and how many of them the player raced in their custom
     /// team car: the livery bonus needs the car the livery is painted on for at least half of them.
     /// The paint itself isn't in the results, so which livery is on it stays the player's word.
     /// </summary>
-    public static (int Custom, int Counted) LiveryRounds(Season season)
+    public static (int Custom, int Counted) LiveryRounds(Season season, SponsorDeal deal)
     {
         var players = season.ChampionshipRounds
-            .Where(r => r.State == RoundState.Completed)
+            .Where(r => r.State == RoundState.Completed && r.Number > deal.SignedAfterRound)
             .Select(r => r.Result?.Entries.FirstOrDefault(e => e.Entry.IsPlayer)?.Entry)
             .OfType<EntryResult>()
             .ToList();
         return (players.Count(p => p.IsCustomTeam), players.Count);
     }
 
-    public static bool LiveryRun(Season season)
+    public static bool LiveryRun(Season season, SponsorDeal deal)
     {
-        var (custom, counted) = LiveryRounds(season);
+        var (custom, counted) = LiveryRounds(season, deal);
         return counted > 0 && custom * 2 >= counted;
     }
 

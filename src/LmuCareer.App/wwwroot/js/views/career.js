@@ -1089,8 +1089,8 @@ export async function careerView(view, id, tab) {
         inLmu() ? [h("button", { class: "toggle" + (d.deal.runningLivery ? " on" : ""), "data-sound": "none", onclick: setLivery,
           title: t("Racing your custom team car in their colors? Turn this on. You paint the livery yourself in LMU; it counts if you race that car in at least half the rounds.") }),
         h("span", { class: "faint", style: { fontSize: "12px" } }, t("Running their livery (+1)"),
-          data.liveryRounds?.counted
-            ? " · " + t("custom car {a} of {b} rounds", { a: data.liveryRounds.custom, b: data.liveryRounds.counted }) : "")] : null,
+          d.liveryRounds?.counted
+            ? " · " + t("custom car {a} of {b} rounds", { a: d.liveryRounds.custom, b: d.liveryRounds.counted }) : "")] : null,
         h("div", { class: "spacer" }),
         data.canSignSponsors ? h("button", { class: "btn ghost small", onclick: drop }, t("Drop")) : null));
   }

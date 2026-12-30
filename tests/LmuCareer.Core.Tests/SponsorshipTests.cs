@@ -138,6 +138,18 @@ public class SponsorshipTests
     }
 
     [Fact]
+    public void A_mid_season_deals_livery_counts_from_the_signing()
+    {
+        // The custom car in 2 of 6 rounds, but in both raced since the deal.
+        var career = CareerWith(0, "GT3", Enumerable.Range(1, 6).Select(n => Counted(n, 5, customCar: n > 4)).ToArray());
+        career.CurrentSeason.Sponsors.Add(new SponsorDeal { Name = "Makita", Objective = ObjectiveKind.Poles, Count = 1, Reward = 2, RunningLivery = true, SignedAfterRound = 4 });
+
+        var review = Progression.Review(career.CurrentSeason, 0);
+
+        Assert.Contains(new ReputationItem("Ran the Makita livery (2 of 2 rounds)", 1), review.Items);
+    }
+
+    [Fact]
     public void The_rival_is_last_seasons_driver_just_ahead()
     {
         var career = CareerWith(0, "GT3", Season(6, _ => 2));

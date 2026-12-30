@@ -339,8 +339,8 @@ public static class Progression
             else items.Add(ReputationItem.For(Phrase.Of("{sponsor}: missed ({objective})", sponsor).With("objective", objective), 0));
             if (deal.RunningLivery)
             {
-                var (custom, counted) = Sponsorship.LiveryRounds(season);
-                if (Sponsorship.LiveryRun(season))
+                var (custom, counted) = Sponsorship.LiveryRounds(season, deal);
+                if (Sponsorship.LiveryRun(season, deal))
                     Add(Phrase.Of("Ran the {sponsor} livery ({custom} of {counted} rounds)", sponsor, ("custom", custom), ("counted", counted)), Sponsorship.LiveryBonus * seasonLength);
                 else items.Add(ReputationItem.For(Phrase.Of("{sponsor} livery not seen: your custom car ran {custom} of {counted} rounds",
                     sponsor, ("custom", custom), ("counted", counted)), 0));
