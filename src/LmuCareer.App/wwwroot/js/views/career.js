@@ -899,8 +899,8 @@ export async function careerView(view, id, tab) {
     const basis = !here || here.source === "Season"
       ? [
         pace.last ? h("div", {}, pace.last.gap <= 0
-          ? t("{event}: your best lap was {s} s quicker than the fastest AI in class.", { event: pace.last.eventName, s: s(pace.last.gap) })
-          : t("{event}: your best lap was {s} s slower than the fastest AI in class.", { event: pace.last.eventName, s: s(pace.last.gap) })) : null,
+          ? t("{event}: your best lap was {s} s quicker than the fastest AI in class.", { event: eventTitle({ sim, eventName: pace.last.eventName }), s: s(pace.last.gap) })
+          : t("{event}: your best lap was {s} s slower than the fastest AI in class.", { event: eventTitle({ sim, eventName: pace.last.eventName }), s: s(pace.last.gap) })) : null,
         pace.recentRounds > 1
           ? h("div", { class: "muted" }, pace.recentGap <= 0
             ? t("Last {n} rounds: {s} s a lap quicker on average.", { n: pace.recentRounds, s: s(pace.recentGap) })
@@ -1154,7 +1154,8 @@ export async function careerView(view, id, tab) {
       case "FinishEveryRound": return t("{done} of {needed} rounds finished", { done: p.done, needed: p.needed });
       case "Podiums": case "Wins": case "Poles": return t("{done} of {needed} so far", { done: p.done, needed: p.needed });
       case "ChampionshipTop": return p.done ? t("Currently P{n} in the championship", { n: p.done }) : t("No rounds counted yet");
-      case "CleanSeason": return p.done ? t("{n} penalty so far: one more and it's gone", { n: p.done }) : t("No penalties so far");
+      case "CleanSeason": return p.done ? t("{n} penalty so far: one more and it's gone", { n: p.done })
+        : season().rounds.some((r) => !r.guest && r.sim === "RaceRoom") ? t("No disqualification so far") : t("No penalties so far");
       case "BeatRival": return p.done && p.needed ? t("You're P{a}, {rival} is P{b}", { a: p.done, rival: d.deal.rival, b: p.needed }) : t("No rounds counted yet");
       default: return t("Decided at the round itself");
     }
@@ -1877,7 +1878,10 @@ export async function careerView(view, id, tab) {
       lines.push(h("div", { class: "warn-text" }, t("{name} loyalty drops from {before} to {after}: they wanted you back.",
         { name: leaving.name, before: Math.round(leaving.before), after: Math.round(leaving.after) })));
     } else if (leaving?.departure === "LetGo") {
-      lines.push(h("div", { class: "faint" }, t("{name} loyalty stays as it is: they let you go.", { name: leaving.name })));
+      lines.push(leaving.after < leaving.before
+        ? h("div", { class: "warn-text" }, t("{name} loyalty drops from {before} to {after}: they let you go.",
+          { name: leaving.name, before: Math.round(leaving.before), after: Math.round(leaving.after) }))
+        : h("div", { class: "faint" }, t("{name} loyalty stays as it is: your contract is up.", { name: leaving.name })));
     }
     if (note.rival && leaving?.departure !== "JoinedRival") lines.push(h("div", { class: "warn-text" }, t("A rival driver's team.")));
     if (note.joining && (note.joining.burned || note.joining.stage !== "Unknown")) {
@@ -2151,8 +2155,8 @@ export async function careerView(view, id, tab) {
             h("span", { class: "interview-tone" }, t(TONES[o.tone])),
             h("span", { class: "interview-line" }, `“${t(o.line)}”`),
             h("span", { class: "interview-effect" }, effect(o)))),
-          data.payShare < 1 ? h("div", { class: "faint interview-effect", style: { fontSize: "12px" } },
-            t("Those numbers are for races of 45 minutes or more. Yours are shorter, so they pay about {n}%.", { n: Math.round(data.payShare * 100) })) : null,
+          data.payShare < 1 || data.costShare < 1 ? h("div", { class: "faint interview-effect", style: { fontSize: "12px" } },
+            t("This season, gains pay about {g}% of those numbers and losses about {l}%.", { g: Math.round(data.payShare * 100), l: Math.round(data.costShare * 100) })) : null,
         ]);
     }
 

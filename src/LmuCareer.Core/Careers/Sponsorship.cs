@@ -328,12 +328,16 @@ public static class Sponsorship
         _ => Phrase.Of(deal.Objective.ToString()),
     };
 
-    /// <summary>What a reward comes to at this season's review: shorter races pay less, so the card says so up front.</summary>
+    /// <summary>
+    /// What a reward (or, below zero, a cost) comes to at this season's review: shorter races and the
+    /// gentler Factory Seat gains both take their share, so the card says so up front.
+    /// </summary>
     public static decimal Pays(Season season, decimal reward)
     {
         var rounds = season.ChampionshipRounds.ToList();
-        return season.ReputationRules < Progression.CurrentReputationRules || rounds.Count == 0 ? reward
-            : Math.Round(reward * rounds.Average(Progression.LengthFactor), 1, MidpointRounding.AwayFromZero);
+        if (season.ReputationRules >= Progression.CurrentReputationRules && rounds.Count > 0) reward *= rounds.Average(Progression.LengthFactor);
+        if (season.ReputationRules >= Progression.ClimbReputationRules && reward > 0) reward *= Progression.ClimbGainScale;
+        return Math.Round(reward, 1);
     }
 
     /// <summary>Where the objective stands now. At the end of the season nothing is left in progress.</summary>

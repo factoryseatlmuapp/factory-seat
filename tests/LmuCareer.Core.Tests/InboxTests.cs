@@ -100,6 +100,26 @@ public sealed class InboxTests : IDisposable
     }
 
     [Fact]
+    public void Winning_the_title_in_the_last_round_makes_the_news_and_the_boss_says_so()
+    {
+        var mail = CareerWith(Field(), rounds: 1).Inbox;
+
+        Assert.Contains(mail, m => m.Subject.ToString().EndsWith("is the GT3 champion"));
+        Assert.Contains(mail, m => m.Body.Any(p => p.Text.StartsWith("And that makes you the champion.")));
+    }
+
+    [Fact]
+    public void The_boss_says_whether_the_target_was_met_after_the_last_round()
+    {
+        var met = CareerWith(Field(playerPos: 2), target: 6, rounds: 1).Inbox;
+        var missed = CareerWith(Field(playerPos: 2), target: 1, rounds: 1).Inbox;
+
+        Assert.Contains(met, m => m.Body.Any(p => p.Text.EndsWith("and you delivered.")));
+        Assert.Contains(missed, m => m.Body.Any(p => p.Text.EndsWith("and we didn't get it.")));
+        Assert.DoesNotContain(met.Concat(missed), m => m.Subject.ToString().Contains("champion"));
+    }
+
+    [Fact]
     public void A_race_with_no_grid_never_says_it_started_p0()
     {
         var report = DebriefReport.For(CareerWith(Field(playerLaps: Laps([100, 100, 100]))).CurrentSeason.Rounds[0])! with { GridPosition = 0 };

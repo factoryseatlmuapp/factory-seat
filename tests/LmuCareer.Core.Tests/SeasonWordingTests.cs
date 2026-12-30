@@ -6,7 +6,9 @@ namespace LmuCareer.Core.Tests;
 /// <summary>What the season says about itself: race numbers around test days, names in sentences, what a sponsor really pays.</summary>
 public class SeasonWordingTests
 {
-    private static Season SeasonOf(params Round[] rounds) => new() { Number = 1, Rounds = [.. rounds], ReputationRules = Progression.CurrentReputationRules };
+    private static Season SeasonOf(params Round[] rounds) => SeasonOn(Progression.CurrentReputationRules, rounds);
+
+    private static Season SeasonOn(int rules, params Round[] rounds) => new() { Number = 1, Rounds = [.. rounds], ReputationRules = rules };
 
     [Fact]
     public void Test_days_dont_take_a_race_number()
@@ -44,6 +46,11 @@ public class SeasonWordingTests
     {
         Assert.Equal(2m, Sponsorship.Pays(SeasonOf(new Round { Number = 1, RaceMinutes = 60 }), 2));
         Assert.Equal(0.7m, Sponsorship.Pays(SeasonOf(new Round { Number = 1, RaceMinutes = 15 }), 2));
+
+        // A Factory Seat season pays gains gentler still, and losses in full: 20-minute races gave +0.7 for a "+2".
+        var climb = SeasonOn(Progression.ClimbReputationRules, new Round { Number = 1, RaceMinutes = 20 });
+        Assert.Equal(0.7m, Sponsorship.Pays(climb, 2));
+        Assert.Equal(-0.9m, Sponsorship.Pays(climb, -2));
     }
 
     [Fact]

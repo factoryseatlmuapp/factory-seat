@@ -268,7 +268,7 @@ h1, h2, h3 { font-family: var(--font-head); text-transform: uppercase; margin: 0
 .input { background: var(--panel-solid); border: 1px solid var(--border-soft); border-radius: 3px; padding: 7px 10px; }
 .input:focus { outline: none; border-color: var(--accent); }
 .input.big { font: 600 22px var(--font-head); text-transform: uppercase; }
-select.input { padding: 6px 8px; }
+select.input { padding: 6px 8px; max-width: 100%; }
 
 /* ---------- Tables ---------- */
 
@@ -827,6 +827,6 @@ select.input { padding: 6px 8px; }
 .sim-path { word-break: break-all; }
 .sim-switch.test-day { border-color: var(--p2); background: var(--panel); }
 .sim-switch.test-day .sim-switch-label { color: var(--p2); }
-.offer .offer-kind, .offer .chip, .offer .faint + .faint, .car-strip .chip { white-space: nowrap; }
+.offer .offer-kind, .offer .faint + .faint, .chip, .ngp-chip { white-space: nowrap; }
 .offer > .row:first-child { flex-wrap: wrap; row-gap: 6px; }
 .outcomes-hidden div.interview-effect { display: none; }

@@ -126,7 +126,7 @@ const TEAM_TOP = mark("Team leader");
 export const stageName = (stage, kind) => (kind === "Team" && stage === "FactoryDriver" ? t(TEAM_TOP) : t(STAGES[stage] ?? stage));
 
 const DEPARTURES = {
-  LetGo: mark("Left on good terms"),
+  LetGo: mark("Contract ended"),
   WalkedAway: mark("Walked away"),
   BrokeContract: mark("Broke contract"),
   JoinedRival: mark("Joined a rival"),

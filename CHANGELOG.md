@@ -2,6 +2,15 @@
 
 ## 2.0
 
+- **Factory Seat careers: one driver, three sims.** A new kind of career climbs a four-tier ladder across Le Mans Ultimate, RaceRoom and rFactor 2, with one record, one reputation and one trophy room. Factory Seat finds the sims you have and only offers seats in those; with only LMU, you start in the ELMS. Briefings use each game's own menu names, and a season wears its sim's colors.
+- **Your LMU careers carry over unchanged.** They stay LMU careers and open where you left them.
+- **It asks before you switch sims.** The season builder, the first race in another sim and signing early for one all say so in a big box, and ask you to confirm.
+- **Test days look like test days.** The page says it isn't a race and which race comes next, with tick boxes and the practice weather. Test days no longer take a race number, so round 4 is the fourth race.
+- **Sponsors show what they'll really pay.** Rewards scale with race length, and the card now shows the number for your season. Starting the first race with offers still open asks first, since they close once it counts.
+- **A mid-season sponsor's livery bonus counts from the race after you sign,** not from round 1.
+- **A team's status is judged on a whole season,** not on the table after one race.
+- **Win the title and people notice:** a headline, a word from the boss, and "Champion" on the season's review.
+- **DNF and DQ show in the standings,** in place of a dash.
 - **An ELMS LMP2 title reviewed before 1.5.3 gets its review back.** 1.5.3 fixed the standings (#37) but left seasons already reviewed as they were, so a championship won could still read NC or P17 with the target missed, and without the reputation and loyalty it earned. Opening the career now reviews such a season again and pays the difference. Only LMP2 seasons are checked; nothing else moves. Thanks to Aysedasi for the report.
 - **IMSA's sprints at their real length.** Indianapolis, Laguna Seca and COTA can run the full 2 h 40, and Long Beach its 1 h 40. Before, the choices were only the steps LMU's arrows take (2 h 24, then 3 h). LMU's slider stops in between, so the briefing says to drag it. Thanks to alejandro__________07 for the report.
 - **Achievements for all three sims.** One-Make Man, Long Way Round, Am to Pro and The Sonny Hayes Experience can now be earned in any sim that has the cars for them, and there are three new ones for Factory Seat careers.

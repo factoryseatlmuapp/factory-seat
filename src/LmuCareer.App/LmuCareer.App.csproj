@@ -19,7 +19,7 @@
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Product>Factory Seat</Product>
-    <Description>Factory Seat: a career mode for Le Mans Ultimate (unofficial)</Description>
+    <Description>Factory Seat: a career mode for Le Mans Ultimate, RaceRoom and rFactor 2 (unofficial)</Description>
   </PropertyGroup>
 
 </Project>

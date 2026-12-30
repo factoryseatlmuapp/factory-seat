@@ -15,7 +15,7 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppName}
-AppComments=Factory Seat: a career mode for Le Mans Ultimate. Unofficial; not affiliated with Studio 397 or Motorsport Games.
+AppComments=Factory Seat: a career mode for Le Mans Ultimate, RaceRoom and rFactor 2. Unofficial; not affiliated with Studio 397, Motorsport Games or KW Studios.
 ; Installs for the current user without asking for admin rights; the first page offers all users instead.
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog

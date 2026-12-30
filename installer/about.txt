@@ -1,14 +1,14 @@
 Factory Seat
-A career mode for Le Mans Ultimate
+A career mode for Le Mans Ultimate, RaceRoom and rFactor 2
 
-Start as an LMGT3 rookie and race your way up through LMP3 and LMP2 to a Hypercar seat, one season at a time. You race in Le Mans Ultimate as usual; this app gives you each race weekend's briefing, reads your results when you finish, and runs the championship, your reputation and the team offers between seasons.
+Race your way up one season at a time: an LMU career to a Hypercar seat, or a Factory Seat career that climbs a four-tier ladder across the sims you have. Le Mans Ultimate alone is enough. You race in the sim as usual; this app gives you each race weekend's briefing, reads your results when you finish, and runs the championship, your reputation and the team offers between seasons.
 
 Good to know
-- The app only reads Le Mans Ultimate's results files. It never changes your game files or settings.
+- The app only reads the results files the games write. It never changes your game files or settings.
 - Your careers are saved in your Windows user folder (AppData\Roaming\LmuCareer), so reinstalling or updating keeps them.
 - It's free. If someone charged you for it, that wasn't us.
 
-Factory Seat is an unofficial fan project. It is not affiliated with, endorsed by or connected to Studio 397, Motorsport Games, the ACO, the FIA WEC or IMSA. Le Mans Ultimate is a trademark of its owners. Team and event names are used only to describe the racing.
+Factory Seat is an unofficial fan project. It is not affiliated with, endorsed by or connected to Studio 397, Motorsport Games, KW Studios, the ACO, the FIA WEC or IMSA. Le Mans Ultimate, RaceRoom and rFactor 2 are trademarks of their owners. Team and event names are used only to describe the racing.
 
 Barlow Condensed font (c) The Barlow Project Authors, used under the SIL Open Font License 1.1.
 Montserrat font (c) The Montserrat Project Authors, used under the SIL Open Font License 1.1.

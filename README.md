@@ -1,10 +1,10 @@
 # Factory Seat
 
-**A career mode for Le Mans Ultimate.** Free and unofficial.
+**A career mode for Le Mans Ultimate, RaceRoom and rFactor 2.** Free and unofficial.
 
-Race your way to a Hypercar seat, one season at a time: up the GT road from LMGT3, or the prototype road through LMP3 and LMP2. You race in Le Mans Ultimate as usual. Factory Seat gives you each race weekend's briefing, picks up your results when you finish, and runs the championship, your reputation, loyalty, sponsors and the team offers between seasons.
+Race your way to a Hypercar seat, one season at a time: up the GT road from LMGT3, or the prototype road through LMP3 and LMP2. Or start a Factory Seat career: one driver and one record, climbing a four-tier ladder across the sims you have. Le Mans Ultimate alone is enough for both. You race in the sim as usual. Factory Seat gives you each race weekend's briefing, picks up your results when you finish, and runs the championship, your reputation, loyalty, sponsors and the team offers between seasons.
 
-> Factory Seat is a fan project. It is not affiliated with, endorsed by or connected to Studio 397, Motorsport Games, the ACO, the FIA WEC or IMSA.
+> Factory Seat is a fan project. It is not affiliated with, endorsed by or connected to Studio 397, Motorsport Games, KW Studios, the ACO, the FIA WEC or IMSA.
 
 **New here?** [Watch the 4-minute setup video](https://youtu.be/5sPuL5LckAg): download, first career, your first counted race.
 
@@ -16,6 +16,7 @@ Race your way to a Hypercar seat, one season at a time: up the GT road from LMGT
 
 ## Features
 
+- **Three sims, one career.** A Factory Seat career takes one driver up four tiers in LMU, RaceRoom and rFactor 2. It only offers seats in sims it finds on your PC, and asks before a season or a race moves to another one.
 - **Two roads to Hypercar.** The GT road (LMGT3, better GT teams, then a make's factory Hypercar) or the prototype road (LMP3, LMP2, Hypercar). You only move up when a team offers you a seat.
 - **Loyalty.** Seasons with a make (or, in LMP3 and LMP2, a team) take you from Unknown to Factory driver, and makes that know you call more often. How you leave a team counts, and every offer says what signing it does.
 - **Test days.** A team a class up, or from the other road, may try you out before a season: 8 laps in their car against the fastest AI lap.

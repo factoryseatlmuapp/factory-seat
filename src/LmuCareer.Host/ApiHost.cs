@@ -754,7 +754,7 @@ public sealed class ApiHost
         if (RookieTryouts.Required(driver is not null, carriedOver, carClass)
             || args.TryGetProperty("tryouts", out var tryouts) && tryouts.ValueKind == JsonValueKind.True)
         {
-            if (LmuLadder.IsOtherSim(carClass)) throw new PlayerError("Tryouts are held in LMU only for now.");
+            if (LmuLadder.IsOtherSim(carClass)) throw new PlayerError("Tryouts are held in LMU.");
             RookieTryouts.Plan(career, _catalog, _install);
         }
 
@@ -1010,8 +1010,9 @@ public sealed class ApiHost
                 liveryRounds = Sponsorship.LiveryRounds(career.CurrentSeason, d) is var (custom, counted) ? new { custom, counted } : null,
             }),
             sponsorOffers = (career.CurrentSeason.SponsorOffers ?? []).Select(d => new { deal = d, text = Sponsorship.Describe(d, career.CurrentSeason), pays = Sponsorship.Pays(career.CurrentSeason, d.Reward) }),
-            // Under 1 when the season's races are short: what "+2" is really worth.
-            payShare = Sponsorship.Pays(career.CurrentSeason, 10) / 10,
+            // What "+2" and "-2" are really worth this season.
+            payShare = Sponsorship.Pays(career.CurrentSeason, 100) / 100,
+            costShare = -Sponsorship.Pays(career.CurrentSeason, -100) / 100,
             canSignSponsors = !career.ChampionshipOnly && Sponsorship.CanSign(career.CurrentSeason),
             maxSponsors = Sponsorship.MaxDealsFor(career.CurrentSeason),
             // 1.5: Preferred garage space's premium look, in the make's colour; null without the perk.

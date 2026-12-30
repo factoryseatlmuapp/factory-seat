@@ -354,8 +354,8 @@ public static class Preparation
         foreach (var bet in season.Interviews.Where(a => a.Tone == InterviewTone.Confident && a.Round == previous))
         {
             lines.Add(Paddock.IsGood(bet.Moment)
-                ? Phrase.Of("You talked big after the {event}: miss the podium here and it costs {n} reputation.", ("n", Sponsorship.Pays(season, 2)), ("event", bet.EventName))
-                : Phrase.Of("You promised a comeback after the {event}: miss the team's target here and it costs {n} reputation.", ("n", Sponsorship.Pays(season, 2)), ("event", bet.EventName)));
+                ? Phrase.Of("You talked big after the {event}: miss the podium here and it costs {n} reputation.", ("n", -Sponsorship.Pays(season, -2)), ("event", bet.EventName))
+                : Phrase.Of("You promised a comeback after the {event}: miss the team's target here and it costs {n} reputation.", ("n", -Sponsorship.Pays(season, -2)), ("event", bet.EventName)));
         }
 
         foreach (var deal in season.Sponsors.Where(d => d.Objective == ObjectiveKind.PodiumAt && d.RoundNumber == round.Number))
