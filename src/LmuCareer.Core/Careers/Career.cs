@@ -630,6 +630,9 @@ public sealed class Season
     [JsonIgnore]
     public bool IsFinished => Rounds.Count > 0 && NextRound is null;
 
+    /// <summary>A round's number as the player counts them: test days sit in the calendar but aren't races.</summary>
+    public int RaceNumber(Round round) => Rounds.Count(r => r.Test is null && r.Number <= round.Number);
+
     /// <summary>
     /// The standings of one championship: the season's own for an empty id. 1.5.1: the player's
     /// results all count for the career car's team. LMU writes the team of whichever livery was

@@ -171,6 +171,6 @@ async function draw(r, carName, achievements) {
 
   // Footer.
   g.fillStyle = C.accent; g.fillRect(0, H - 6, W, 6);
-  text(t("Factory Seat · career mode for Le Mans Ultimate"), W - PAD, H - 30, { size: 20, weight: 500, color: C.faint, align: "right" });
+  text(t("Factory Seat · career mode for LMU, RaceRoom and rFactor 2"), W - PAD, H - 30, { size: 20, weight: 500, color: C.faint, align: "right" });
   return canvas;
 }

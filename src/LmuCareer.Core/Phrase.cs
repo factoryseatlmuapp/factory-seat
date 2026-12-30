@@ -25,7 +25,15 @@ public sealed partial record Phrase(string Text)
     public IReadOnlyDictionary<string, Phrase> Parts { get; init; } = NoParts;
 
     public static Phrase Of(string text, params (string Name, object? Value)[] args) =>
-        new(text) { Args = args.ToDictionary(a => a.Name, a => Write(a.Value)) };
+        Events(new(text) { Args = args.ToDictionary(a => a.Name, a => Write(a.Value)) });
+
+    // An event named after its track reads as "the Portland round" in a sentence.
+    private static Phrase Events(Phrase phrase)
+    {
+        foreach (var name in new[] { "event", "last" })
+            if (phrase.Args.TryGetValue(name, out var value) && Content.EventNames.Round(value) is { } round) phrase = phrase.With(name, round);
+        return phrase;
+    }
 
     /// <summary>A count: "{n} podium" for one, "{n} podiums" otherwise (each language has its own rules).</summary>
     public static Phrase Count(int n, string one, string other, params (string Name, object? Value)[] args) =>

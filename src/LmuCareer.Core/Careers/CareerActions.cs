@@ -125,7 +125,7 @@ public static class CareerActions
             var writtenAt = new DateTimeOffset(file.LastWriteTimeUtc);
             checks.Add(counted.TryGetValue(CareerStore.ClaimKey(round.Sim, file.Name), out var countedFor)
                 ? new SessionCheck(session, writtenAt, MatchVerdict.Ignored,
-                    [Phrase.Of("already counted for round {number} ({event})", ("number", countedFor.Number), ("event", countedFor.EventName))])
+                    [Phrase.Of("already counted for round {number} ({event})", ("number", career.PastSeasons.Append(season).First(s => s.Rounds.Contains(countedFor)).RaceNumber(countedFor)), ("event", countedFor.EventName))])
                 : RoundMatcher.Check(session, writtenAt, round, season.CarFor(round), store.ClaimedByOther(round.Sim, file.Name, career.Id), startedAt: from,
                     anyLivery: Championships.AnyLivery(season, round, Content.ContentCatalog.Default)));
         }

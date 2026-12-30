@@ -15,7 +15,11 @@ public sealed record DriverStanding(
     int Podiums,
     int Poles,
     // Class finishing rank in each round, in calendar order; null = not classified or didn't start.
-    IReadOnlyList<int?> RoundRanks);
+    IReadOnlyList<int?> RoundRanks)
+{
+    /// <summary>How each round ended for them, to tell a retirement from a race they weren't in.</summary>
+    public IReadOnlyList<FinishStatus?> RoundStatuses { get; init; } = [];
+}
 
 public sealed record TeamStanding(string TeamName, decimal Points, int Wins, IReadOnlyList<int?> BestRoundRanks);
 
@@ -57,7 +61,8 @@ public static class Standings
                 // Name, team and number come from the driver's most recent start.
                 var latest = g.MaxBy(x => x.Round).Scored.Entry;
                 var ranks = new int?[rounds.Count];
-                foreach (var (round, scored) in g) ranks[round] = scored.ClassRank;
+                var statuses = new FinishStatus?[rounds.Count];
+                foreach (var (round, scored) in g) (ranks[round], statuses[round]) = (scored.ClassRank, scored.Entry.Status);
 
                 return new DriverStanding(
                     Name: latest.Name,
@@ -69,7 +74,7 @@ public static class Standings
                     Wins: g.Count(x => x.Scored.ClassRank == 1),
                     Podiums: g.Count(x => x.Scored.ClassRank <= 3),
                     Poles: g.Count(x => x.Scored.ClassPole),
-                    RoundRanks: ranks);
+                    RoundRanks: ranks) { RoundStatuses = statuses };
             })
             .OrderByDescending(d => d.Points)
             .ThenBy(d => d.RoundRanks, Countback)

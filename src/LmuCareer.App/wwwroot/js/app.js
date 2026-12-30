@@ -61,14 +61,14 @@ modalLayer.addEventListener("pointerdown", (e) => { if (e.target === modalLayer)
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modalLayer.hidden) closeModal(); });
 
 /** Resolves true when the player confirms. */
-export function confirmDialog(title, body, { confirm = t("Confirm"), danger = false } = {}) {
+export function confirmDialog(title, body, { confirm = t("Confirm"), cancel = t("Cancel"), danger = false } = {}) {
   return new Promise((resolve) => {
     const done = (answer) => { closeModal(); resolve(answer); };
     showModal([
       h("h2", {}, title),
       ...(Array.isArray(body) ? body : [h("p", { class: "muted" }, body)]),
       h("div", { class: "modal-actions" },
-        h("button", { class: "btn ghost", onclick: () => done(false), "data-sound": "back" }, t("Cancel")),
+        h("button", { class: "btn ghost", onclick: () => done(false), "data-sound": "back" }, cancel),
         h("button", { class: "btn" + (danger ? " danger" : ""), onclick: () => done(true), "data-sound": "confirm" }, confirm)),
     ]);
   });

@@ -32,6 +32,17 @@ public static class Teams
         return Status(tier, index >= 0 ? index + 1 : null, table?.Count ?? 0);
     }
 
+    /// <summary>
+    /// The season a team's status is judged on: a whole one, never the table so far. Null when the
+    /// career has none yet; the tier alone decides then.
+    /// </summary>
+    public static Season? Judged(Career career) =>
+        career.CurrentSeason.IsFinished ? career.CurrentSeason : career.PastSeasons.LastOrDefault();
+
+    /// <summary>A team's status now, from the last season raced to the end.</summary>
+    public static TeamStatus Status(Career career, string teamName, string carClass, int tier) =>
+        Judged(career) is { } season ? Status(season, teamName, carClass, tier) : Status(tier, null, 0);
+
     /// <summary>How likely a team with this status is to run IMSA beside its main programme.</summary>
     public static double ImsaChance(TeamStatus status) => status switch
     {
@@ -52,14 +63,13 @@ public static class Teams
     /// </summary>
     public static void AddImsa(Career career, IReadOnlyList<TeamOffer> offers, ContentCatalog catalog, LmuInstall? install, Random random)
     {
-        var season = career.CurrentSeason;
         // LMP2 runs fewer IMSA rounds than GTP and GTD, so whether a season's worth is owned depends on the class.
         var owned = new Dictionary<string, bool>();
         bool ImsaOwned(string carClass) => owned.TryGetValue(carClass, out var o) ? o
             : owned[carClass] = Imsa.Calendar(catalog, carClass, career.Rating, career.OwnedContent, install).Count >= Imsa.MinRounds;
         foreach (var offer in offers)
         {
-            offer.Status = Status(season, offer.TeamName, offer.CarClass, offer.Tier);
+            offer.Status = Status(career, offer.TeamName, offer.CarClass, offer.Tier);
             if (!Imsa.RacesIn(offer.CarClass) || !ImsaOwned(offer.CarClass)) continue;
 
             if (random.NextDouble() < ImsaChance(offer.Status))

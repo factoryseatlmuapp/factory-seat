@@ -58,7 +58,7 @@ public sealed record BriefingFile(
             season.Sponsors.Select(deal =>
             {
                 var progress = Sponsorship.Progress(season, deal);
-                return new BriefingSponsor(deal.Name, deal.Objective, Sponsorship.Describe(deal).ToString(),
+                return new BriefingSponsor(deal.Name, deal.Objective, Sponsorship.Describe(deal, career.CurrentSeason).ToString(),
                     progress.Status, progress.Done, progress.Needed, deal.Reward)
                 {
                     Local = deal.Local,

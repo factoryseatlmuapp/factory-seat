@@ -309,7 +309,7 @@
       "folder": "1692",
       "name": "Hockenheimring",
       "location": "Hockenheim",
-      "country": "Germany",
+      "country": "DE",
       "lengthKm": 4.574,
       "pack": "r3e-track-1692",
       "layouts": {
@@ -321,7 +321,7 @@
       "folder": "12505",
       "name": "Motorsport Arena Oschersleben",
       "location": "Oschersleben",
-      "country": "Germany",
+      "country": "DE",
       "lengthKm": 3.696,
       "pack": "r3e-track-12505",
       "layouts": {
@@ -333,7 +333,7 @@
       "folder": "10781",
       "name": "Circuit Zandvoort",
       "location": "Zandvoort",
-      "country": "Netherlands",
+      "country": "NL",
       "lengthKm": 4.259,
       "pack": "r3e-track-10781",
       "layouts": {
@@ -345,7 +345,7 @@
       "folder": "2517",
       "name": "Norisring",
       "location": "Nuremberg",
-      "country": "Germany",
+      "country": "DE",
       "lengthKm": 2.3,
       "pack": "r3e-track-2517",
       "layouts": {
@@ -357,7 +357,7 @@
       "folder": "1690",
       "name": "Nürburgring",
       "location": "Nürburg",
-      "country": "Germany",
+      "country": "DE",
       "lengthKm": 5.148,
       "pack": "r3e-track-1690",
       "layouts": {
@@ -369,7 +369,7 @@
       "folder": "2521",
       "name": "Red Bull Ring",
       "location": "Spielberg",
-      "country": "Austria",
+      "country": "AT",
       "lengthKm": 4.318,
       "pack": "r3e-track-2521",
       "layouts": {
@@ -381,7 +381,7 @@
       "folder": "9472",
       "name": "Brands Hatch",
       "location": "West Kingsdown",
-      "country": "United Kingdom",
+      "country": "GB",
       "lengthKm": 3.908,
       "pack": "r3e-track-9472",
       "layouts": {
@@ -393,7 +393,7 @@
       "folder": "3537",
       "name": "Sachsenring",
       "location": "Hohenstein-Ernstthal",
-      "country": "Germany",
+      "country": "DE",
       "lengthKm": 3.671,
       "pack": "r3e-track-3537",
       "layouts": {
@@ -405,7 +405,7 @@
       "folder": "13255",
       "name": "Circuit de Spa-Francorchamps",
       "location": "Stavelot",
-      "country": "Belgium",
+      "country": "BE",
       "lengthKm": 7.004,
       "pack": "r3e-track-13255",
       "layouts": {
@@ -417,7 +417,7 @@
       "folder": "1670",
       "name": "Autodromo di Monza",
       "location": "Monza",
-      "country": "Italy",
+      "country": "IT",
       "lengthKm": 5.793,
       "pack": "r3e-track-1670",
       "layouts": {
@@ -429,7 +429,7 @@
       "folder": "8366",
       "name": "Daytona International Speedway",
       "location": "Daytona Beach",
-      "country": "United States",
+      "country": "US",
       "lengthKm": 5.729,
       "pack": "r3e-track-8366",
       "layouts": {
@@ -441,7 +441,7 @@
       "folder": "4038",
       "name": "Silverstone Circuit",
       "location": "Silverstone",
-      "country": "United Kingdom",
+      "country": "GB",
       "lengthKm": 5.891,
       "pack": "r3e-track-4038",
       "layouts": {
@@ -453,7 +453,7 @@
       "folder": "9176",
       "name": "Watkins Glen International",
       "location": "Watkins Glen",
-      "country": "United States",
+      "country": "US",
       "lengthKm": 5.552,
       "pack": "r3e-track-9176",
       "layouts": {
@@ -465,7 +465,7 @@
       "folder": "5275",
       "name": "Road America",
       "location": "Elkhart Lake",
-      "country": "United States",
+      "country": "US",
       "lengthKm": 6.515,
       "pack": "r3e-track-5275",
       "layouts": {
@@ -477,7 +477,7 @@
       "folder": "1855",
       "name": "WeatherTech Raceway Laguna Seca",
       "location": "Monterey",
-      "country": "United States",
+      "country": "US",
       "lengthKm": 3.602,
       "pack": "r3e-track-1855",
       "layouts": {

@@ -37,7 +37,7 @@ const SECTIONS = [
   {
     title: mark("Leaving a team"),
     lines: [
-      mark("Let go: your loyalty stays where it was."),
+      mark("Left on good terms, with your contract done: your loyalty stays where it was."),
       mark("Walked away from a new deal: it drops, more if the team was a front-runner, less if you stepped up. It fades from your second season away."),
       mark("Broke a contract, or chose a rival: the bridge is burned. Loyalty there builds back slowly."),
     ],

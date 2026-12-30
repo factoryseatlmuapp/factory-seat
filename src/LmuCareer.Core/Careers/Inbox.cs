@@ -267,7 +267,7 @@ public static class Inbox
                 ? Phrase.Of("{damage} on lap {lap}.", ("lap", lap)).With("damage", part)
                 : Phrase.Of("{damage}.").With("damage", part));
         }
-        if (r.HasDetail && r.TrackLimitStrikes == 0 && r.Penalties == 0 && contacts == 0 && r.Damage.Count == 0)
+        if (r.KnowsIncidents && r.HasDetail && r.Status != FinishStatus.Dq && r.TrackLimitStrikes == 0 && r.Penalties == 0 && contacts == 0 && r.Damage.Count == 0)
             notes.Add(Phrase.Of("A clean race: no penalties, no contacts, no track limits strikes."));
 
         if (r.AiLaps > 0)
@@ -306,16 +306,21 @@ public static class Inbox
 
         var table = season.StandingsFor(round);
         var index = table?.Drivers.ToList().FindIndex(d => d.IsPlayer) ?? -1;
+        var left = season.SeriesRounds(round.SeriesId).Count(r => r.State is RoundState.Upcoming or RoundState.Armed);
         if (index >= 0)
         {
             var position = index + 1;
-            body.Add(position <= target
+            body.Add(left == 0 ? position switch
+            {
+                1 => Phrase.Of("And that makes you the champion. Nobody here will forget this season."),
+                _ when position <= target => Phrase.Of("You finish P{n} in the championship. We asked for top {target}, and you delivered.", ("n", position), ("target", target)),
+                _ => Phrase.Of("You finish P{n} in the championship. We asked for top {target}, and we didn't get it.", ("n", position), ("target", target)),
+            } : position <= target
                 ? Phrase.Of("You're P{n} in the championship. Our target is top {target}: on course.", ("n", position), ("target", target))
                 : Phrase.Count(position - target, "You're P{position} in the championship. Our target is top {target}: {n} place to find.",
                     "You're P{position} in the championship. Our target is top {target}: {n} places to find.", ("position", position), ("target", target)));
         }
 
-        var left = season.SeriesRounds(round.SeriesId).Count(r => r.State is RoundState.Upcoming or RoundState.Armed);
         body.Add(left > 0
             ? Phrase.Count(left, "{n} round to go.", "{n} rounds to go.")
             : Phrase.Of("That's the season. We'll talk at the review."));
@@ -331,16 +336,22 @@ public static class Inbox
     {
         var review = Progression.Review(season, career.Reputation);
         var change = review.ReputationAfter - review.ReputationBefore;
+        // A change too small to move the whole number shows its decimals.
+        var whole = Whole(review.ReputationBefore) != Whole(review.ReputationAfter);
+        decimal Shown(decimal value) => whole ? Whole(value) : Math.Round(value, 1, MidpointRounding.AwayFromZero);
         var body = new List<Phrase>
         {
             Phrase.Of("Paid at the season review. As things stand, that takes you from {before} to {after}.",
-                ("before", Whole(review.ReputationBefore)), ("after", Whole(review.ReputationAfter))),
+                ("before", Shown(review.ReputationBefore)), ("after", Shown(review.ReputationAfter))),
         };
 
         // What earned it, biggest first; the season's cap, if it bites, closes the list.
         var cap = review.Items.LastOrDefault(i => i.Text?.Text is Progression.CapUp or Progression.CapDown);
-        foreach (var item in review.Items.Where(i => i != cap && i.Points != 0 && i.Text is not null).OrderByDescending(i => Math.Abs(i.Points)).Take(4))
+        var items = review.Items.Where(i => i != cap && i.Points != 0 && i.Text is not null).OrderByDescending(i => Math.Abs(i.Points)).ToList();
+        foreach (var item in items.Take(4))
             body.Add(Phrase.Of("{item}: {points}", ("points", Signed(item.Points))).With("item", item.Text!));
+        if (Math.Round(items.Skip(4).Sum(i => i.Points), 1) is var rest and not 0)
+            body.Add(Phrase.Of("Everything else: {points}", ("points", Signed(rest))));
         if (cap?.Text is { } capped) body.Add(capped);
 
         return Message(season, round, MessageKind.Reputation, now, Phrase.Of("Your manager"),

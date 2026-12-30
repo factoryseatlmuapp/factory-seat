@@ -332,7 +332,7 @@ public static class Progression
         // Personal sponsors pay out for a met objective; a missed one costs nothing but is listed.
         foreach (var deal in season.Sponsors)
         {
-            var objective = Sponsorship.Describe(deal);
+            var objective = Sponsorship.Describe(deal, season);
             var sponsor = ("sponsor", (object?)deal.Name);
             if (Sponsorship.Progress(season, deal).Status == ObjectiveStatus.Met)
                 Add(Phrase.Of("{sponsor}: {objective}", sponsor).With("objective", objective), deal.Reward * seasonLength);

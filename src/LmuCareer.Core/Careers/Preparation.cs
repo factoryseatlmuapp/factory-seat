@@ -312,6 +312,7 @@ public static class Preparation
                 {
                     null => Phrase.Of("{rival} is {gap} ahead in P{n}: out of reach this round, with {max} points for a win.",
                         name, ("gap", gap), ("n", me), ("max", points[0])),
+                    2 when gap == 0 => Phrase.Of("{rival} is level with you on points in P{n}: beat them and you're past.", name, ("n", me)),
                     2 => Phrase.Of("{rival} is {gap} ahead in P{n}: beat them and you're past.", name, ("gap", gap), ("n", me)),
                     _ when finish > points.Count => Phrase.Of("{rival} is {gap} ahead in P{n}: you need to win with them out of the points.", name, ("gap", gap), ("n", me)),
                     _ => Phrase.Of("{rival} is {gap} ahead in P{n}: win with them P{finish} or lower and you're past.", name, ("gap", gap), ("n", me), ("finish", finish)),
@@ -336,6 +337,8 @@ public static class Preparation
                     ? Phrase.Of("{rival} is {gap} behind in P{n}: you stay ahead of them whatever happens this round.", name, ("gap", gap), ("n", me + 2))
                     : finish is { } needed
                     ? Phrase.Of("{rival} is {gap} behind in P{n}: finish P{finish} or better and you stay ahead, whatever they do.", name, ("gap", gap), ("n", me + 2), ("finish", needed))
+                    : gap == 0
+                    ? Phrase.Of("{rival} is level with you on points in P{n}: beat them and you stay ahead.", name, ("n", me + 2))
                     : Phrase.Of("{rival} is {gap} behind in P{n}: beat them and you stay ahead.", name, ("gap", gap), ("n", me + 2)));
             }
         }
@@ -351,12 +354,12 @@ public static class Preparation
         foreach (var bet in season.Interviews.Where(a => a.Tone == InterviewTone.Confident && a.Round == previous))
         {
             lines.Add(Paddock.IsGood(bet.Moment)
-                ? Phrase.Of("You talked big after the {event}: miss the podium here and it costs 2 reputation.", ("event", bet.EventName))
-                : Phrase.Of("You promised a comeback after the {event}: miss the team's target here and it costs 2 reputation.", ("event", bet.EventName)));
+                ? Phrase.Of("You talked big after the {event}: miss the podium here and it costs {n} reputation.", ("n", Sponsorship.Pays(season, 2)), ("event", bet.EventName))
+                : Phrase.Of("You promised a comeback after the {event}: miss the team's target here and it costs {n} reputation.", ("n", Sponsorship.Pays(season, 2)), ("event", bet.EventName)));
         }
 
         foreach (var deal in season.Sponsors.Where(d => d.Objective == ObjectiveKind.PodiumAt && d.RoundNumber == round.Number))
-            lines.Add(Phrase.Of("{sponsor} wants a podium here: {reward} reputation riding on it.", ("sponsor", deal.Name), ("reward", deal.Reward)));
+            lines.Add(Phrase.Of("{sponsor} wants a podium here: {reward} reputation riding on it.", ("sponsor", deal.Name), ("reward", Sponsorship.Pays(season, deal.Reward))));
 
         return new RaceStakes(me >= 0 ? me + 1 : null, myPoints, ahead, behind, target, weight, lines) { OpenBet = openBet };
     }

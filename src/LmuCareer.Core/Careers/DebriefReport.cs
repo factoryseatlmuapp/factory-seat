@@ -60,6 +60,9 @@ public sealed record DebriefReport(
     int AiLaps,
     double? IdealLap = null)
 {
+    /// <summary>RaceRoom's reports always say zero penalties and cuts, even with most laps invalid: nothing to go on.</summary>
+    public bool KnowsIncidents { get; init; } = true;
+
     /// <summary>Best lap against the fastest AI in class, in seconds: negative when the player was quicker.</summary>
     public double? Gap => BestLap is { } mine && AiBestLap is { } ai ? Math.Round(mine - ai, 3) : null;
 
@@ -122,7 +125,10 @@ public sealed record DebriefReport(
                 .Select(e => new DamageSummary(LapAt(laps, e.ElapsedSeconds), DamagedPart(e.Text)))
                 .ToList(),
             AiLaps: me.LapsUnder(Controller.AI),
-            IdealLap: sectors.Length == 3 && sectors.All(s => s.Mine is not null) ? Math.Round(sectors.Sum(s => s.Mine!.Value), 3) : null);
+            IdealLap: sectors.Length == 3 && sectors.All(s => s.Mine is not null) ? Math.Round(sectors.Sum(s => s.Mine!.Value), 3) : null)
+        {
+            KnowsIncidents = round.Sim != Sim.RaceRoom,
+        };
     }
 
     private static SectorCompare Compare(int sector, double? mine, double? ai) =>

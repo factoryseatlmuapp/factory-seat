@@ -37,6 +37,15 @@ export function switchBanner(change) {
     change.lines.map((line) => h("div", {}, line)));
 }
 
+/** A test day looks a lot like a race: says it isn't one, and which race comes after it. */
+export function testBanner(round, next) {
+  return h("div", { class: "sim-switch test-day" },
+    h("div", { class: "sim-switch-label" }, t("This is a test day, not a race")),
+    h("div", { class: "sim-switch-names" }, t("Practice laps for {team}", { team: round.test.teamName })),
+    h("div", {}, t("It doesn't count for your championship. Skip it if you like.")),
+    next ? h("div", {}, t("Your next race: {event}.", { event: next })) : null);
+}
+
 /** Asks before a crossing; true to go ahead, and straight away when the sim stays the same. */
 export async function confirmSwitch(change) {
   if (!change) return true;

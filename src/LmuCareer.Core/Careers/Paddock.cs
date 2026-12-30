@@ -135,14 +135,15 @@ public static class Paddock
     public static InboxMessage? Press(Career career, Round round, DateTimeOffset now)
     {
         var moments = MomentsOf(career, round);
-        if (moments.Count == 0) return null;
         var season = career.CurrentSeason;
+        var title = WonTitle(season, round);
+        if (moments.Count == 0 && !title) return null;
         var me = round.Result!.Entries.First(e => e.Entry.IsPlayer);
         var driver = ("driver", (object?)DriverName(career, me.Entry));
         var @event = ("event", (object?)round.EventName);
         var team = season.TeamFor(round);
 
-        var headline = moments[0] switch
+        var headline = title ? Phrase.Of("{driver} is the {class} champion", driver, ("class", season.CarFor(round).CarClass)) : moments[0] switch
         {
             Moment.FirstWin => Phrase.Of("{driver} takes a first career win at the {event}", driver, @event),
             Moment.Win when team.Length > 0 => Phrase.Of("{driver} wins the {event} for {team}", driver, @event, ("team", team)),
@@ -171,6 +172,11 @@ public static class Paddock
 
         return Message(season, round, MessageKind.Press, now, Phrase.Of("Paddock press"), headline, body);
     }
+
+    /// <summary>The round that settled the championship, with the player on top of it.</summary>
+    private static bool WonTitle(Season season, Round round) =>
+        !round.Guest && season.SeriesRounds(round.SeriesId).All(r => r.State is RoundState.Completed or RoundState.Skipped)
+        && season.StandingsFor(round)?.Drivers.FirstOrDefault()?.IsPlayer == true;
 
     /// <summary>One question after a big moment in a championship round; null when there's nothing to ask.</summary>
     public static InboxMessage? Interview(Career career, Round round, DateTimeOffset now)

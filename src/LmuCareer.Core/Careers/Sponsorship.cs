@@ -307,8 +307,11 @@ public static class Sponsorship
     }
 
     /// <summary>The objective in words, e.g. "3 podiums" or "a podium at the Le Mans 24 Hours".</summary>
-    public static Phrase Describe(SponsorDeal deal) => deal.Objective switch
+    public static Phrase Describe(SponsorDeal deal, Season? season = null) => deal.Objective switch
     {
+        // RaceRoom's results never say who was penalized, so there only the disqualification can break it.
+        ObjectiveKind.CleanSeason when season?.ChampionshipRounds.Any(r => r.Sim == Sim.RaceRoom) == true =>
+            deal.SignedAfterRound > 0 ? Phrase.Of("no disqualification to the end of the season") : Phrase.Of("no disqualification all season"),
         ObjectiveKind.FinishEveryRound when deal.OverRounds > 0 => Phrase.Count(deal.OverRounds, "finish the last round", "finish each of the last {n} rounds"),
         ObjectiveKind.FinishEveryRound => Phrase.Of("finish every round"),
         ObjectiveKind.Podiums when deal.OverRounds > 0 => Phrase.Count(deal.Count, "a podium in the last {rounds} rounds", "{n} podiums in the last {rounds} rounds", ("rounds", deal.OverRounds)),
@@ -324,6 +327,14 @@ public static class Sponsorship
         ObjectiveKind.BeatRival => Phrase.Of("beat {rival} in the championship", ("rival", deal.Rival)),
         _ => Phrase.Of(deal.Objective.ToString()),
     };
+
+    /// <summary>What a reward comes to at this season's review: shorter races pay less, so the card says so up front.</summary>
+    public static decimal Pays(Season season, decimal reward)
+    {
+        var rounds = season.ChampionshipRounds.ToList();
+        return season.ReputationRules < Progression.CurrentReputationRules || rounds.Count == 0 ? reward
+            : Math.Round(reward * rounds.Average(Progression.LengthFactor), 1, MidpointRounding.AwayFromZero);
+    }
 
     /// <summary>Where the objective stands now. At the end of the season nothing is left in progress.</summary>
     public static ObjectiveProgress Progress(Season season, SponsorDeal deal)
@@ -461,8 +472,8 @@ public static class Sponsorship
             Body =
             [
                 Phrase.Of("After the {event}, {sponsor} is offering a deal for the rest of the season.", ("event", round.EventName), name),
-                Phrase.Of("The objective: {objective}. Meet it and it pays {n} reputation at the season review.", ("n", deal.Reward))
-                    .With("objective", Describe(deal)),
+                Phrase.Of("The objective: {objective}. Meet it and it pays {n} reputation at the season review.", ("n", Pays(season, deal.Reward)))
+                    .With("objective", Describe(deal, season)),
                 Phrase.Of("The offer stands until your next race counts. Turning it down costs nothing."),
             ],
             Approach = new SponsorApproach { Deal = deal },

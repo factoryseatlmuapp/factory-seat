@@ -146,7 +146,7 @@ public static class MidSeason
             };
             var reason = bigResult
                 ? Phrase.Of("your win at the {event}", ("event", round.EventName))
-                : Phrase.Of("your form: P{n} in the championship", ("n", position));
+                : Phrase.Of("your form, P{n} in the championship", ("n", position));
             offer.Reason = reason.ToString();
             offer.ReasonText = reason;
             Negotiation.Open(offer, Negotiation.Leverage(offer.TargetPosition, position), random, !career.NoLmu);

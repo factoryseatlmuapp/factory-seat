@@ -586,8 +586,8 @@ export async function openTrophyRoom({ rooms, careerId, tracks, upcoming = null,
     const won = new Set(wins.map((w) => circuitOf(w.trackFolder))).size;
     const counts = { wins: wins.length, tracks: won, total: circuits.length, titles: titles.length };
     summary.textContent = upcoming
-      ? t("{wins} class wins at {tracks} tracks · {titles} titles", counts)
-      : t("{wins} class wins at {tracks} of {total} tracks · {titles} titles", counts);
+      ? t("Class wins: {wins} · Tracks: {tracks} · Titles: {titles}", counts)
+      : t("Class wins: {wins} · Tracks: {tracks} of {total} · Titles: {titles}", counts);
   }
 
   /** The circuits on the shelves: LMU's all have a place; a multi-sim career's are the ones won, then this season's still to win. */

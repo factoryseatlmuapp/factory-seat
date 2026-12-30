@@ -871,7 +871,7 @@ public sealed class ApiHost
             carClass = season.Car.CarClass,
             teamName = season.Car.TeamName,
             rounds = season.ChampionshipRounds.Where(r => r.State == RoundState.Completed)
-                .Select(r => new { number = r.Number, eventName = r.EventName }),
+                .Select(r => new { number = season.RaceNumber(r), eventName = r.EventName }),
             standings = season.Standings(),
         };
     }
@@ -1004,11 +1004,14 @@ public sealed class ApiHost
             sponsors = career.CurrentSeason.Sponsors.Select(d => new
             {
                 deal = d,
-                text = Sponsorship.Describe(d),
+                text = Sponsorship.Describe(d, career.CurrentSeason),
+                pays = Sponsorship.Pays(career.CurrentSeason, d.Reward),
                 progress = Sponsorship.Progress(career.CurrentSeason, d),
                 liveryRounds = Sponsorship.LiveryRounds(career.CurrentSeason, d) is var (custom, counted) ? new { custom, counted } : null,
             }),
-            sponsorOffers = (career.CurrentSeason.SponsorOffers ?? []).Select(d => new { deal = d, text = Sponsorship.Describe(d) }),
+            sponsorOffers = (career.CurrentSeason.SponsorOffers ?? []).Select(d => new { deal = d, text = Sponsorship.Describe(d, career.CurrentSeason), pays = Sponsorship.Pays(career.CurrentSeason, d.Reward) }),
+            // Under 1 when the season's races are short: what "+2" is really worth.
+            payShare = Sponsorship.Pays(career.CurrentSeason, 10) / 10,
             canSignSponsors = !career.ChampionshipOnly && Sponsorship.CanSign(career.CurrentSeason),
             maxSponsors = Sponsorship.MaxDealsFor(career.CurrentSeason),
             // 1.5: Preferred garage space's premium look, in the make's colour; null without the perk.
@@ -1051,7 +1054,7 @@ public sealed class ApiHost
             lastCall = MidSeason.LastCall(career, career.CurrentSeason.Rounds.FirstOrDefault(r => r.State == RoundState.Armed)
                 ?? career.CurrentSeason.Rounds.FirstOrDefault(r => r.State == RoundState.Upcoming)).Select(o => o.Id).ToList(),
             teamStatus = career.ChampionshipOnly ? (TeamStatus?)null
-                : Teams.Status(career.CurrentSeason, career.CurrentSeason.Contract?.TeamName is { Length: > 0 } team ? team : career.CurrentSeason.Car.TeamName,
+                : Teams.Status(career, career.CurrentSeason.Contract?.TeamName is { Length: > 0 } team ? team : career.CurrentSeason.Car.TeamName,
                     career.CurrentSeason.Car.CarClass, career.CurrentSeason.Contract?.Tier ?? 2),
             carName = _catalog.CarOf(career.CurrentSeason.Car)?.Name ?? career.CurrentSeason.Car.CarType,
             // 1.5.1: each round's championship (WEC, ELMS or null) for LMU's season to pick, and whether

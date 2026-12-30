@@ -44,7 +44,8 @@ export const midSentence = (text) => (language.startsWith("de") ? text : text.ch
 export const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** "#7 or #8": the ways a list of choices is joined. */
-export const orList = (items) => items.reduce((a, b) => t("{a} or {b}", { a, b }));
+export const orList = (items) => (items.length < 2 ? items[0] ?? ""
+  : t("{a} or {b}", { a: items.slice(0, -1).join(", "), b: items.at(-1) }));
 
 /** A number written the player's way (2.5 or 2,5): as it is, or with exactly `digits` decimals. */
 export function number(value, digits) {

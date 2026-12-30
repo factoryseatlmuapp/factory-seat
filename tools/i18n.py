@@ -62,6 +62,7 @@ GROUPS = [
     ("CareerActions.cs", "Race checks (why a race did or didn't count)"),
     ("Progression.cs", "Season review"),
     ("Inbox.cs", "Inbox (messages after each race)"),
+    ("EventNames.cs", "Inbox (messages after each race)"),
     ("Paddock.cs", "Press and interviews"),
     ("Preparation.cs", "Before the race (what's at stake)"),
     ("Sponsorship.cs", "Sponsors"),

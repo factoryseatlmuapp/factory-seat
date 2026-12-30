@@ -21,6 +21,9 @@ export const stepLength = (round, d) =>
   d > 0 ? raceLengths(round).find((x) => x > round.raceMinutes) : raceLengths(round).findLast((x) => x < round.raceMinutes);
 const SHORT_SEASON = 6;
 
+/** An event's name on a page that shows the layout beside it: RaceRoom's carry it in brackets. */
+export const eventTitle = (round) => (round.sim === "RaceRoom" ? round.eventName.replace(/ \([^)]*\)$/, "") : round.eventName);
+
 /**
  * draft: { rounds, seasonFor } kept by the caller, so the calendar survives switching tabs.
  * onConfirm receives the round specs to send to the app: [{ eventId | custom, minutes }].
@@ -79,7 +82,7 @@ export async function seasonBuilder(view, options) {
         h("div", { class: "round-num" }, index + 1),
         h("div", { class: "round-month" }, monthName(monthOf(entry))),
         h("div", {},
-          h("div", { class: "round-name" }, r.eventName, " ", !owned ? h("span", { class: "chip warn", title: r.sim === "Rf2" ? t("This track isn't installed in rFactor 2") : t("You haven't ticked the pack for this track") }, t("NOT OWNED")) : null),
+          h("div", { class: "round-name" }, eventTitle(r), " ", !owned ? h("span", { class: "chip warn", title: r.sim === "Rf2" ? t("This track isn't installed in rFactor 2") : t("You haven't ticked the pack for this track") }, t("NOT OWNED")) : null),
           h("div", { class: "round-meta" },
             meta,
             r.pointsWeight !== 1 ? t(" · points x{n}", { n: number(r.pointsWeight) }) : "")),
