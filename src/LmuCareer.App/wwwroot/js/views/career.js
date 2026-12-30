@@ -2498,7 +2498,7 @@ export async function careerView(view, id, tab) {
   function nameTeamField() {
     const raced = season().rounds.some((r) => r.state === "Completed");
     if (teamName() || (inLmu() && !raced)) return null;
-    const input = h("input", { class: "input", maxlength: "60", placeholder: t("Your team's name") });
+    const input = h("input", { class: "input", style: { flex: "1", minWidth: "0" }, maxlength: "60", placeholder: t("Your team's name") });
     const save = async () => {
       if (!input.value.trim()) return input.focus();
       const updated = await attempt(call("nameTeam", { id, name: input.value }));
@@ -2507,7 +2507,7 @@ export async function careerView(view, id, tab) {
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); });
     return h("div", { style: { marginTop: "8px" } },
       h("div", { class: "muted" }, t("This series' grid doesn't name teams. Name yours: it's used in your results, standings and offers.")),
-      h("div", { class: "row", style: { marginTop: "8px", gap: "8px" } }, input, h("button", { class: "btn", onclick: save }, t("Save"))));
+      h("div", { class: "row", style: { marginTop: "8px", gap: "8px", flexWrap: "nowrap" } }, input, h("button", { class: "btn small", onclick: save }, t("Save"))));
   }
 
   function teamCard() {
