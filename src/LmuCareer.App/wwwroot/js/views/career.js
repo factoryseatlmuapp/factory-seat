@@ -125,6 +125,8 @@ export async function careerView(view, id, tab) {
 
   const points = (entry) => entry.racePoints + entry.polePoints;
   const driverPoints = (entry) => (entry.driverEligible ? points(entry) : 0);
+  // Each sim can have the player under a different name; the one typed for the career wins.
+  const nameOf = (who, isPlayer) => (isPlayer && data.career.driverName) || who.name;
   const playerEntry = (round) => round.result?.entries.find((e) => e.entry.isPlayer);
   const layoutName = (r) => tracks.get(r.trackFolder)?.layouts.find((l) => l.file === r.layoutFile)?.name ?? r.layoutFile;
   /** The round's layout as LMU's layout list names it ("Default", "Layout 1A-V2"), if known. */
@@ -2651,7 +2653,7 @@ export async function careerView(view, id, tab) {
             h("tbody", {}, rows.map((e) => h("tr", { class: e.entry.isPlayer ? "me" : "" },
               h("td", { class: "pos" }, e.classRank ?? "–"),
               h("td", { class: "muted" }, e.entry.carNumber ? `#${e.entry.carNumber}` : ""),
-              h("td", {}, e.entry.name, e.classPole ? h("span", { class: "faint", title: t("Class pole") }, " ●") : null),
+              h("td", {}, nameOf(e.entry, e.entry.isPlayer), e.classPole ? h("span", { class: "faint", title: t("Class pole") }, " ●") : null),
               h("td", { class: "muted" }, e.entry.teamName),
               h("td", { class: "muted" }, carName(e.entry.carType)),
               h("td", { class: "num" }, gapText(e, leader)),
@@ -2729,7 +2731,7 @@ export async function careerView(view, id, tab) {
             h("th", { class: "num" }, t("Wins")), h("th", { class: "num" }, t("Poles")), h("th", { class: "num" }, t("Points")))),
           h("tbody", {}, table.drivers.map((d, i) => h("tr", { class: d.isPlayer ? "me" : "" },
             h("td", { class: "pos" }, i + 1),
-            h("td", {}, d.name, champion(i)), h("td", { class: "muted" }, d.teamName),
+            h("td", {}, nameOf(d, d.isPlayer), champion(i)), h("td", { class: "muted" }, d.teamName),
             d.roundRanks.map((rank) => h("td", { class: "num" + (rank === 1 ? "" : " muted") }, rank ?? "–")),
             h("td", { class: "num" }, d.wins), h("td", { class: "num" }, d.poles),
             h("td", { class: "num", style: { fontWeight: 700 } }, number(+d.points.toFixed(1)))))))),

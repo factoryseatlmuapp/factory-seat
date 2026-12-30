@@ -167,7 +167,7 @@ export async function newCareerView(view) {
   function driver() {
     const name = h("input", { class: "input big", value: draft.name, placeholder: t("e.g. My GT3 career"), maxlength: "40",
       oninput: (e) => { draft.name = e.target.value; } });
-    const driverName = h("input", { class: "input", value: draft.driverName, placeholder: t("As shown in LMU"), maxlength: "60",
+    const driverName = h("input", { class: "input", value: draft.driverName, placeholder: t("Your name"), maxlength: "60",
       oninput: (e) => { draft.driverName = e.target.value; } });
 
     put(view,
@@ -180,8 +180,10 @@ export async function newCareerView(view) {
         kindField(),
         !draft.kind ? null : [
         h("div", { class: "field" }, h("label", {}, t("Career name")), name),
-        h("div", { class: "field" }, h("label", {}, factorySeat() ? t("Your driver name in the sims") : t("Your driver name in LMU")), driverName,
-          h("small", { class: "faint" }, t("Optional. Shown in the standings; races are matched by your car, not your name."))),
+        h("div", { class: "field" }, h("label", {}, t("Your driver name")), driverName,
+          h("small", { class: "faint" }, factorySeat()
+            ? t("Used for your whole career, even if your name is different in each sim. Races are matched by your car, not your name. Leave it blank to use the sim's name.")
+            : t("Used for your whole career. Races are matched by your car, not your name. Leave it blank to use the name from LMU."))),
         factorySeat() ? factorySeatFields() : h("div", { class: "field" }, h("label", {}, t("How you want to play")),
           h("div", { class: "grid-3" },
             [["career", t("Career"), t("Climb to Hypercar by the GT or the prototype road: reputation, loyalty, team offers, sponsors, test days and the press.")],
