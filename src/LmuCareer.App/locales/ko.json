@@ -386,7 +386,14 @@
     "This series' calendar": "이 시리즈의 일정",
     "This track isn't installed": "이 트랙은 설치되어 있지 않습니다",
     "{track} isn't in your rFactor 2 install. Subscribe to it on the Steam Workshop or buy it first, or you won't be able to run this round, and your career can't move past it.": "{track}: rFactor 2에 설치되어 있지 않습니다. 먼저 Steam 창작마당에서 구독하거나 구매하세요. 그러지 않으면 이 라운드를 달릴 수 없고 커리어도 더 진행할 수 없습니다.",
-    "Any layout (pick it in rFactor 2)": "아무 레이아웃 (rFactor 2에서 선택)"
+    "Any layout (pick it in rFactor 2)": "아무 레이아웃 (rFactor 2에서 선택)",
+    "You're switching sims": "심이 바뀝니다",
+    "Switch to {sim}?": "{sim}(으)로 바꿀까요?",
+    "Switch to {sim}": "{sim}(으)로 바꾸기",
+    "This race is in {sim}, not {last}.": "이 레이스는 {last}이(가) 아니라 {sim}에서 진행합니다.",
+    "This test day is in {sim}, not {last}.": "이 테스트 데이는 {last}이(가) 아니라 {sim}에서 진행합니다.",
+    "Close {last} and open {sim} before you set it up.": "설정하기 전에 {last}을(를) 닫고 {sim}을(를) 여세요.",
+    "Season {number} is in {sim}, not {last}. You'll set up and drive every race there.": "시즌 {number}은(는) {last}이(가) 아니라 {sim}에서 진행합니다. 모든 레이스를 그곳에서 설정하고 달립니다."
   },
   "Career": {
     "Inbox": "받은 편지함",

@@ -14,6 +14,7 @@ import { achievementList, achievementCount, achievementTile, popUnlocks } from "
 import { openRecapCard } from "../recapCard.js";
 import { setGarage } from "../garage.js";
 import { setSim } from "../theme.js";
+import { roundSwitch, seasonSwitch, switchBanner, confirmSwitch } from "./simSwitch.js";
 import { t, tn, lmu, mark, number, dateTime, capitalize, midSentence, countryName, currentLanguage } from "../i18n.js";
 import { WEATHER_MODES, isWet, weatherSlots } from "../weather.js";
 import { LINEUPS } from "../lineups.js";
@@ -424,6 +425,7 @@ export async function careerView(view, id, tab) {
             round.pointsWeight !== 1 && !round.guest ? h("span", {}, t("Points x{n}", { n: number(round.pointsWeight) })) : null)),
         map ? h("div", { class: "spacer" }) : null,
         map ? h("figure", { class: "hero-map" }, trackSvg(map), h("figcaption", {}, map.lap ? null : maps.attribution)) : null),
+      switchBanner(roundSwitch(data.career, round)),
       inboxStrip(),
       lastCallStrip(),
       round.guest ? guestNotice(round) : firstRace(isArmed, round.sim),
@@ -713,6 +715,7 @@ export async function careerView(view, id, tab) {
           h("div", { class: "hero-facts" }, h("span", {}, layoutName(round)), track ? h("span", {}, `${number(track.lengthKm, 3)} km`) : null)),
         map ? h("div", { class: "spacer" }) : null,
         map ? h("figure", { class: "hero-map" }, trackSvg(map), h("figcaption", {}, map.lap ? null : maps.attribution)) : null),
+      switchBanner(roundSwitch(data.career, round)),
       inboxStrip(),
       h("div", { class: "notice info", style: { marginBottom: "24px" } },
         h("b", {}, t("They want to see what you can do")), " ", chip(test.carClass),
@@ -1203,6 +1206,7 @@ export async function careerView(view, id, tab) {
 
   // Each change re-opens the tab, which reloads the career.
   async function arm() {
+    if (!await confirmSwitch(roundSwitch(data.career, nextRound()))) return;
     if (await attempt(call("armRound", { id }))) await weekendStarted();
   }
 
@@ -2161,8 +2165,10 @@ export async function careerView(view, id, tab) {
 
       const reply = async (sign) => {
         if (sign && !await confirmBurn(offer)) return;
-        if (sign && !await confirmDialog(t("Sign with {team} for next season?", { team: offer.teamName }),
-          t("It's announced now and can't be undone. You finish this season with {current}; any other offer still open is turned down. Signing early costs no reputation.", { current }),
+        const change = seasonSwitch(data.seasonSim, simOf(offer.carClass), season().number + 1);
+        if (sign && !await confirmDialog(t("Sign with {team} for next season?", { team: offer.teamName }), [
+          switchBanner(change),
+          h("p", { class: "muted" }, t("It's announced now and can't be undone. You finish this season with {current}; any other offer still open is turned down. Signing early costs no reputation.", { current }))],
           { confirm: t("Sign early") })) return;
         const updated = await attempt(call("answerTeamOffer", { id, offerId: offer.id, sign }));
         if (!updated) return;

@@ -385,7 +385,14 @@
     "This series' calendar": "A sorozat naptára",
     "This track isn't installed": "Ez a pálya nincs telepítve",
     "{track} isn't in your rFactor 2 install. Subscribe to it on the Steam Workshop or buy it first, or you won't be able to run this round, and your career can't move past it.": "{track} nincs telepítve az rFactor 2-ben. Előbb iratkozz fel rá a Steam Műhelyben, vagy vedd meg, különben nem tudod lefutni ezt a fordulót, és a karriered nem jut túl rajta.",
-    "Any layout (pick it in rFactor 2)": "Bármelyik nyomvonal (az rFactor 2-ben választod ki)"
+    "Any layout (pick it in rFactor 2)": "Bármelyik nyomvonal (az rFactor 2-ben választod ki)",
+    "You're switching sims": "Szimulátort váltasz",
+    "Switch to {sim}?": "Váltás erre: {sim}?",
+    "Switch to {sim}": "Váltás erre: {sim}",
+    "This race is in {sim}, not {last}.": "Ennek a versenynek a szimulátora: {sim}, nem {last}.",
+    "This test day is in {sim}, not {last}.": "Ennek a tesztnapnak a szimulátora: {sim}, nem {last}.",
+    "Close {last} and open {sim} before you set it up.": "Zárd be ezt: {last}, és nyisd meg ezt: {sim}, mielőtt beállítod.",
+    "Season {number} is in {sim}, not {last}. You'll set up and drive every race there.": "A(z) {number}. szezon szimulátora: {sim}, nem {last}. Minden versenyt ott állítasz be és ott vezetsz le."
   },
   "Career": {
     "Inbox": "Postafiók",

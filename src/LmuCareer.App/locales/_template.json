@@ -385,7 +385,14 @@
     "Championship only: any class, any car. Then build the calendar.": "",
     "Build the calendar": "",
     "Your car": "",
-    "Season {number} is on. Good luck.": ""
+    "Season {number} is on. Good luck.": "",
+    "This test day is in {sim}, not {last}.": "",
+    "This race is in {sim}, not {last}.": "",
+    "Close {last} and open {sim} before you set it up.": "",
+    "Season {number} is in {sim}, not {last}. You'll set up and drive every race there.": "",
+    "You're switching sims": "",
+    "Switch to {sim}?": "",
+    "Switch to {sim}": ""
   },
   "Career": {
     "Inbox": "",

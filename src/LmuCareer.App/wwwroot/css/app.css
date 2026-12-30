@@ -320,7 +320,7 @@ select.input { padding: 6px 8px; }
 .rep-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s; }
 .rep-mark { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); }
 
-.offer .offer-kind { font: 700 13px var(--font-head); text-transform: uppercase; letter-spacing: 0.05em;
+.offer .offer-kind, .car-strip .offer-kind { font: 700 13px var(--font-head); text-transform: uppercase; letter-spacing: 0.05em;
   color: var(--text-dim); border: 1px solid var(--border-soft); border-radius: 3px; padding: 1px 6px 0; }
 .offer.promotion { border-color: var(--accent); background: linear-gradient(160deg, var(--accent-soft), transparent 60%), var(--panel); }
 .offer.promotion .offer-kind { color: var(--accent); border-color: var(--accent); }
@@ -336,6 +336,10 @@ select.input { padding: 6px 8px; }
 .ladder-step.here { opacity: 1; outline: 2px solid var(--text); outline-offset: 2px; border-radius: 3px; }
 
 /* ---------- Notices ---------- */
+
+.sim-switch { border: 2px solid var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 14px 18px; margin-bottom: 24px; }
+.sim-switch-label { font: 700 15px var(--font-head); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+.sim-switch-names { font: 700 30px var(--font-head); text-transform: uppercase; margin: 2px 0 6px; }
 
 .notice { border-left: 3px solid var(--warn); background: var(--panel); padding: 10px 14px; border-radius: 0 6px 6px 0; }
 .notice.info { border-left-color: var(--p2); }

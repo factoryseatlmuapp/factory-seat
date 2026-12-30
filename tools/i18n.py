@@ -46,6 +46,7 @@ GROUPS = [
     ("packs.js", "DLC packs"),
     ("seasonBuilder.js", "Season builder"),
     ("nextSeason.js", "Season builder"),
+    ("simSwitch.js", "Season builder"),
     ("career.js", "Career"),
     ("garage.js", "Career"),
     ("weather.js", "Career"),

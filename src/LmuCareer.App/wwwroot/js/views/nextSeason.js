@@ -2,14 +2,16 @@ import { call } from "../api.js";
 import { h, put, clear, chip } from "../dom.js";
 import { setChrome, go, attempt, catalog, catalogFor, toast } from "../app.js";
 import { seasonBuilder } from "./seasonBuilder.js";
-import { offerFacts, termsNote, CLASS_NAMES } from "./offers.js";
+import { offerFacts, termsNote, CLASS_NAMES, SIM_NAMES } from "./offers.js";
+import { seasonSwitch, switchBanner, confirmSwitch } from "./simSwitch.js";
+import { setSim } from "../theme.js";
 import { t } from "../i18n.js";
 
 // Signing an offer: build the new season's calendar, then start it. A championship-only career
 // picks its next car freely instead ("free").
 
 export async function nextSeasonView(view, id, offerId) {
-  const { career, suggestFullWec, seats } = await call("getCareer", { id });
+  const { career, suggestFullWec, seats, seasonSim } = await call("getCareer", { id });
   if (offerId === "free" && career.championshipOnly) return freeSeason(view, id, career, await catalog());
   const offer = career.offers.find((o) => o.id === offerId);
   if (!offer) return go(`#/career/${id}/briefing`);
@@ -20,13 +22,18 @@ export async function nextSeasonView(view, id, offerId) {
   setChrome({ crumb: `${career.name} · ${t("Season {number}", { number })}`, back: `#/career/${id}/briefing` });
 
   const car = cat.cars.find((c) => c.folder === offer.carFolder);
-  const intro = h("div", { class: "car-strip" },
+  // Built in the new sim's colors, with its name on the page: the offer that said so is a screen back.
+  const sim = career.kind === "FactorySeat" ? car?.sim ?? "Lmu" : null;
+  const change = sim && seasonSwitch(seasonSim, sim, number);
+  setSim(sim);
+  const intro = h("div", {}, switchBanner(change), h("div", { class: "car-strip" },
     h("span", { class: "lmu-path" }, t("Signing with")),
+    sim ? h("span", { class: "offer-kind" }, SIM_NAMES[sim]) : null,
     chip(offer.carClass),
     h("span", { class: "car-name" }, offer.teamName),
-    seats?.[offerId]?.names?.length ? h("span", { class: "offer-seat" }, seats[offerId].names.join(" + ")) : null,
+    seats?.[offerId]?.names?.some((n) => n !== offer.carClass) ? h("span", { class: "offer-seat" }, seats[offerId].names.join(" + ")) : null,
     h("span", { class: "muted" }, offerFacts(offer, car).join(" · ")),
-    termsNote(offer));
+    termsNote(offer)));
 
   await seasonBuilder(view, {
     cat,
@@ -40,6 +47,7 @@ export async function nextSeasonView(view, id, offerId) {
     intro,
     confirmLabel: t("Start season {number}", { number }),
     onConfirm: async (rounds) => {
+      if (!await confirmSwitch(change)) return;
       if (await attempt(call("startNextSeason", { id, offerId, rounds }))) {
         toast(t("Season {number} with {team} is on. Good luck.", { number, team: offer.teamName }));
         go(`#/career/${id}/briefing`);

@@ -385,7 +385,14 @@
     "This series' calendar": "Le calendrier de cette série",
     "This track isn't installed": "Ce circuit n'est pas installé",
     "{track} isn't in your rFactor 2 install. Subscribe to it on the Steam Workshop or buy it first, or you won't be able to run this round, and your career can't move past it.": "{track} n'est pas installé dans votre rFactor 2. Abonnez-vous au circuit sur le Steam Workshop ou achetez-le d'abord, sinon vous ne pourrez pas courir cette manche et votre carrière ne pourra pas aller plus loin.",
-    "Any layout (pick it in rFactor 2)": "N'importe quel tracé (à choisir dans rFactor 2)"
+    "Any layout (pick it in rFactor 2)": "N'importe quel tracé (à choisir dans rFactor 2)",
+    "You're switching sims": "Vous changez de simulateur",
+    "Switch to {sim}?": "Passer à {sim} ?",
+    "Switch to {sim}": "Passer à {sim}",
+    "This race is in {sim}, not {last}.": "Cette course se déroule dans {sim}, pas dans {last}.",
+    "This test day is in {sim}, not {last}.": "Cette journée d'essais se déroule dans {sim}, pas dans {last}.",
+    "Close {last} and open {sim} before you set it up.": "Fermez {last} et ouvrez {sim} avant de tout régler.",
+    "Season {number} is in {sim}, not {last}. You'll set up and drive every race there.": "La saison {number} se déroule dans {sim}, pas dans {last}. Vous y réglerez et y disputerez chaque course."
   },
   "Career": {
     "Inbox": "Messagerie",
