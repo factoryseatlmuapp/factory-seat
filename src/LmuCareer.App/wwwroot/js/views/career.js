@@ -2351,7 +2351,7 @@ export async function careerView(view, id, tab) {
         if (!rooms) return;
         const { openTrophyRoom } = await import("../trophyRoom.js");
         await openTrophyRoom({ rooms, careerId: id, tracks: cat.tracks, carName,
-          upcoming: data.road ? season().rounds.map((r) => r.trackFolder) : null });
+          upcoming: data.road ? season().rounds.filter((r) => !r.test).map((r) => r.trackFolder) : null });
       } finally {
         button.disabled = false;
       }
