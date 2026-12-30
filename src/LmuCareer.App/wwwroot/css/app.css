@@ -118,7 +118,7 @@ input, textarea { user-select: text; }
 /* ---------- Top bar ---------- */
 
 .topbar { position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 10;
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 20px;
   padding: 0 max(24px, calc((100vw - 1180px) / 2));
   background: var(--topbar); border-bottom: 1px solid var(--border-soft); backdrop-filter: blur(8px); }
 
