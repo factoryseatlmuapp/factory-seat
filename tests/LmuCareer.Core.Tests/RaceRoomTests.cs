@@ -241,6 +241,16 @@ public sealed class RaceRoomTests : IDisposable
         Assert.Equal("FRJ Cup", R3eData.Load(install).ClassName(253));
     }
 
+    [Fact]
+    public void Under_proton_the_reports_are_in_the_games_own_prefix()
+    {
+        var steamapps = Path.Combine(_root, "steamapps");
+        Assert.Equal(
+            Path.Combine(steamapps, "compatdata", "211500", "pfx", "drive_c", "users", "steamuser", "Documents"),
+            RaceRoomAdapter.ProtonDocuments(Path.Combine(steamapps, "common", "raceroom racing experience")));
+        Assert.Null(RaceRoomAdapter.ProtonDocuments(Path.Combine(_root, "games", "raceroom")));
+    }
+
     private string Write(string name, string json, DateTime written)
     {
         var path = Path.Combine(_root, name);

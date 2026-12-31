@@ -25,11 +25,20 @@ public sealed class RaceRoomAdapter : SimAdapter
     /// <summary>The player's Documents folder, which RaceRoom writes to whatever drive the game is on. Tests point it elsewhere.</summary>
     public string? DocumentsFolder { get; set; }
 
-    public string UserDataFolder => Path.Combine(
-        DocumentsFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-        "My Games", "SimBin", "RaceRoom Racing Experience", "UserData");
+    public override string ResultsFolder(string root) => Path.Combine(
+        DocumentsFolder
+            ?? (OperatingSystem.IsWindows() ? null : ProtonDocuments(root))
+            ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+        "My Games", "SimBin", "RaceRoom Racing Experience", "UserData", "Player1", "SessionReports");
 
-    public override string ResultsFolder(string root) => Path.Combine(UserDataFolder, "Player1", "SessionReports");
+    /// <summary>
+    /// Under Proton a game's Documents are in its own Windows prefix, in the same Steam library as the
+    /// install. Null when the install isn't a Steam one.
+    /// </summary>
+    internal static string? ProtonDocuments(string root) =>
+        Directory.GetParent(Path.TrimEndingDirectorySeparator(root)) is { Name: "common", Parent: { Name: "steamapps" } steamapps }
+            ? Path.Combine(steamapps.FullName, "compatdata", Instance.SteamAppId, "pfx", "drive_c", "users", "steamuser", "Documents")
+            : null;
     public override string ResultsPattern => "*.json";
 
     public override SessionResult Read(string path) => RaceRoomReports.Load(path, _names);
