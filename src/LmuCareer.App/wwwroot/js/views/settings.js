@@ -106,8 +106,8 @@ export async function openSettings() {
           class: "toggle" + (s.checkForUpdates ? " on" : ""), "data-sound": "none",
           onclick: () => save({ checkForUpdates: !s.checkForUpdates }),
         }), { hint: t("When the app starts, it asks GitHub whether a newer release is out. That's the only time it goes online.") }),
-        setting(t("What's new tour"), h("button", { class: "btn ghost small", onclick: () => { save({ tourSeen: null }); toast(t("The tour runs the next time you open a career.")); } },
-          t("Show the tour again")), { hint: t("A short walk through what 1.2 added.") })),
+        setting(t("What's new tour"), h("button", { class: "btn ghost small", onclick: () => { save({ tourSeen: null, toursSeen: [] }); toast(t("The tour runs again on the Careers screen and in your careers.")); } },
+          t("Show the tour again")), { hint: t("A short walk through what's new.") })),
 
       h("div", { class: "rows-title" }, t("Streaming")),
       h("div", { class: "rows" },

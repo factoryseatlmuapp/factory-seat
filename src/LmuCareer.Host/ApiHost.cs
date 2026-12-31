@@ -609,6 +609,8 @@ public sealed class ApiHost
         if (args.TryGetProperty("showAnswerOutcomes", out var showOutcomes)) _settings.ShowAnswerOutcomes = showOutcomes.GetBoolean();
         if (args.TryGetProperty("rollAnswers", out var roll)) _settings.RollAnswers = roll.GetBoolean();
         if (args.TryGetProperty("tourSeen", out var tour)) _settings.TourSeen = tour.ValueKind == JsonValueKind.String ? tour.GetString() : null;
+        if (args.TryGetProperty("toursSeen", out var tours))
+            _settings.ToursSeen = tours.EnumerateArray().Select(x => x.GetString() ?? "").Where(x => x.Length > 0).Distinct().ToList();
         if (args.TryGetProperty("customSponsors", out var own))
             _settings.CustomSponsors = (JsonSerializer.Deserialize<List<OwnSponsor>>(own.GetRawText(), Json) ?? [])
                 .Where(s => s.Id.StartsWith("own-", StringComparison.Ordinal) && s.Name.Trim().Length > 0)

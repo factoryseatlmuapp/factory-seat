@@ -3,6 +3,7 @@ import { h, put, chip } from "../dom.js";
 import { setChrome, go, attempt, allCatalogs, confirmDialog, showModal, closeModal, toast } from "../app.js";
 import { t, dateTime } from "../i18n.js";
 import { hallCard } from "../newGamePlus.js";
+import { runTour, tourRunning, tourSeen, markTours } from "../tour.js";
 
 // Home: continue a career, or start a new one. Laid out like LMU's Race Weekend screen.
 
@@ -41,9 +42,28 @@ export async function careersView(view) {
           h("div", { class: "section-title", style: { marginTop: "24px" } }, t("Hall of Fame")),
           h("div", { class: "stack" }, [...hall.entries].sort((a, b) => b.retiredAt.localeCompare(a.retiredAt)).map(hallCard))] : null)));
 
+  // New in 2.0, once, for a player who already has careers. With none yet there's nothing to compare it to.
+  if (!tourSeen("home")) {
+    if (careers.length === 0) markTours("home");
+    else startTour();
+  }
+
+  function startTour() {
+    if (tourRunning() || !view.isConnected || !document.querySelector(".new-card")) return;
+    if (document.getElementById("intro") || document.querySelector(".modal")) return setTimeout(startTour, 500);
+    runTour([
+      { target: () => document.querySelector(".new-card"),
+        title: t("New in 2.0: three sims, one career"),
+        text: t("A Factory Seat career takes one driver from a junior seat to the top, across Le Mans Ultimate, RaceRoom and rFactor 2. It only offers seats in the sims you have. Start one here.") },
+      careers.some((c) => c.kind !== "FactorySeat") ? { target: () => document.querySelector(".lmu-career"),
+        title: t("Your LMU careers are safe"),
+        text: t("They're still LMU careers, and they open right where you left them.") } : null,
+    ].filter(Boolean), () => markTours("home"));
+  }
+
   function careerCard(c) {
     const done = c.roundsTotal > 0 ? Math.round((100 * c.roundsDone) / c.roundsTotal) : 0;
-    return h("div", { class: "card clickable", onclick: () => go(`#/career/${c.id}`) },
+    return h("div", { class: "card clickable" + (c.kind === "FactorySeat" ? "" : " lmu-career"), onclick: () => go(`#/career/${c.id}`) },
       h("div", { class: "row" },
         h("h3", {}, c.name),
         h("div", { class: "spacer" }),

@@ -3,7 +3,7 @@ import { h, put, clear, setting, chip, trackSvg } from "../dom.js";
 import { state, setChrome, go, attempt, catalog, allCatalogs, raceRoomCatalog, confirmDialog, showModal, closeModal, monthName, formatMinutes, hoursLabel, toast, trackMaps, setBackdropTrack, countryPicker } from "../app.js";
 import { sound } from "../sound.js";
 import { hallCard } from "../newGamePlus.js";
-import { runTour, tourRunning } from "../tour.js";
+import { runTour, tourRunning, tourSeen, markTours } from "../tour.js";
 import { tierName, kindName, CLASS_NAMES, className, SIM_NAMES, target, livery, carNumbers, offerFacts, standing, signed, termsNote,
   PERKS, perkName, perkStory, canCounter, askedNote,
   ladderFor, pathName, stageName, STAGE_AT, departureName, teamStatusName, teamStatusHint } from "./offers.js";
@@ -191,8 +191,13 @@ export async function careerView(view, id, tab) {
 
   // What's new in 1.2, once: as soon as a career has mail to show it with (an updated career's
   // first open, or a new player's first counted race). After the opening animation.
-  if (state.settings.tourSeen !== TOUR && !tourRunning() && data.career.inbox.length > 0) {
-    const waitForIntro = () => (document.getElementById("intro") ? setTimeout(waitForIntro, 200) : setTimeout(startTour, 400));
+  // A career's first race comes with its own tour, before it; this one waits until there's a result.
+  const beforeFirstRace = data.career.pastSeasons.length === 0 && !season().rounds.some((r) => r.state === "Completed" || r.state === "Armed");
+  const newHere = data.career.kind === "FactorySeat" || state.settings.tourSeen == null;
+  const tour = beforeFirstRace && newHere && !tourSeen("first") ? firstRaceTour
+    : !beforeFirstRace && state.settings.tourSeen !== TOUR && data.career.inbox.length > 0 ? startTour : null;
+  if (tour && !tourRunning()) {
+    const waitForIntro = () => (document.getElementById("intro") ? setTimeout(waitForIntro, 200) : setTimeout(tour, 400));
     waitForIntro();
   }
 
@@ -221,6 +226,33 @@ export async function careerView(view, id, tab) {
         if (evaluation.status !== "Waiting" || wrongCarRace(evaluation)) announce(evaluation);
       })
       .catch(() => {});
+  }
+
+  /** 2.0: before a career's first race, where everything is and the one button that makes a race count. */
+  function firstRaceTour() {
+    if (tourRunning() || !location.hash.includes(id)) return;
+    if (document.querySelector(".modal")) return setTimeout(firstRaceTour, 800);
+    const sim = SIM_NAMES[nextRound()?.sim] ?? SIM_NAMES.Lmu;
+    runTour([
+      season().tryouts === "Pending" ? null : { before: async () => show("briefing"),
+        target: () => document.querySelector(".car-strip"),
+        title: t("Your seat"),
+        text: t("Your car, your team, and what they expect from you this season. Meet the target and better teams call.") },
+      { before: async () => show("briefing"),
+        target: () => document.querySelector(".setup-head"),
+        title: t("Set it up in the game"),
+        text: t("These are the settings to copy into {sim}. Tick each one off as you go.", { sim }) },
+      { target: () => document.querySelector(".start-weekend"),
+        title: t("Press this first, every time"),
+        text: t("Only what you finish after pressing this button counts. Then go and drive.") },
+      { target: () => document.querySelectorAll("#tabs .tab")[TABS.findIndex((x) => x.id === "calendar")] ?? null,
+        title: t("Your result finds its way back"),
+        text: t("Leave Factory Seat open while you race, or open it again afterwards. It picks up your result, and the Calendar and Standings fill in.") },
+      data.career.kind !== "FactorySeat" ? null : { before: async () => show("career"),
+        target: () => document.querySelector(".ladder-step")?.closest(".card"),
+        title: t("The ladder"),
+        text: t("Four tiers, from Junior to Expert. Good seasons build your reputation, and the next step up can come in any of your sims. You're always asked before you switch.") },
+    ].filter(Boolean), () => markTours("first", "home").then(() => { if (location.hash.includes(id)) show("briefing"); }));
   }
 
   function startTour() {
@@ -440,7 +472,7 @@ export async function careerView(view, id, tab) {
       raceAhead(isArmed),
       h("div", { class: "grid-2", style: { gridTemplateColumns: "1.25fr 1fr", alignItems: "start" } },
         rf2 ? rf2Setup(round, track, car, tick, counter) : round.sim === "RaceRoom" ? raceRoomSetup(round, track, car, tick, counter, opponents) : h("div", {},
-          h("div", { class: "row", style: { alignItems: "baseline", marginBottom: "14px" } },
+          h("div", { class: "row setup-head", style: { alignItems: "baseline", marginBottom: "14px" } },
             h("div", { class: "section-title", style: { margin: 0 } }, t("Set up in LMU")), h("div", { class: "spacer" }), counter),
           h("div", { class: "lmu-path" }, lmu("Circuit")),
           h("div", { class: "rows", style: { marginBottom: "16px" } },
@@ -480,7 +512,7 @@ export async function careerView(view, id, tab) {
   /** 2.0: an rFactor 2 round, set up in its single-player race weekend. */
   function rf2Setup(round, track, car, tick, counter) {
     return h("div", {},
-      h("div", { class: "row", style: { alignItems: "baseline", marginBottom: "14px" } },
+      h("div", { class: "row setup-head", style: { alignItems: "baseline", marginBottom: "14px" } },
         h("div", { class: "section-title", style: { margin: 0 } }, t("Set up in rFactor 2")), h("div", { class: "spacer" }), counter),
       h("div", { class: "lmu-path" }, t("Select Track")),
       h("div", { class: "rows", style: { marginBottom: "16px" } },
@@ -516,7 +548,7 @@ export async function careerView(view, id, tab) {
   /** 2.0: a RaceRoom round, set up in its single-player race. */
   function raceRoomSetup(round, track, car, tick, counter, opponents) {
     return h("div", {},
-      h("div", { class: "row", style: { alignItems: "baseline", marginBottom: "14px" } },
+      h("div", { class: "row setup-head", style: { alignItems: "baseline", marginBottom: "14px" } },
         h("div", { class: "section-title", style: { margin: 0 } }, t("Set up in RaceRoom")), h("div", { class: "spacer" }), counter),
       h("div", { class: "lmu-path" }, t("Track")),
       h("div", { class: "rows", style: { marginBottom: "16px" } },
@@ -761,7 +793,7 @@ export async function careerView(view, id, tab) {
         test.tryout ? h("div", { class: "muted" }, t("It isn't a race: it counts for no championship, and nothing else in your season moves.")) : null),
       h("div", { class: "grid-2", style: { gridTemplateColumns: "1.25fr 1fr", alignItems: "start" } },
         h("div", {},
-          h("div", { class: "row", style: { alignItems: "baseline", marginBottom: "14px" } },
+          h("div", { class: "row setup-head", style: { alignItems: "baseline", marginBottom: "14px" } },
             h("div", { class: "section-title", style: { margin: 0 } }, round.sim === "Rf2" ? t("Set up in rFactor 2") : round.sim === "RaceRoom" ? t("Set up in RaceRoom") : t("Set up in LMU")),
             h("div", { class: "spacer" }), counter),
           h("div", { class: "lmu-path" }, inLmuSim ? lmu("Circuit") : round.sim === "Rf2" ? t("Select Track") : t("Track")),
@@ -1057,7 +1089,7 @@ export async function careerView(view, id, tab) {
           ? t("Start the weekend here first, then set it up in RaceRoom. Only races after this point count, so a test drive or an online race never does.")
           : t("Start the weekend here first, then set it up in LMU. Only races after this point count, so a test drive or an online race never does.")),
         h("div", { class: "row", style: { flexWrap: "wrap" } },
-          h("button", { class: "btn", "data-sound": "confirm", onclick: arm }, round.test ? t("Start the test day") : t("Start race weekend")),
+          h("button", { class: "btn start-weekend", "data-sound": "confirm", onclick: arm }, round.test ? t("Start the test day") : t("Start race weekend")),
           h("div", { class: "spacer" }),
           h("button", { class: "btn ghost small", onclick: skip }, round.test ? t("Skip the test") : t("Skip round"))));
       return panel;

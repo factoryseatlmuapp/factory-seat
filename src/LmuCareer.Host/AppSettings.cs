@@ -56,6 +56,9 @@ public sealed class AppSettings
     /// <summary>The "what's new" tour that's been shown ("1.2"); null to show it again on the next career with mail.</summary>
     public string? TourSeen { get; set; }
 
+    /// <summary>2.0's tours that have been shown: "home" (new in 2.0) and "first" (a career's first race).</summary>
+    public List<string> ToursSeen { get; set; } = [];
+
     /// <summary>Sponsors whose livery the player has built, by sponsor id: those sponsors call more often.</summary>
     public List<string> BuiltLiveries { get; set; } = [];
 

@@ -1,5 +1,7 @@
 import { h, put } from "./dom.js";
 import { t } from "./i18n.js";
+import { call } from "./api.js";
+import { state } from "./app.js";
 
 // A guided tour: the screen dims, and a card at each step points at the real control it explains,
 // with Next and Skip. Enter or the right arrow goes on, the left arrow goes back, Esc skips. With
@@ -8,6 +10,14 @@ import { t } from "./i18n.js";
 let running = false;
 
 export const tourRunning = () => running;
+
+export const tourSeen = (name) => (state.settings.toursSeen ?? []).includes(name);
+
+/** Remembers 2.0's tours as shown, by name, so each runs once. */
+export function markTours(...names) {
+  const toursSeen = [...new Set([...(state.settings.toursSeen ?? []), ...names])];
+  return call("setPrefs", { toursSeen }).then((s) => { if (s) state.settings = s; }).catch(() => {});
+}
 
 /**
  * @param steps [{ target: () => Element | null, title, text, before?: async () => void }]; a step
