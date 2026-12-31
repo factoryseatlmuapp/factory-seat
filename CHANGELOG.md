@@ -20,7 +20,7 @@
 - **Closing Factory Seat and opening it again right away no longer crashes it** with "The requested resource is in use".
 - **Formula Renault 3.5 and Formula 2 each race their own calendar** in rFactor 2, Circuit d'Azur in May for one and Brands Hatch in July for the other.
 - **Any class a tier up can call you,** so an open-wheel driver can end up in Formula E, not only IndyCar.
-- **The intro waits for its sound,** so the fly-by plays on a first launch too.
+- **The intro waits for its sound,** so the fly-by plays on a first launch too, and it's louder.
 - **Factory Seat is free and always will be.** If you're enjoying it, you can buy me a coffee: the Ko-fi link from Settings › About is now at the bottom of the season's end screen too.
 
 ## 1.5.3

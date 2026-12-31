@@ -10,7 +10,7 @@ export function configureSound(settings) {
   // The opening animation runs before the settings load, so it reads the last values from here.
   try { localStorage.setItem("fs.sound", JSON.stringify({ volume, muted })); } catch {}
   const fly = window.introSound;
-  if (fly) fly.gain.gain.setTargetAtTime(muted ? 0 : volume, fly.ctx.currentTime, 0.05);
+  if (fly) fly.gain.gain.setTargetAtTime(muted ? 0 : window.introGain(volume), fly.ctx.currentTime, 0.05);
 }
 
 function audio() {

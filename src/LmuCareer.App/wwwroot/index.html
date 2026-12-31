@@ -82,6 +82,8 @@
       // load after this runs). The lap waits for it, but not for long: on a first launch the clip can
       // take a second to load, and the fly-by used to be over before it played.
       const WAIT = 1500;
+      // One recorded sound beside short clicks: on the same scale the default volume left it hard to hear.
+      window.introGain = (volume) => Math.min(1.4, volume * 1.75);
       let ready = Promise.resolve();
       let pref = { volume: 0.6, muted: false };
       try { pref = { ...pref, ...JSON.parse(localStorage.getItem("fs.sound") || "{}") }; } catch {}
@@ -93,7 +95,7 @@
             // Still in step with the lap if that started without it.
             const late = start ? (performance.now() - start) / 1000 : 0;
             const src = ctx.createBufferSource(), gain = ctx.createGain();
-            gain.gain.value = pref.volume;
+            gain.gain.value = window.introGain(pref.volume);
             src.buffer = buffer;
             src.connect(gain).connect(ctx.destination);
             src.start(0, Math.min(late, buffer.duration));
