@@ -8,11 +8,13 @@ Race your way to a Hypercar seat, one season at a time: up the GT road from LMGT
 
 **New here?** [Watch the 4-minute setup video](https://youtu.be/5sPuL5LckAg): download, first career, your first counted race.
 
-![The race briefing for the São Paulo 6 Hours, with LMU's settings, a pit plan and the track map](docs/screenshots/briefing.png)
+![One career across three sims: seven seasons, from the Radical Cup in rFactor 2 and the Aquila CR1 Cup in RaceRoom to a Hypercar seat in Le Mans Ultimate](docs/screenshots/career.png)
 
-| Season calendar | Championship standings | Off-season offers |
-| :---: | :---: | :---: |
-| [![Season calendar](docs/screenshots/calendar.png)](docs/screenshots/calendar.png) | [![Championship standings](docs/screenshots/standings.png)](docs/screenshots/standings.png) | [![Season review and team offers](docs/screenshots/off-season.png)](docs/screenshots/off-season.png) |
+| Race briefing | Off-season offers |
+| :---: | :---: |
+| [![Race briefing for the Spa 4 Hours](docs/screenshots/briefing.png)](docs/screenshots/briefing.png) | [![Season review and team offers](docs/screenshots/off-season.png)](docs/screenshots/off-season.png) |
+| **Season calendar** | **Championship standings** |
+| [![Season calendar](docs/screenshots/calendar.png)](docs/screenshots/calendar.png) | [![Championship standings](docs/screenshots/standings.png)](docs/screenshots/standings.png) |
 
 ## Features
 
